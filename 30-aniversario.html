@@ -321,7 +321,6 @@ body.modo-binder .folha { flex:none; }
   background:var(--painel); border:1px solid var(--ouro); border-radius:6px; padding:1px 7px; pointer-events:none; }
 @media (max-width:699px) { #topoEsq, #grafico { flex:1 1 100%; } .gTopo h2 { font-size:10px; } #graficoVariacao { width:80px; font-size:10px; } }
 /* Binder do 30.º aniversario: uma carta por bolsa */
-.sep strong { font-size:13px; line-height:1.3; border:2px solid var(--ouro); border-radius:10px; padding:8px 6px; max-width:100%; }
 #geracoesLivro button { writing-mode:vertical-rl; flex:0 1 96px; letter-spacing:.03em; }
 .rapidos { display:flex; flex-wrap:wrap; gap:4px; }
 .rapidos button { font-size:12px; border-radius:20px; }
@@ -339,7 +338,6 @@ body.modo-binder.sob .bolsa .titulo { white-space:normal; line-height:12px; heig
 @media (max-width:699px) {
   .ficha { grid-template-columns:1fr; }
   .ficha .arte { max-width:min(100%, 260px); }
-  body.modo-binder .sep strong { font-size:9px; padding:4px 2px; border-width:1px; overflow-wrap:anywhere; }
   .rapidos button { font-size:11px; }
 }
 /* Painel lateral (ecras largos) e cabecalho ocultavel */
@@ -453,7 +451,7 @@ body.lateral #ambito { order:2; flex:1 1 100%; min-width:0; }
     <span class="chip">Custo das que faltam: <b id="rCusto"></b></span>
     <button type="button" id="ajuda" aria-expanded="false" aria-controls="ajudaTexto" aria-label="Como se calculam os totais">?</button>
     <span class="chip hidden" id="chipExtras">Extras: <b id="rExtras">0</b></span>
-    <span id="notaFiltros" class="hidden">Filtros ativos: separadores ocultos</span>
+    <span id="notaFiltros" class="hidden">Filtros ativos</span>
     <div id="ajudaTexto" class="hidden">Tenho, Faltam e o progresso contam as <span id="ajudaTotal">206</span> cartas. Os valores incluem também as cartas extra.</div>
   </div>
   </div>
@@ -800,14 +798,6 @@ function atualizarBolsa(b) {
   pintarBotao(b.ui.botao, tenho, b.carta.n);
 }
 
-function separador(texto) {
-  const raiz = el("article", "bolsa sep hidden");
-  const arte = el("div", "arte");
-  arte.append(el("strong", "", texto));
-  raiz.append(arte);
-  return { sep: texto, ui: { raiz } };
-}
-
 /* Bolsas que passam os filtros, pela ordem do binder. */
 let filtradas = base;
 let filtrosAtivos = false;
@@ -855,21 +845,14 @@ function aplicarPersonalizadas() {
   extras = estado.custom.map((m) => ({ chave: m.id, carta: paraCarta(m) }));
   for (const b of extras) porChave.set(b.chave, b);
   $("grelhaPokedex").append(...extras.map(criarBolsa));
-  sepExtras.ui.raiz.classList.add("hidden");
   montarSequencia();
 }
 
 function montarSequencia() {
-  sequencia = [];
-  for (const b of base.filter(noAmbito)) {
-    if (b === primeiraSecreta) sequencia.push(sepSecretas);
-    if (b === primeiraPromo) sequencia.push(sepPromos);
-    sequencia.push(b);
-  }
-  if (extras.length) sequencia.push(sepExtras, ...extras);
+  sequencia = doAmbito();
   ordemAlterada = true;
   $("ambito").value = semPromos() ? "sem" : "com";
-  /* O separador e o botão das promos só existem com promos. */
+  /* O botão das promos só existe com promos. */
   for (const id of ["geracoesLivro", "geracoes"]) $(id).children[2].classList.toggle("hidden", semPromos());
   preencherGrupos();
 }
@@ -981,8 +964,10 @@ function paginar() {
   numeroDir.disabled = fim;
   numeroDir.title = "Página seguinte";
   const visiveis = [...folhaEsq, ...folhaDir].filter((e) => e.dataset.chave);
-  const ultima = visiveis.length && porChave.get(visiveis[visiveis.length - 1].dataset.chave);
-  const atual = ultima ? SECCOES.findIndex((s) => s.contem(ultima.carta)) : -1;
+  const primeira = visiveis.length && porChave.get(visiveis[0].dataset.chave);
+  /* Vale a primeira carta da página, salvo logo depois de carregar num separador. */
+  if (pedida && pedida.vista !== v) pedida = null;
+  const atual = pedida ? pedida.i : primeira ? SECCOES.findIndex((s) => s.contem(primeira.carta)) : -1;
   [...$("geracoesLivro").children].forEach((e, i) => {
     e.disabled = !alvoSeccao(i);
     if (i === atual) e.setAttribute("aria-current", "true"); else e.removeAttribute("aria-current");
@@ -1005,10 +990,15 @@ const SECCOES = [
 ];
 /* Primeira bolsa visível de uma secção. */
 const alvoSeccao = (i) => filtradas.find((b) => SECCOES[i].contem(b.carta));
-/* Página onde começa a secção, a contar com o separador. */
-function paginaDaSeccao(i) {
-  const alvo = alvoSeccao(i), sep = [null, sepSecretas, sepPromos][i];
-  return paginaDe(!filtrosAtivos && sep ? sep : alvo);
+/* Página onde está a primeira carta da secção. */
+const paginaDaSeccao = (i) => paginaDe(alvoSeccao(i));
+/* Secção pedida num separador lateral, válida enquanto se estiver nessa vista. */
+let pedida = null;
+function irSeccao(i) {
+  const pagina = paginaDaSeccao(i);
+  pedida = { i, vista: vistaDePagina(pagina) };
+  irPagina(pagina);
+  paginar();
 }
 
 function irPagina(n) {
@@ -1530,12 +1520,9 @@ function fecharFormulario() {
 
 /* Ligações aos controlos */
 const brancas = Array.from({ length: 2 * POR_PAGINA }, () => el("div", "branca hidden"));
-const sepSecretas = separador(SECRETAS), sepPromos = separador(PROMOS), sepExtras = separador(EXTRAS);
-const primeiraSecreta = base.find((b) => b.carta.g === SECRETAS);
-const primeiraPromo = base.find((b) => b.carta.g === PROMOS);
 let ordemAlterada = false;
 for (const b of base) $("grelhaPokedex").append(criarBolsa(b));
-$("grelhaPokedex").append(...brancas, sepSecretas.ui.raiz, sepPromos.ui.raiz, sepExtras.ui.raiz);
+$("grelhaPokedex").append(...brancas);
 
 SECCOES.forEach((s, i) => {
   const botao = el("button", "", s.nome);
@@ -1546,7 +1533,7 @@ SECCOES.forEach((s, i) => {
     if (!alvo) return;
     $("filtros").classList.remove("aberto");
     $("abrirFiltros").setAttribute("aria-expanded", "false");
-    if (emBinder()) { irPagina(paginaDaSeccao(i)); return; }
+    if (emBinder()) { irSeccao(i); return; }
     window.scrollTo(0, alvo.ui.raiz.getBoundingClientRect().top + window.scrollY - alturaCabecalho() - 8);
   };
   $("geracoes").append(botao);
@@ -1586,7 +1573,7 @@ SECCOES.forEach((s, i) => {
   const botao = el("button", "", s.nome);
   botao.type = "button";
   botao.title = "Ir para a secção " + s.nome;
-  botao.onclick = () => irPagina(paginaDaSeccao(i));
+  botao.onclick = () => irSeccao(i);
   $("geracoesLivro").append(botao);
 });
 /* A roda do rato vira a folha, exceto quando a página tem deslocamento vertical. */
@@ -2005,7 +1992,7 @@ sincronizar();
 <script>
 /* Aviso de nova versão */
 (function(){
-  var BUILD_ID="1798522094";
+  var BUILD_ID="1798545047";
   if(location.protocol==="file:")return;
   var visto=false;
   function ver(){
