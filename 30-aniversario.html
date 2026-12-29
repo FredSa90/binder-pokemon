@@ -1,0 +1,1512 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Binder 30.º Aniversário</title>
+<style>
+:root { --fundo:#101216; --painel:#191c23; --bolsa:#1e222b; --linha:#343a47; --texto:#eef0f4;
+  --suave:#9aa3b2; --ouro:#f2c14e; --verde:#3ecf8e; --foco:#6cb6ff; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--fundo); color:var(--texto);
+  font:14px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+.hidden { display:none !important; }
+button, input, select { font:inherit; color:inherit; }
+button, select, input, .botao { background:var(--bolsa); border:1px solid var(--linha);
+  border-radius:8px; padding:6px 10px; }
+button, select, .botao { cursor:pointer; }
+button:hover, .botao:hover { border-color:var(--suave); }
+:focus-visible { outline:3px solid var(--foco); outline-offset:2px; }
+header { position:sticky; top:0; z-index:10; background:var(--painel);
+  border-bottom:1px solid var(--linha); padding:10px 14px; }
+.fila { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+.fila + .fila, #filtros { margin-top:8px; }
+h1 { font-size:18px; margin:0 10px 0 0; }
+[aria-pressed="true"] { background:var(--ouro); border-color:var(--ouro); color:#17130a; font-weight:600; }
+#resumo { display:flex; flex-wrap:wrap; gap:4px 18px; margin-top:8px; }
+#resumo b { color:var(--ouro); }
+#barra { height:4px; background:var(--linha); border-radius:2px; margin-top:8px; overflow:hidden; }
+#barra div { height:100%; width:0; background:var(--verde); }
+#procura { min-width:230px; }
+#fNumero { width:130px; }
+#fColecao { max-width:100%; }
+.marcar { display:flex; gap:6px; align-items:center; }
+.geracoes button { font-size:12px; padding:4px 8px; }
+#aviso { color:var(--ouro); }
+main { padding:14px; }
+.grelha { display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:12px; }
+.bolsa { background:var(--bolsa); border:1px solid var(--linha); border-radius:12px; padding:7px;
+  box-shadow:inset 0 0 0 3px rgba(255,255,255,.04), 0 2px 6px rgba(0,0,0,.35);
+  display:flex; flex-direction:column; gap:5px; min-width:0; }
+.bolsa.tenho { border:2px solid var(--verde); padding:6px; }
+.arte { position:relative; display:block; width:100%; aspect-ratio:63/88; padding:0; border:0;
+  border-radius:8px; overflow:hidden; background:#262b36; }
+.arte img, .arte .semImagem { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; }
+.semImagem { display:flex; align-items:center; justify-content:center; text-align:center;
+  padding:8px; color:var(--suave); background:#262b36; }
+.bolsa.falta .arte img, .bolsa.falta .arte .semImagem {
+  filter:grayscale(1); opacity:.55; }
+.vazia .arte { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px;
+  border:2px dashed var(--linha); background:transparent; text-align:center; color:var(--suave); padding:8px; }
+.vazia .arte strong { font-size:22px; }
+.titulo { font-weight:600; overflow-wrap:anywhere; }
+.titulo span { color:var(--suave); font-weight:400; margin-right:5px; }
+.sub { color:var(--suave); font-size:12px; overflow-wrap:anywhere; }
+.info { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:4px; }
+.preco { font-weight:700; color:var(--ouro); white-space:nowrap; }
+.raridade { font-size:11px; font-weight:700; border-radius:5px; padding:1px 6px; background:#3a4152; }
+.r-SIR { background:#7a5a12; } .r-CSR { background:#6b2d6e; } .r-CHR { background:#1f5a78; }
+.etiqueta { font-size:11px; border:1px solid var(--linha); border-radius:20px; padding:1px 7px; color:var(--suave); }
+.estado { width:100%; margin-top:auto; font-weight:700; }
+.estado[aria-pressed="true"] { background:var(--verde); border-color:var(--verde); color:#06210f; }
+#semResultados { text-align:center; color:var(--suave); padding:40px 10px; }
+footer { color:var(--suave); font-size:12px; text-align:center; padding:20px; }
+dialog { background:var(--painel); color:var(--texto); border:1px solid var(--linha); border-radius:14px;
+  padding:0; width:min(960px, 94vw); max-height:90vh; }
+dialog::backdrop { background:rgba(0,0,0,.72); }
+.caixa { padding:16px; }
+.topo { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-bottom:12px; }
+.topo h2 { margin:0; font-size:18px; flex:1; }
+.topo .estado { width:auto; margin:0; }
+.opcoes { display:grid; grid-template-columns:repeat(auto-fill, minmax(170px, 1fr)); gap:12px; }
+.opcao { border:1px solid var(--linha); border-radius:12px; padding:8px; background:var(--bolsa);
+  display:flex; flex-direction:column; gap:5px; }
+.opcao.corresponde { border-color:var(--foco); box-shadow:0 0 0 2px var(--foco); }
+.opcao.escolhida { background:#2d2a1c; }
+.opcao a { color:var(--foco); }
+.dado, #dResumo { overflow-wrap:anywhere; white-space:normal; }
+#dResumo { margin:-6px 0 12px; color:var(--suave); }
+.opcao button { margin-top:auto; }
+.opcao .colecao { align-self:flex-start; border-color:var(--verde); color:var(--verde); }
+.opcao button:disabled { background:var(--ouro); border-color:var(--ouro); color:#17130a; font-weight:700; cursor:default; }
+@media (max-width:640px) {
+  header { padding:6px 8px; }
+  h1 { display:none; }
+  #procura, #fColecao { width:100%; min-width:0; }
+  main { padding:8px; }
+  .opcoes { grid-template-columns:repeat(auto-fill, minmax(135px, 1fr)); gap:8px; }
+  .caixa { padding:10px; }
+  .grelha { grid-template-columns:repeat(auto-fill, minmax(105px, 1fr)); gap:6px; }
+}
+/* Cabeçalho compacto */
+header { padding:6px 12px; }
+#filtros:not(.aberto) { display:none; }
+#filtros { max-height:45vh; overflow:auto; padding:3px; }
+.paginas { display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin-left:auto; margin-right:auto; }
+header .fila button, header .paginas button, #paginaIr { padding:4px 10px; }
+#paginaTexto { font-weight:600; }
+#paginaIr { width:64px; }
+.curto { display:none; }
+#resumo { position:relative; display:flex; flex-wrap:wrap; gap:4px 6px; margin-top:5px; align-items:center; font-size:13px; }
+.chip { background:var(--bolsa); border:1px solid var(--linha); border-radius:20px; padding:1px 10px; white-space:nowrap; }
+#ajuda { border-radius:50%; width:22px; height:22px; padding:0; font-weight:700; }
+#ajudaTexto { position:absolute; top:100%; left:0; z-index:20; max-width:340px; margin-top:4px; padding:8px 12px;
+  background:var(--painel); border:1px solid var(--ouro); border-radius:10px; box-shadow:0 6px 18px rgba(0,0,0,.5); }
+#barra { margin-top:5px; height:3px; }
+.cm { color:var(--foco); font-size:12px; }
+/* Modo Binder: um livro de argolas com folhas de 4 por 4 */
+.numero, #lombada, #folhaDir { display:none; }
+body.modo-binder main { padding:8px 8px 2px; }
+body.modo-binder footer { padding:6px; font-size:11px; }
+body.modo-binder #livro { display:flex; justify-content:center; align-items:stretch; touch-action:pan-y pinch-zoom; }
+body.modo-binder .folha { display:block; position:relative; padding:8px 10px 22px; border:1px solid #4a5163;
+  background:linear-gradient(160deg, #303646, #252a36 60%, #2b3040); box-shadow:0 10px 26px rgba(0,0,0,.55); border-radius:6px 12px 12px 6px; }
+body.modo-binder.dupla #folha { border-radius:12px 6px 6px 12px; }
+body.modo-binder.dupla #folhaDir { border-radius:6px 12px 12px 6px; }
+body.modo-binder.dupla #folhaDir.semFolha { visibility:hidden; }
+body.modo-binder .numero { display:block; position:absolute; bottom:4px; right:12px; font-size:11px; color:var(--suave); }
+body.modo-binder.dupla #folha .numero { right:auto; left:12px; }
+body.modo-binder #lombada { display:flex; flex-direction:column; justify-content:space-around; align-items:center;
+  width:24px; flex:none; position:relative; z-index:3; order:-1; }
+body.modo-binder.dupla #lombada { order:0; width:32px; background:linear-gradient(90deg, #0b0c0f, #2a2f3b 50%, #0b0c0f); }
+body.modo-binder.dupla #folhaDir { display:block; order:1; }
+#lombada span { flex:none; width:34px; height:13px; border-radius:10px; border:3px solid #c3cad8; border-bottom-color:#6d7588;
+  box-shadow:0 2px 3px rgba(0,0,0,.6); pointer-events:none; }
+body.modo-binder.dupla #lombada span { width:46px; }
+body.modo-binder .grelha { grid-template-columns:repeat(4, var(--col)); grid-auto-rows:var(--alt); gap:5px; }
+body.modo-binder .bolsa, body.modo-binder .bolsa.tenho { position:relative; padding:3px; gap:2px; overflow:hidden; border-radius:10px;
+  background:linear-gradient(135deg, rgba(255,255,255,.17), rgba(255,255,255,.05) 38%, rgba(255,255,255,.03) 62%, rgba(255,255,255,.11));
+  border:1px solid rgba(255,255,255,.22); box-shadow:inset 0 1px 0 rgba(255,255,255,.18), 0 2px 5px rgba(0,0,0,.35); }
+body.modo-binder .bolsa.tenho { border:2px solid var(--verde); padding:2px; }
+body.modo-binder .branca { border:1px solid rgba(255,255,255,.1); border-radius:10px; background:rgba(255,255,255,.03); }
+body.modo-binder .bolsa .arte { border-radius:7px; }
+body.modo-binder .bolsa .arte:focus-visible { outline-offset:-3px; }
+body.modo-binder .bolsa .info { display:contents; }
+body.modo-binder .bolsa .sub, body.modo-binder .bolsa .cm { display:none; }
+body.modo-binder .bolsa .titulo { font-size:11px; line-height:14px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; flex:none; }
+body.modo-binder .bolsa .titulo span { margin-right:3px; }
+body.modo-binder .bolsa .preco { font-size:11px; line-height:14px; }
+body.modo-binder .bolsa .estado { padding:0 6px; font-size:10px; line-height:17px; flex:none; }
+body.modo-binder .bolsa .raridade, body.modo-binder .bolsa .etiqueta { position:absolute; z-index:2; pointer-events:none; font-size:9px;
+  line-height:14px; box-shadow:0 1px 3px rgba(0,0,0,.6); }
+body.modo-binder .bolsa .raridade { top:6px; left:6px; padding:0 4px; }
+body.modo-binder .bolsa .etiqueta { top:6px; right:6px; padding:0 5px; background:rgba(12,14,18,.86); color:var(--texto); }
+body.modo-binder .bolsa .etiqueta.filtro { top:24px; }
+body.modo-binder .vazia .arte { gap:2px; overflow:hidden; padding:4px; font-size:11px; }
+body.modo-binder .vazia .arte strong { font-size:17px; }
+/* Ecrãs largos: a legenda assenta sobre o fundo da carta */
+body.modo-binder:not(.sob) .bolsa .arte { position:absolute; inset:3px; width:auto; aspect-ratio:auto; }
+body.modo-binder:not(.sob) .bolsa.tenho .arte { inset:2px; }
+body.modo-binder:not(.sob) .bolsa.tenho::after, body.modo-binder:not(.sob) .bolsa.falta::after { content:""; position:absolute;
+  z-index:1; left:3px; right:3px; bottom:3px; height:39px; background:rgba(12,14,18,.87); border-radius:0 0 7px 7px; pointer-events:none; }
+body.modo-binder:not(.sob) .bolsa .titulo { position:absolute; z-index:2; left:7px; right:7px; bottom:24px; pointer-events:none; }
+body.modo-binder:not(.sob) .bolsa .preco { position:absolute; z-index:2; left:7px; bottom:6px; }
+body.modo-binder:not(.sob) .bolsa .estado { position:absolute; z-index:2; right:5px; bottom:5px; width:auto; }
+body.modo-binder:not(.sob) .livre:not(.tenho):not(.falta) .estado { left:9px; right:9px; bottom:10px; white-space:normal; }
+/* Telemóvel: a legenda fica por baixo da carta */
+body.modo-binder.sob .bolsa .titulo { font-size:10px; }
+body.modo-binder.sob .bolsa .preco { text-align:center; flex:none; }
+body.modo-binder.sob .bolsa .estado { width:100%; margin-top:auto; }
+body.modo-binder.sob .bolsa .raridade { font-size:8px; top:4px; }
+body.modo-binder.sob .bolsa .etiqueta:not(.filtro) { top:4px; }
+body.modo-binder.sob .bolsa .raridade { left:4px; }
+body.modo-binder.sob .bolsa .etiqueta { right:4px; font-size:0; }
+body.modo-binder.sob .bolsa .etiqueta::after { content:attr(data-curto); font-size:8px; }
+@keyframes virarDireita { from { transform:perspective(1800px) rotateY(-22deg); opacity:.35; } }
+@keyframes virarEsquerda { from { transform:perspective(1800px) rotateY(22deg); opacity:.35; } }
+body.modo-binder .virar { animation:virarDireita .28s ease-out; transform-origin:left center; }
+body.modo-binder .virar.tras { animation-name:virarEsquerda; transform-origin:right center; }
+@media (prefers-reduced-motion:reduce) { body.modo-binder .virar { animation:none; } }
+@media (max-width:699px) {
+  h1 { display:none; }
+  .longo { display:none; }
+  .curto { display:inline; }
+  .paginas { gap:4px; order:3; width:100%; justify-content:center; }
+  header .fila button, header .paginas button { padding:4px 8px; }
+  #paginaIr { width:52px; }
+  #resumo { font-size:11px; gap:3px; }
+  .chip { padding:0 7px; }
+  body.modo-binder main { padding:4px 4px 2px; }
+  body.modo-binder .folha { padding:4px 4px 18px; }
+  body.modo-binder #lombada { width:12px; }
+  body.modo-binder #lombada span { width:16px; height:8px; border-width:2px; }
+  body.modo-binder .grelha { gap:3px; }
+  body.modo-binder .bolsa, body.modo-binder .bolsa.tenho { padding:2px; }
+}
+/* Bolsas livres e separadores de geração */
+.livre .arte.porEncher, .sep .arte { display:flex; flex-direction:column; align-items:center; justify-content:center;
+  gap:8px; text-align:center; padding:6px; color:var(--suave); background:transparent; }
+.livre .arte.porEncher { border:2px dashed var(--ouro); }
+.sep .arte { border:1px solid var(--linha); }
+.medalha { display:flex; align-items:center; justify-content:center; width:46px; height:46px; border-radius:50%;
+  background:var(--ouro); color:#17130a; font-size:22px; font-weight:800; flex:none; }
+.sep strong { color:var(--ouro); font-size:12px; }
+.topo input { flex:1 1 100%; }
+#dNota { margin:0 0 10px; color:var(--suave); }
+#notaFiltros { color:var(--suave); font-size:12px; }
+body.modo-binder.sob .livre .estado { white-space:normal; }
+@media (max-width:699px) {
+  body.modo-binder .livre .estado { font-size:10px; padding:2px; }
+  body.modo-binder .medalha { width:30px; height:30px; font-size:15px; }
+  body.modo-binder .sep strong { font-size:10px; }
+}
+/* Mudar de página: setas, separadores, cantos e barra inferior */
+.seta, #geracoesLivro, #cantoAnterior, #barraPaginas { display:none; }
+body.modo-binder .seta { display:block; align-self:center; flex:none; order:-2; width:34px; height:96px; margin:0 3px; padding:0;
+  font-size:26px; border-radius:17px; opacity:0; transition:opacity .15s; }
+body.modo-binder #setaSeguinte { order:3; }
+body.modo-binder #livro:hover .seta, body.modo-binder .seta:focus-visible { opacity:1; }
+body.modo-binder .seta:disabled { visibility:hidden; }
+@media (hover:none) { body.modo-binder .seta { opacity:1; } }
+body.modo-binder #geracoesLivro { display:flex; flex-direction:column; justify-content:flex-start; gap:4px; flex:none; order:2; padding-top:14px; }
+#geracoesLivro button { width:30px; flex:0 1 44px; padding:0; font-size:11px; font-weight:700; border-left:0; border-radius:0 9px 9px 0;
+  background:#3a4152; }
+#geracoesLivro button[aria-current="true"] { background:var(--ouro); border-color:var(--ouro); color:#17130a; width:36px; }
+#geracoesLivro button:disabled { opacity:.35; cursor:default; }
+body.modo-binder button.numero { display:block; min-width:34px; padding:0 8px; line-height:15px; font-size:11px; bottom:2px; right:4px;
+  border-radius:8px 3px 8px 3px; color:var(--texto); }
+body.modo-binder.dupla #folha button.numero { right:auto; left:4px; border-radius:3px 8px 3px 8px; }
+body.modo-binder:not(.dupla) #cantoAnterior { display:block; position:absolute; bottom:2px; left:4px; min-width:34px; padding:0 8px;
+  line-height:15px; font-size:11px; border-radius:3px 8px 3px 8px; }
+body.modo-binder button.numero:disabled, #cantoAnterior:disabled { opacity:.4; cursor:default; }
+body.modo-binder #barraPaginas { display:flex; align-items:center; justify-content:center; gap:8px; margin:6px auto 0; max-width:1000px; }
+#barraPaginas button { padding:3px 10px; flex:none; }
+#deslizador { flex:1; min-width:120px; padding:0; accent-color:var(--ouro); }
+#deslizadorTexto { flex:none; min-width:150px; font-size:12px; color:var(--suave); }
+button:disabled { cursor:default; }
+/* Cartas adicionadas pelo utilizador */
+.opcao .minha { align-self:flex-start; border-color:var(--ouro); color:var(--ouro); }
+.gerir { display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
+.opcao .gerir button { margin:0; padding:3px 9px; font-size:12px; }
+#dForm { display:grid; grid-template-columns:minmax(0,1fr) 180px; gap:10px 14px; align-content:start; }
+#cEsquerda { display:flex; flex-direction:column; gap:10px; min-width:0; }
+.colar { display:flex; flex-wrap:wrap; gap:8px; align-items:flex-end; }
+.colar label { flex:1 1 240px; display:flex; flex-direction:column; gap:3px; font-size:13px; font-weight:600; min-width:0; }
+.colar input { width:100%; }
+.colar button { background:var(--ouro); border-color:var(--ouro); color:#17130a; font-weight:700; }
+.colar p { flex:1 1 100%; margin:0; color:var(--ouro); }
+.colar p:empty { display:none; }
+#dColar { margin-bottom:12px; }
+#cDetalhes summary { cursor:pointer; color:var(--foco); margin-bottom:8px; }
+#cCampos { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:10px 14px; }
+#dForm label { display:flex; flex-direction:column; gap:3px; font-size:13px; min-width:0; }
+#dForm .longo2 { grid-column:span 2; }
+#dForm input { width:100%; }
+#dForm small { color:var(--suave); }
+#dForm .erro { color:#ff8a80; font-size:12px; min-height:0; }
+#cPreviaCaixa { grid-column:2; grid-row:1; }
+#cPreviaCaixa .arte { position:relative; aspect-ratio:63/88; }
+#cAcoes { grid-column:1 / -1; display:flex; gap:8px; }
+#cGuardar { background:var(--ouro); border-color:var(--ouro); color:#17130a; font-weight:700; }
+@media (max-width:699px) {
+  body.modo-binder #livro { position:relative; }
+  body.modo-binder .seta { position:absolute; z-index:5; top:45%; left:0; margin:0; width:14px; height:52px; font-size:16px; border-radius:7px; }
+  body.modo-binder #setaSeguinte { left:auto; right:0; top:65%; }
+  #geracoesLivro button { width:18px; font-size:8px; }
+  #geracoesLivro button[aria-current="true"] { width:18px; }
+  body.modo-binder #barraPaginas { flex-wrap:wrap; gap:4px; }
+  #barraPaginas button { font-size:12px; padding:3px 7px; }
+  #deslizador { order:5; flex:1 1 60%; }
+  #deslizadorTexto { order:6; min-width:0; }
+  #dForm { grid-template-columns:1fr; }
+  #cCampos { grid-template-columns:1fr; }
+  #dForm .longo2, #cPreviaCaixa { grid-column:1; grid-row:auto; }
+  #cPreviaCaixa { width:120px; }
+}
+/* Capa, contracapa e verso */
+.capa, .painel { display:none; }
+body.modo-binder .capa, body.modo-binder .painel { display:flex; flex-direction:column; flex:none; width:var(--fw); height:var(--fh);
+  overflow:auto; border:1px solid #4a5163; box-shadow:0 10px 26px rgba(0,0,0,.55); }
+body.modo-binder .capa { order:1; align-items:center; justify-content:center; gap:14px; text-align:center; padding:24px;
+  border-radius:6px 16px 16px 6px; border-color:#6b5a2e; background:linear-gradient(150deg, #2d3346, #1b1f2c 55%, #242a3a); }
+body.modo-binder .capa:hover { border-color:var(--ouro); }
+.moldura { position:absolute; inset:14px; border:2px solid rgba(242,193,78,.5); border-radius:4px 10px 10px 4px; pointer-events:none; }
+body.modo-binder .capa { position:relative; }
+.capa strong { font-size:clamp(22px, 3vw, 38px); letter-spacing:.04em; color:var(--ouro); }
+.capa .subtitulo { color:var(--suave); }
+.capa .progresso { font-size:26px; font-weight:700; margin-top:20px; }
+.capa .abrir { margin-top:28px; border:1px solid var(--ouro); border-radius:20px; padding:5px 22px; }
+body.modo-binder .painel { padding:22px; gap:10px; background:linear-gradient(160deg, #262b39, #20242f); }
+body.modo-binder #contracapa { border-radius:12px 6px 6px 12px; }
+body.modo-binder #verso { order:1; border-radius:6px 12px 12px 6px; }
+.painel h2 { margin:6px 0 0; font-size:15px; color:var(--ouro); }
+.painel ul { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:7px; }
+.painel li { display:flex; align-items:center; gap:10px; }
+.painel dl { display:grid; grid-template-columns:auto auto; justify-content:start; gap:5px 18px; margin:0; }
+.painel dd { margin:0; font-weight:700; }
+.amostra { width:20px; height:28px; border-radius:4px; flex:none; border:1px solid var(--linha); background:#8fa3d9; }
+.amostra.a-tenho { border:2px solid var(--verde); }
+.amostra.a-falta { filter:grayscale(1); opacity:.45; }
+.amostra.a-livre { background:transparent; border:2px dashed var(--ouro); }
+.amostra.a-sem { background:transparent; border:2px dashed #6b7385; }
+.amostra.a-minha { background:#2d2a1c; border:2px solid var(--ouro); }
+body.modo-binder.dupla #lombada.fechada { visibility:hidden; }
+body.modo-binder .folha.semFolha { visibility:hidden; }
+body.modo-binder .folha { flex:none; }
+/* Gráfico do valor por semana */
+#topo { display:flex; flex-wrap:wrap; gap:4px 10px; align-items:stretch; }
+#topoEsq { flex:1 1 990px; min-width:0; }
+#grafico { flex:0 1 400px; max-width:640px; min-width:0; background:var(--bolsa); border:1px solid var(--linha); border-radius:10px;
+  padding:3px 8px; position:relative; }
+#grafico.fechado { flex:0 0 auto; align-self:flex-start; }
+.gTopo { display:flex; gap:8px; align-items:center; justify-content:space-between; }
+.gTopo h2 { margin:0; font-size:10px; letter-spacing:-.15px; font-weight:600; }
+#graficoBotao { flex:none; font-size:10px; padding:0 6px; }
+.gCorpo { display:flex; align-items:center; gap:8px; }
+#graficoSvg { flex:1; min-width:0; height:62px; display:block; overflow:visible; }
+#graficoSvg text { font:10px system-ui, sans-serif; fill:var(--suave); }
+#graficoSvg text.ultimo { fill:var(--ouro); font-weight:700; }
+#graficoSvg polyline { fill:none; stroke:var(--ouro); stroke-width:2; }
+#graficoSvg .marca { fill:var(--ouro); }
+#graficoSvg .alvo { fill:transparent; cursor:pointer; }
+#graficoSvg g:focus-visible .marca { stroke:var(--foco); stroke-width:3; }
+#graficoVariacao { flex:none; width:96px; font-size:11px; font-weight:700; line-height:1.3; }
+#graficoVariacao.sobe { color:var(--verde); }
+#graficoVariacao.desce { color:#ff8a80; }
+#graficoDica { position:absolute; z-index:15; top:18px; transform:translateX(-50%); white-space:nowrap; font-size:11px;
+  background:var(--painel); border:1px solid var(--ouro); border-radius:6px; padding:1px 7px; pointer-events:none; }
+@media (max-width:699px) { #topoEsq, #grafico { flex:1 1 100%; } .gTopo h2 { font-size:10px; } #graficoVariacao { width:80px; font-size:10px; } }
+/* Binder do 30.º aniversario: uma carta por bolsa */
+.sep strong { font-size:13px; line-height:1.3; border:2px solid var(--ouro); border-radius:10px; padding:8px 6px; max-width:100%; }
+#geracoesLivro button { writing-mode:vertical-rl; flex:0 1 96px; letter-spacing:.03em; }
+.rapidos { display:flex; flex-wrap:wrap; gap:4px; }
+.rapidos button { font-size:12px; border-radius:20px; }
+header .fila .rapidos button { padding:3px 9px; }
+.ficha { display:grid; grid-template-columns:minmax(0, 340px) minmax(0, 1fr); gap:18px; align-items:start; }
+.ficha .arte { max-width:calc(70vh * 63 / 88); justify-self:center; }
+.ficha .dados { display:flex; flex-direction:column; gap:8px; min-width:0; }
+.ficha .dado { font-size:15px; }
+.ficha a { color:var(--foco); }
+.ficha .minha { align-self:flex-start; border-color:var(--ouro); color:var(--ouro); }
+.gerir button { padding:3px 9px; font-size:12px; }
+#graficoUm { font-size:12px; color:var(--suave); padding:6px 0; }
+#graficoUm b { display:block; font-size:20px; color:var(--ouro); }
+body.modo-binder.sob .bolsa .titulo { white-space:normal; line-height:12px; height:24px; font-size:9px; overflow:hidden; overflow-wrap:anywhere; }
+@media (max-width:699px) {
+  .ficha { grid-template-columns:1fr; }
+  .ficha .arte { max-width:min(100%, 260px); }
+  body.modo-binder .sep strong { font-size:9px; padding:4px 2px; border-width:1px; overflow-wrap:anywhere; }
+  .rapidos button { font-size:11px; }
+}
+</style>
+</head>
+<body>
+<header id="cabecalho">
+  <div id="topo">
+  <div id="topoEsq">
+  <div class="fila">
+    <h1>Binder 30.º Aniversário</h1>
+    <button type="button" id="modoBinder" aria-pressed="true">Binder</button>
+    <button type="button" id="modoGrelha" aria-pressed="false">Grelha</button>
+    <div class="paginas" id="paginas">
+      <button type="button" id="anterior" aria-label="Página anterior" title="Página anterior"><span class="longo">Página anterior</span><span class="curto">‹</span></button>
+      <span id="paginaTexto" aria-live="polite"></span>
+      <button type="button" id="seguinte" aria-label="Página seguinte" title="Página seguinte"><span class="longo">Página seguinte</span><span class="curto">›</span></button>
+      <label class="marcar">Ir para <input type="number" id="paginaIr" min="1" aria-label="Ir para a página"></label>
+    </div>
+    <button type="button" id="abrirFiltros" aria-expanded="false">Filtros</button>
+    <div class="rapidos" role="group" aria-label="Starters">
+      <button type="button" data-starters="" aria-pressed="true">Todos os Pokémon</button>
+      <button type="button" data-starters="base" aria-pressed="false">Só iniciais</button>
+      <button type="button" data-starters="familia" aria-pressed="false">Iniciais e evoluções</button>
+    </div>
+    <button type="button" id="novaCarta">Adicionar carta</button>
+  </div>
+  <div id="resumo" aria-live="polite">
+    <span class="chip">Tenho <b id="rTenho">0</b> de <span id="rTotal">206</span></span>
+    <span class="chip">Faltam <b id="rFaltam">0</b></span>
+    <span class="chip">Valor das que tenho: <b id="rValor"></b></span>
+    <span class="chip">Custo das que faltam: <b id="rCusto"></b></span>
+    <button type="button" id="ajuda" aria-expanded="false" aria-controls="ajudaTexto" aria-label="Como se calculam os totais">?</button>
+    <span class="chip hidden" id="chipExtras">Extras: <b id="rExtras">0</b></span>
+    <span id="notaFiltros" class="hidden">Filtros ativos: separadores ocultos</span>
+    <div id="ajudaTexto" class="hidden">Tenho, Faltam e o progresso contam as 206 cartas. Os valores incluem também as cartas extra.</div>
+  </div>
+  </div>
+  <section id="grafico" aria-label="Evolução do valor">
+    <div class="gTopo">
+      <h2 id="graficoTitulo">Valor das cartas que tenho, por semana (Cardmarket)</h2>
+      <button type="button" id="graficoBotao" aria-expanded="true" aria-controls="graficoCorpo">Ocultar</button>
+    </div>
+    <div class="gCorpo" id="graficoCorpo">
+      <svg id="graficoSvg" role="group" aria-labelledby="gTitulo gDesc"></svg>
+      <div id="graficoUm" class="hidden"></div>
+      <div id="graficoVariacao"></div>
+    </div>
+    <div id="graficoDica" class="hidden"></div>
+  </section>
+  </div>
+  <div id="barra" role="progressbar" aria-label="Progresso do binder" aria-valuemin="0" aria-valuemax="206"><div></div></div>
+  <div id="filtros">
+    <div class="fila">
+      <input type="search" id="procura" placeholder="Nome ou número da carta" aria-label="Procurar por nome ou número da carta">
+      <select id="fGrupo" aria-label="Secção ou grupo"></select>
+      <select id="fEstado" aria-label="Estado">
+        <option value="">Todas</option><option value="tenho">Tenho</option><option value="falta">Faltam</option>
+      </select>
+      <select id="fStarters" aria-label="Starters">
+        <option value="">Todos os Pokémon</option><option value="base">Só iniciais</option><option value="familia">Iniciais e evoluções</option>
+      </select>
+      <button type="button" id="limpar">Limpar filtros</button>
+    </div>
+    <div class="fila geracoes" id="geracoes"></div>
+    <div class="fila">
+      <button type="button" id="exportar">Exportar cópia</button>
+      <button type="button" id="importar">Importar cópia</button>
+      <input type="file" id="ficheiro" class="hidden" accept=".json,application/json">
+      <span id="aviso" role="status"></span>
+    </div>
+  </div>
+</header>
+<main>
+  <div id="livro">
+    <button type="button" class="seta" id="setaAnterior" aria-label="Página anterior" title="Página anterior">‹</button>
+    <section class="painel hidden" id="contracapa" aria-label="Contracapa">
+      <h2>Legenda</h2>
+      <ul>
+        <li><span class="amostra a-tenho"></span>Tenho</li>
+        <li><span class="amostra a-falta"></span>Falta</li>
+        <li><span class="amostra a-minha"></span>Adicionada por mim</li>
+      </ul>
+      <h2>Totais</h2>
+      <dl>
+        <dt>Tenho</dt><dd id="kTenho"></dd>
+        <dt>Faltam</dt><dd id="kFaltam"></dd>
+        <dt>Valor das que tenho</dt><dd id="kValor"></dd>
+        <dt>Custo das que faltam</dt><dd id="kCusto"></dd>
+      </dl>
+    </section>
+    <section class="folha" id="folha">
+      <div class="grelha" id="grelhaPokedex"></div>
+      <button type="button" id="cantoAnterior" aria-label="Página anterior" title="Página anterior">‹</button>
+      <button type="button" class="numero"></button>
+    </section>
+    <div id="lombada" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+    <section class="folha" id="folhaDir">
+      <div class="grelha" id="grelhaDireita"></div>
+      <button type="button" class="numero"></button>
+    </section>
+    <button type="button" class="capa hidden" id="capa">
+      <span class="moldura" aria-hidden="true"></span>
+      <strong>Binder 30.º Aniversário</strong>
+      <span class="subtitulo">30th Celebration e promos com selo 30 anos</span>
+      <span class="progresso" id="capaProgresso"></span>
+      <span class="abrir">Abrir</span>
+    </button>
+    <section class="painel hidden" id="verso" aria-label="Verso da contracapa"></section>
+    <nav id="geracoesLivro" aria-label="Separadores por secção"></nav>
+    <button type="button" class="seta" id="setaSeguinte" aria-label="Página seguinte" title="Página seguinte">›</button>
+  </div>
+  <div id="barraPaginas">
+    <button type="button" id="bPrimeira">Primeira</button>
+    <button type="button" id="bAnterior">Anterior</button>
+    <input type="range" id="deslizador" min="1" max="13" step="1" value="1" aria-label="Escolher a página">
+    <span id="deslizadorTexto"></span>
+    <button type="button" id="bSeguinte">Seguinte</button>
+    <button type="button" id="bUltima">Última</button>
+  </div>
+  <p id="semResultados" class="hidden">Nenhuma carta corresponde aos filtros.</p>
+</main>
+<footer>Preços Cardmarket, via CollectHolo, em 29/12/2026. Cartas em inglês: 30th Celebration (30C) e Mega Evolution Black Star Promos (MEP).</footer>
+<dialog id="dialogo" aria-labelledby="dTitulo">
+  <div class="caixa">
+    <div class="topo">
+      <h2 id="dTitulo"></h2>
+      <button type="button" class="estado" id="dEstado"></button>
+      <button type="button" id="dFechar">Fechar</button>
+    </div>
+    <div id="dFicha"></div>
+    <form id="dForm" class="hidden" novalidate autocomplete="off">
+      <div id="cEsquerda">
+      <div class="colar">
+        <label>Cole aqui a ligação do Cardmarket ou do CollectHolo<input type="url" id="cLigacao" maxlength="1000"></label>
+        <button type="button" id="cPreencher">Preencher</button>
+        <p id="cAviso" role="status"></p>
+        <button type="button" id="cIr" class="hidden"></button>
+      </div>
+      <details id="cDetalhes" open>
+      <summary>Ver e corrigir os dados</summary>
+      <div id="cCampos">
+      <label class="longo2">Nome da carta (obrigatório)<input type="text" id="cNome" maxlength="120"><span class="erro" id="eNome" role="alert"></span></label>
+      <label>Coleção<input type="text" id="cColecao" maxlength="120"></label>
+      <label>Código<input type="text" id="cCodigo" maxlength="30"></label>
+      <label>Número<input type="text" id="cNumero" maxlength="30"></label>
+      <label>Preço em euros<input type="text" id="cPreco" inputmode="decimal" maxlength="12"><span class="erro" id="ePreco" role="alert"></span></label>
+      <label class="longo2">Endereço da imagem (opcional)<input type="url" id="cImg" maxlength="1000">
+        <small>No site, clique com o botão direito na imagem e escolha Copiar endereço da imagem</small><span class="erro" id="eImg" role="alert"></span></label>
+      <label class="longo2">Ligação (Cardmarket ou CollectHolo)<input type="url" id="cUrl" maxlength="1000"><span class="erro" id="eUrl" role="alert"></span></label>
+      </div>
+      </details>
+      </div>
+      <div id="cPreviaCaixa"><div class="arte" id="cPrevia"></div></div>
+      <div id="cAcoes"><button type="submit" id="cGuardar">Guardar</button><button type="button" id="cCancelar">Cancelar</button></div>
+    </form>
+  </div>
+</dialog>
+<script>
+"use strict";
+const CARTAS = [{"id":"30C|1","s":"30th Celebration","g":"Coleção principal","n":"Exeggcute","c":"30th Celebration","cc":"30C","num":"1","p":0.02,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/cel30-1/small.webp","url":"https://www.collectholo.com/30th-celebration/1-exeggcute"},{"id":"30C|2","s":"30th Celebration","g":"Coleção principal","n":"Alolan Exeggutor","c":"30th Celebration","cc":"30C","num":"2","p":0.02,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/cel30-2/small.webp","url":"https://www.collectholo.com/30th-celebration/2-alolan-exeggutor"},{"id":"30C|3","s":"30th Celebration","g":"Coleção principal","n":"Volbeat","c":"30th Celebration","cc":"30C","num":"3","p":0.02,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/cel30-3/small.webp","url":"https://www.collectholo.com/30th-celebration/3-volbeat"},{"id":"30C|4","s":"30th Celebration","g":"Coleção principal","n":"Illumise","c":"30th Celebration","cc":"30C","num":"4","p":0.02,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/cel30-4/small.webp","url":"https://www.collectholo.com/30th-celebration/4-illumise"},{"id":"30C|5","s":"30th Celebration","g":"Coleção principal","n":"Tropius","c":"30th Celebration","cc":"30C","num":"5","p":0.02,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/cel30-5/small.webp","url":"https://www.collectholo.com/30th-celebration/5-tropius"},{"id":"30C|6","s":"30th Celebration","g":"Coleção principal","n":"Cherubi","c":"30th Celebration","cc":"30C","num":"6","p":0.02,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/cel30-6/small.webp","url":"https://www.collectholo.com/30th-celebration/6-cherubi"},{"id":"30C|7","s":"30th Celebration","g":"Coleção principal","n":"Cherrim","c":"30th Celebration","cc":"30C","num":"7","p":0.02,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/cel30-7/small.webp","url":"https://www.collectholo.com/30th-celebration/7-cherrim"},{"id":"30C|8","s":"30th Celebration","g":"Coleção principal","n":"Vivillon","c":"30th Celebration","cc":"30C","num":"8","p":0.02,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/cel30-8/small.webp","url":"https://www.collectholo.com/30th-celebration/8-vivillon"},{"id":"30C|9","s":"30th Celebration","g":"Coleção principal","n":"Vulpix","c":"30th Celebration","cc":"30C","num":"9","p":0.02,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/cel30-9/small.webp","url":"https://www.collectholo.com/30th-celebration/9-vulpix"},{"id":"30C|10","s":"30th Celebration","g":"Coleção principal","n":"Ninetales","c":"30th Celebration","cc":"30C","num":"10","p":0.02,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/cel30-10/small.webp","url":"https://www.collectholo.com/30th-celebration/10-ninetales"},{"id":"30C|11","s":"30th Celebration","g":"Coleção principal","n":"Moltres","c":"30th Celebration","cc":"30C","num":"11","p":0.02,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/cel30-11/small.webp","url":"https://www.collectholo.com/30th-celebration/11-moltres"},{"id":"30C|12","s":"30th Celebration","g":"Coleção principal","n":"Ho-Oh","c":"30th Celebration","cc":"30C","num":"12","p":0.02,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/cel30-12/small.webp","url":"https://www.collectholo.com/30th-celebration/12-ho-oh"},{"id":"30C|13","s":"30th Celebration","g":"Coleção principal","n":"Victini","c":"30th Celebration","cc":"30C","num":"13","p":0.02,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/cel30-13/small.webp","url":"https://www.collectholo.com/30th-celebration/13-victini"},{"id":"30C|14","s":"30th Celebration","g":"Coleção principal","n":"Reshiram","c":"30th Celebration","cc":"30C","num":"14","p":0.02,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/cel30-14/small.webp","url":"https://www.collectholo.com/30th-celebration/14-reshiram"},{"id":"30C|15","s":"30th Celebration","g":"Coleção principal","n":"Fuecoco ex","c":"30th Celebration","cc":"30C","num":"15","p":0.02,"ini":true,"fam":true,"img":"https://images.collectholo.com/product/cards/cel30-15/small.webp","url":"https://www.collectholo.com/30th-celebration/15-fuecoco-ex"},{"id":"30C|16","s":"30th Celebration","g":"Coleção principal","n":"Slowpoke","c":"30th Celebration","cc":"30C","num":"16","p":0.02,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/cel30-16/small.webp","url":"https://www.collectholo.com/30th-celebration/16-slowpoke"},{"id":"30C|17","s":"30th Celebration","g":"Coleção principal","n":"Lapras","c":"30th Celebration","cc":"30C","num":"17","p":0.02,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/cel30-17/small.webp","url":"https://www.collectholo.com/30th-celebration/17-lapras"},{"id":"30C|18","s":"30th Celebration","g":"Coleção principal","n":"Articuno","c":"30th Celebration","cc":"30C","num":"18","p":0.02,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/cel30-18/small.webp","url":"https://www.collectholo.com/30th-celebration/18-articuno"},{"id":"30C|19","s":"30th Celebration","g":"Coleção principal","n":"Kyogre","c":"30th Celebration","cc":"30C","num":"19","p":0.02,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/cel30-19/small.webp","url":"https://www.collectholo.com/30th-celebration/19-kyogre"},{"id":"30C|20","s":"30th Celebration","g":"Coleção principal","n":"Palkia","c":"30th Celebration","cc":"30C","num":"20","p":0.02,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/cel30-20/small.webp","url":"https://www.collectholo.com/30th-celebration/20-palkia"},{"id":"30C|21","s":"30th Celebration","g":"Coleção principal","n":"Greninja ex","c":"30th Celebration","cc":"30C","num":"21","p":0.1,"ini":false,"fam":true,"img":"https://images.collectholo.com/product/cards/cel30-21/small.webp","url":"https://www.collectholo.com/30th-celebration/21-greninja-ex"},{"id":"30C|22","s":"30th Celebration","g":"Coleção principal","n":"Wishiwashi","c":"30th Celebration","cc":"30C","num":"22","p":0.02,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/cel30-22/small.webp","url":"https://www.collectholo.com/30th-celebration/22-wishiwashi"},{"id":"30C|23","s":"30th Celebration","g":"Coleção principal","n":"Pikachu","c":"30th Celebration","cc":"30C","num":"23","p":0.1,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/cel30-23/small.webp","url":"https://www.collectholo.com/30th-celebration/23-pikachu"},{"id":"30C|24","s":"30th Celebration","g":"Coleção principal","n":"Pikachu","c":"30th Celebration","cc":"30C","num":"24","p":0.1,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/cel30-24/small.webp","url":"https://www.collectholo.com/30th-celebration/24-pikachu"},{"id":"30C|25","s":"30th Celebration","g":"Coleção principal","n":"Pikachu","c":"30th Celebration","cc":"30C","num":"25","p":0.09,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/cel30-25/small.webp","url":"https://www.collectholo.com/30th-celebration/25-pikachu"},{"id":"30C|26","s":"30th Celebration","g":"Coleção principal","n":"Pikachu","c":"30th Celebration","cc":"30C","num":"26","p":0.3,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/cel30-26/small.webp","url":"https://www.collectholo.com/30th-celebration/26-pikachu"},{"id":"30C|27","s":"30th Celebration","g":"Coleção principal","n":"Pikachu","c":"30th Celebration","cc":"30C","num":"27","p":0.19,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/cel30-27/small.webp","url":"https://www.collectholo.com/30th-celebration/27-pikachu"},{"id":"30C|28","s":"30th Celebration","g":"Coleção principal","n":"Pikachu","c":"30th Celebration","cc":"30C","num":"28","p":0.1,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/cel30-28/small.webp","url":"https://www.collectholo.com/30th-celebration/28-pikachu"},{"id":"30C|29","s":"30th Celebration","g":"Coleção principal","n":"Pikachu","c":"30th Celebration","cc":"30C","num":"29","p":0.2,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/cel30-29/small.webp","url":"https://www.collectholo.com/30th-celebration/29-pikachu"},{"id":"30C|30","s":"30th Celebration","g":"Coleção principal","n":"Pikachu","c":"30th Celebration","cc":"30C","num":"30","p":0.1,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/cel30-30/small.webp","url":"https://www.collectholo.com/30th-celebration/30-pikachu"},{"id":"30C|31","s":"30th Celebration","g":"Coleção principal","n":"Pikachu","c":"30th Celebration","cc":"30C","num":"31","p":0.35,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/cel30-31/small.webp","url":"https://www.collectholo.com/30th-celebration/31-pikachu"},{"id":"30C|32","s":"30th Celebration","g":"Coleção principal","n":"Pikachu","c":"30th Celebration","cc":"30C","num":"32","p":0.4,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/cel30-32/small.webp","url":"https://www.collectholo.com/30th-celebration/32-pikachu"},{"id":"30C|33","s":"30th Celebration","g":"Coleção principal","n":"Pikachu","c":"30th Celebration","cc":"30C","num":"33","p":0.09,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/cel30-33/small.webp","url":"https://www.collectholo.com/30th-celebration/33-pikachu"},{"id":"30C|34","s":"30th Celebration","g":"Coleção principal","n":"Pikachu","c":"30th Celebration","cc":"30C","num":"34","p":0.12,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/cel30-34/small.webp","url":"https://www.collectholo.com/30th-celebration/34-pikachu"},{"id":"30C|35","s":"30th Celebration","g":"Coleção principal","n":"Pikachu","c":"30th Celebration","cc":"30C","num":"35","p":0.3,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/cel30-35/small.webp","url":"https://www.collectholo.com/30th-celebration/35-pikachu"},{"id":"30C|36","s":"30th Celebration","g":"Coleção principal","n":"Pikachu","c":"30th Celebration","cc":"30C","num":"36","p":0.24,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/cel30-36/small.webp","url":"https://www.collectholo.com/30th-celebration/36-pikachu"},{"id":"30C|37","s":"30th Celebration","g":"Coleção principal","n":"Pikachu","c":"30th Celebration","cc":"30C","num":"37","p":0.09,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/cel30-37/small.webp","url":"https://www.collectholo.com/30th-celebration/37-pikachu"},{"id":"30C|38","s":"30th Celebration","g":"Coleção principal","n":"Pikachu","c":"30th Celebration","cc":"30C","num":"38","p":0.09,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/cel30-38/small.webp","url":"https://www.collectholo.com/30th-celebration/38-pikachu"},{"id":"30C|39","s":"30th Celebration","g":"Coleção principal","n":"Pikachu","c":"30th Celebration","cc":"30C","num":"39","p":0.05,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/cel30-39/small.webp","url":"https://www.collectholo.com/30th-celebration/39-pikachu"},{"id":"30C|40","s":"30th Celebration","g":"Coleção principal","n":"Pikachu","c":"30th Celebration","cc":"30C","num":"40","p":0.5,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/cel30-40/small.webp","url":"https://www.collectholo.com/30th-celebration/40-pikachu"},{"id":"30C|41","s":"30th Celebration","g":"Coleção principal","n":"Pikachu","c":"30th Celebration","cc":"30C","num":"41","p":0.1,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/cel30-41/small.webp","url":"https://www.collectholo.com/30th-celebration/41-pikachu"},{"id":"30C|42","s":"30th Celebration","g":"Coleção principal","n":"Pikachu","c":"30th Celebration","cc":"30C","num":"42","p":0.29,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/cel30-42/small.webp","url":"https://www.collectholo.com/30th-celebration/42-pikachu"},{"id":"30C|43","s":"30th Celebration","g":"Coleção principal","n":"Pikachu","c":"30th Celebration","cc":"30C","num":"43","p":0.1,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/cel30-43/small.webp","url":"https://www.collectholo.com/30th-celebration/43-pikachu"},{"id":"30C|44","s":"30th Celebration","g":"Coleção principal","n":"Pikachu","c":"30th Celebration","cc":"30C","num":"44","p":0.12,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/cel30-44/small.webp","url":"https://www.collectholo.com/30th-celebration/44-pikachu"},{"id":"30C|45","s":"30th Celebration","g":"Coleção principal","n":"Pikachu","c":"30th Celebration","cc":"30C","num":"45","p":0.1,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/cel30-45/small.webp","url":"https://www.collectholo.com/30th-celebration/45-pikachu"},{"id":"30C|46","s":"30th Celebration","g":"Coleção principal","n":"Pikachu","c":"30th Celebration","cc":"30C","num":"46","p":0.3,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/cel30-46/small.webp","url":"https://www.collectholo.com/30th-celebration/46-pikachu"},{"id":"30C|47","s":"30th Celebration","g":"Coleção principal","n":"Pikachu","c":"30th Celebration","cc":"30C","num":"47","p":0.2,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/cel30-47/small.webp","url":"https://www.collectholo.com/30th-celebration/47-pikachu"},{"id":"30C|48","s":"30th Celebration","g":"Coleção principal","n":"Pikachu","c":"30th Celebration","cc":"30C","num":"48","p":0.25,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/cel30-48/small.webp","url":"https://www.collectholo.com/30th-celebration/48-pikachu"},{"id":"30C|49","s":"30th Celebration","g":"Coleção principal","n":"Pikachu","c":"30th Celebration","cc":"30C","num":"49","p":0.02,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/cel30-49/small.webp","url":"https://www.collectholo.com/30th-celebration/49-pikachu"},{"id":"30C|50","s":"30th Celebration","g":"Coleção principal","n":"Pikachu","c":"30th Celebration","cc":"30C","num":"50","p":0.49,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/cel30-50/small.webp","url":"https://www.collectholo.com/30th-celebration/50-pikachu"},{"id":"30C|51","s":"30th Celebration","g":"Coleção principal","n":"Pikachu","c":"30th Celebration","cc":"30C","num":"51","p":0.06,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/cel30-51/small.webp","url":"https://www.collectholo.com/30th-celebration/51-pikachu"},{"id":"30C|52","s":"30th Celebration","g":"Coleção principal","n":"Pikachu","c":"30th Celebration","cc":"30C","num":"52","p":0.1,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/cel30-52/small.webp","url":"https://www.collectholo.com/30th-celebration/52-pikachu"},{"id":"30C|53","s":"30th Celebration","g":"Coleção principal","n":"Pikachu ex","c":"30th Celebration","cc":"30C","num":"53","p":0.39,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/cel30-53/small.webp","url":"https://www.collectholo.com/30th-celebration/53-pikachu-ex"},{"id":"30C|54","s":"30th Celebration","g":"Coleção principal","n":"Pikachu ex","c":"30th Celebration","cc":"30C","num":"54","p":0.29,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/cel30-54/small.webp","url":"https://www.collectholo.com/30th-celebration/54-pikachu-ex"},{"id":"30C|55","s":"30th Celebration","g":"Coleção principal","n":"Zapdos","c":"30th Celebration","cc":"30C","num":"55","p":0.02,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/cel30-55/small.webp","url":"https://www.collectholo.com/30th-celebration/55-zapdos"},{"id":"30C|56","s":"30th Celebration","g":"Coleção principal","n":"Zekrom","c":"30th Celebration","cc":"30C","num":"56","p":0.02,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/cel30-56/small.webp","url":"https://www.collectholo.com/30th-celebration/56-zekrom"},{"id":"30C|57","s":"30th Celebration","g":"Coleção principal","n":"Zeraora","c":"30th Celebration","cc":"30C","num":"57","p":0.02,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/cel30-57/small.webp","url":"https://www.collectholo.com/30th-celebration/57-zeraora"},{"id":"30C|58","s":"30th Celebration","g":"Coleção principal","n":"Toxel","c":"30th Celebration","cc":"30C","num":"58","p":0.02,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/cel30-58/small.webp","url":"https://www.collectholo.com/30th-celebration/58-toxel"},{"id":"30C|59","s":"30th Celebration","g":"Coleção principal","n":"Toxtricity","c":"30th Celebration","cc":"30C","num":"59","p":0.02,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/cel30-59/small.webp","url":"https://www.collectholo.com/30th-celebration/59-toxtricity"},{"id":"30C|60","s":"30th Celebration","g":"Coleção principal","n":"Toxtricity","c":"30th Celebration","cc":"30C","num":"60","p":0.02,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/cel30-60/small.webp","url":"https://www.collectholo.com/30th-celebration/60-toxtricity"},{"id":"30C|61","s":"30th Celebration","g":"Coleção principal","n":"Morpeko","c":"30th Celebration","cc":"30C","num":"61","p":0.02,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/cel30-61/small.webp","url":"https://www.collectholo.com/30th-celebration/61-morpeko"},{"id":"30C|62","s":"30th Celebration","g":"Coleção principal","n":"Miraidon","c":"30th Celebration","cc":"30C","num":"62","p":0.02,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/cel30-62/small.webp","url":"https://www.collectholo.com/30th-celebration/62-miraidon"},{"id":"30C|63","s":"30th Celebration","g":"Coleção principal","n":"Mewtwo","c":"30th Celebration","cc":"30C","num":"63","p":0.02,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/cel30-63/small.webp","url":"https://www.collectholo.com/30th-celebration/63-mewtwo"},{"id":"30C|64","s":"30th Celebration","g":"Coleção principal","n":"Mewtwo ex","c":"30th Celebration","cc":"30C","num":"64","p":0.1,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/cel30-64/small.webp","url":"https://www.collectholo.com/30th-celebration/64-mewtwo-ex"},{"id":"30C|65","s":"30th Celebration","g":"Coleção principal","n":"Mew","c":"30th Celebration","cc":"30C","num":"65","p":0.02,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/cel30-65/small.webp","url":"https://www.collectholo.com/30th-celebration/65-mew"},{"id":"30C|66","s":"30th Celebration","g":"Coleção principal","n":"Mew ex","c":"30th Celebration","cc":"30C","num":"66","p":0.19,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/cel30-66/small.webp","url":"https://www.collectholo.com/30th-celebration/66-mew-ex"},{"id":"30C|67","s":"30th Celebration","g":"Coleção principal","n":"Marill","c":"30th Celebration","cc":"30C","num":"67","p":0.02,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/cel30-67/small.webp","url":"https://www.collectholo.com/30th-celebration/67-marill"},{"id":"30C|68","s":"30th Celebration","g":"Coleção principal","n":"Azumarill","c":"30th Celebration","cc":"30C","num":"68","p":0.02,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/cel30-68/small.webp","url":"https://www.collectholo.com/30th-celebration/68-azumarill"},{"id":"30C|69","s":"30th Celebration","g":"Coleção principal","n":"Espeon","c":"30th Celebration","cc":"30C","num":"69","p":0.02,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/cel30-69/small.webp","url":"https://www.collectholo.com/30th-celebration/69-espeon"},{"id":"30C|70","s":"30th Celebration","g":"Coleção principal","n":"Espeon ex","c":"30th Celebration","cc":"30C","num":"70","p":0.07,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/cel30-70/small.webp","url":"https://www.collectholo.com/30th-celebration/70-espeon-ex"},{"id":"30C|71","s":"30th Celebration","g":"Coleção principal","n":"Sylveon ex","c":"30th Celebration","cc":"30C","num":"71","p":0.02,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/cel30-71/small.webp","url":"https://www.collectholo.com/30th-celebration/71-sylveon-ex"},{"id":"30C|72","s":"30th Celebration","g":"Coleção principal","n":"Unown","c":"30th Celebration","cc":"30C","num":"72","p":0.02,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/cel30-72/small.webp","url":"https://www.collectholo.com/30th-celebration/72-unown"},{"id":"30C|73","s":"30th Celebration","g":"Coleção principal","n":"Drifloon","c":"30th Celebration","cc":"30C","num":"73","p":0.02,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/cel30-73/small.webp","url":"https://www.collectholo.com/30th-celebration/73-drifloon"},{"id":"30C|74","s":"30th Celebration","g":"Coleção principal","n":"Cresselia","c":"30th Celebration","cc":"30C","num":"74","p":0.02,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/cel30-74/small.webp","url":"https://www.collectholo.com/30th-celebration/74-cresselia"},{"id":"30C|75","s":"30th Celebration","g":"Coleção principal","n":"Chandelure","c":"30th Celebration","cc":"30C","num":"75","p":0.02,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/cel30-75/small.webp","url":"https://www.collectholo.com/30th-celebration/75-chandelure"},{"id":"30C|76","s":"30th Celebration","g":"Coleção principal","n":"Xerneas","c":"30th Celebration","cc":"30C","num":"76","p":0.02,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/cel30-76/small.webp","url":"https://www.collectholo.com/30th-celebration/76-xerneas"},{"id":"30C|77","s":"30th Celebration","g":"Coleção principal","n":"Comfey","c":"30th Celebration","cc":"30C","num":"77","p":0.02,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/cel30-77/small.webp","url":"https://www.collectholo.com/30th-celebration/77-comfey"},{"id":"30C|78","s":"30th Celebration","g":"Coleção principal","n":"Cosmog","c":"30th Celebration","cc":"30C","num":"78","p":0.02,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/cel30-78/small.webp","url":"https://www.collectholo.com/30th-celebration/78-cosmog"},{"id":"30C|79","s":"30th Celebration","g":"Coleção principal","n":"Cosmoem","c":"30th Celebration","cc":"30C","num":"79","p":0.02,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/cel30-79/small.webp","url":"https://www.collectholo.com/30th-celebration/79-cosmoem"},{"id":"30C|80","s":"30th Celebration","g":"Coleção principal","n":"Lunala","c":"30th Celebration","cc":"30C","num":"80","p":0.02,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/cel30-80/small.webp","url":"https://www.collectholo.com/30th-celebration/80-lunala"},{"id":"30C|81","s":"30th Celebration","g":"Coleção principal","n":"Gimmighoul","c":"30th Celebration","cc":"30C","num":"81","p":0.02,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/cel30-81/small.webp","url":"https://www.collectholo.com/30th-celebration/81-gimmighoul"},{"id":"30C|82","s":"30th Celebration","g":"Coleção principal","n":"Groudon","c":"30th Celebration","cc":"30C","num":"82","p":0.02,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/cel30-82/small.webp","url":"https://www.collectholo.com/30th-celebration/82-groudon"},{"id":"30C|83","s":"30th Celebration","g":"Coleção principal","n":"Lucario","c":"30th Celebration","cc":"30C","num":"83","p":0.02,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/cel30-83/small.webp","url":"https://www.collectholo.com/30th-celebration/83-lucario"},{"id":"30C|84","s":"30th Celebration","g":"Coleção principal","n":"Seismitoad","c":"30th Celebration","cc":"30C","num":"84","p":0.02,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/cel30-84/small.webp","url":"https://www.collectholo.com/30th-celebration/84-seismitoad"},{"id":"30C|85","s":"30th Celebration","g":"Coleção principal","n":"Lycanroc","c":"30th Celebration","cc":"30C","num":"85","p":0.02,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/cel30-85/small.webp","url":"https://www.collectholo.com/30th-celebration/85-lycanroc"},{"id":"30C|86","s":"30th Celebration","g":"Coleção principal","n":"Koraidon","c":"30th Celebration","cc":"30C","num":"86","p":0.02,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/cel30-86/small.webp","url":"https://www.collectholo.com/30th-celebration/86-koraidon"},{"id":"30C|87","s":"30th Celebration","g":"Coleção principal","n":"Nidoran♀","c":"30th Celebration","cc":"30C","num":"87","p":0.02,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/cel30-87/small.webp","url":"https://www.collectholo.com/30th-celebration/87-nidoranf"},{"id":"30C|88","s":"30th Celebration","g":"Coleção principal","n":"Nidorina","c":"30th Celebration","cc":"30C","num":"88","p":0.02,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/cel30-88/small.webp","url":"https://www.collectholo.com/30th-celebration/88-nidorina"},{"id":"30C|89","s":"30th Celebration","g":"Coleção principal","n":"Alolan Meowth","c":"30th Celebration","cc":"30C","num":"89","p":0.02,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/cel30-89/small.webp","url":"https://www.collectholo.com/30th-celebration/89-alolan-meowth"},{"id":"30C|90","s":"30th Celebration","g":"Coleção principal","n":"Gengar ex","c":"30th Celebration","cc":"30C","num":"90","p":0.25,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/cel30-90/small.webp","url":"https://www.collectholo.com/30th-celebration/90-gengar-ex"},{"id":"30C|91","s":"30th Celebration","g":"Coleção principal","n":"Umbreon","c":"30th Celebration","cc":"30C","num":"91","p":0.02,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/cel30-91/small.webp","url":"https://www.collectholo.com/30th-celebration/91-umbreon"},{"id":"30C|92","s":"30th Celebration","g":"Coleção principal","n":"Umbreon ex","c":"30th Celebration","cc":"30C","num":"92","p":0.1,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/cel30-92/small.webp","url":"https://www.collectholo.com/30th-celebration/92-umbreon-ex"},{"id":"30C|93","s":"30th Celebration","g":"Coleção principal","n":"Murkrow","c":"30th Celebration","cc":"30C","num":"93","p":0.02,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/cel30-93/small.webp","url":"https://www.collectholo.com/30th-celebration/93-murkrow"},{"id":"30C|94","s":"30th Celebration","g":"Coleção principal","n":"Scraggy","c":"30th Celebration","cc":"30C","num":"94","p":0.02,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/cel30-94/small.webp","url":"https://www.collectholo.com/30th-celebration/94-scraggy"},{"id":"30C|95","s":"30th Celebration","g":"Coleção principal","n":"Zorua","c":"30th Celebration","cc":"30C","num":"95","p":0.02,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/cel30-95/small.webp","url":"https://www.collectholo.com/30th-celebration/95-zorua"},{"id":"30C|96","s":"30th Celebration","g":"Coleção principal","n":"Zoroark","c":"30th Celebration","cc":"30C","num":"96","p":0.02,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/cel30-96/small.webp","url":"https://www.collectholo.com/30th-celebration/96-zoroark"},{"id":"30C|97","s":"30th Celebration","g":"Coleção principal","n":"Deino","c":"30th Celebration","cc":"30C","num":"97","p":0.02,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/cel30-97/small.webp","url":"https://www.collectholo.com/30th-celebration/97-deino"},{"id":"30C|98","s":"30th Celebration","g":"Coleção principal","n":"Zweilous","c":"30th Celebration","cc":"30C","num":"98","p":0.02,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/cel30-98/small.webp","url":"https://www.collectholo.com/30th-celebration/98-zweilous"},{"id":"30C|99","s":"30th Celebration","g":"Coleção principal","n":"Hydreigon","c":"30th Celebration","cc":"30C","num":"99","p":0.02,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/cel30-99/small.webp","url":"https://www.collectholo.com/30th-celebration/99-hydreigon"},{"id":"30C|100","s":"30th Celebration","g":"Coleção principal","n":"Yveltal","c":"30th Celebration","cc":"30C","num":"100","p":0.02,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/cel30-100/small.webp","url":"https://www.collectholo.com/30th-celebration/100-yveltal"},{"id":"30C|101","s":"30th Celebration","g":"Coleção principal","n":"Galarian Meowth","c":"30th Celebration","cc":"30C","num":"101","p":0.02,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/cel30-101/small.webp","url":"https://www.collectholo.com/30th-celebration/101-galarian-meowth"},{"id":"30C|102","s":"30th Celebration","g":"Coleção principal","n":"Jirachi ex","c":"30th Celebration","cc":"30C","num":"102","p":0.02,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/cel30-102/small.webp","url":"https://www.collectholo.com/30th-celebration/102-jirachi-ex"},{"id":"30C|103","s":"30th Celebration","g":"Coleção principal","n":"Dialga","c":"30th Celebration","cc":"30C","num":"103","p":0.02,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/cel30-103/small.webp","url":"https://www.collectholo.com/30th-celebration/103-dialga"},{"id":"30C|104","s":"30th Celebration","g":"Coleção principal","n":"Ferrothorn","c":"30th Celebration","cc":"30C","num":"104","p":0.02,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/cel30-104/small.webp","url":"https://www.collectholo.com/30th-celebration/104-ferrothorn"},{"id":"30C|105","s":"30th Celebration","g":"Coleção principal","n":"Solgaleo","c":"30th Celebration","cc":"30C","num":"105","p":0.02,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/cel30-105/small.webp","url":"https://www.collectholo.com/30th-celebration/105-solgaleo"},{"id":"30C|106","s":"30th Celebration","g":"Coleção principal","n":"Zacian","c":"30th Celebration","cc":"30C","num":"106","p":0.02,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/cel30-106/small.webp","url":"https://www.collectholo.com/30th-celebration/106-zacian"},{"id":"30C|107","s":"30th Celebration","g":"Coleção principal","n":"Zamazenta","c":"30th Celebration","cc":"30C","num":"107","p":0.02,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/cel30-107/small.webp","url":"https://www.collectholo.com/30th-celebration/107-zamazenta"},{"id":"30C|108","s":"30th Celebration","g":"Coleção principal","n":"Gholdengo","c":"30th Celebration","cc":"30C","num":"108","p":0.02,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/cel30-108/small.webp","url":"https://www.collectholo.com/30th-celebration/108-gholdengo"},{"id":"30C|109","s":"30th Celebration","g":"Coleção principal","n":"Salamence ex","c":"30th Celebration","cc":"30C","num":"109","p":0.05,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/cel30-109/small.webp","url":"https://www.collectholo.com/30th-celebration/109-salamence-ex"},{"id":"30C|110","s":"30th Celebration","g":"Coleção principal","n":"Jangmo-o","c":"30th Celebration","cc":"30C","num":"110","p":0.02,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/cel30-110/small.webp","url":"https://www.collectholo.com/30th-celebration/110-jangmo-o"},{"id":"30C|111","s":"30th Celebration","g":"Coleção principal","n":"Hakamo-o","c":"30th Celebration","cc":"30C","num":"111","p":0.02,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/cel30-111/small.webp","url":"https://www.collectholo.com/30th-celebration/111-hakamo-o"},{"id":"30C|112","s":"30th Celebration","g":"Coleção principal","n":"Kommo-o","c":"30th Celebration","cc":"30C","num":"112","p":0.02,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/cel30-112/small.webp","url":"https://www.collectholo.com/30th-celebration/112-kommo-o"},{"id":"30C|113","s":"30th Celebration","g":"Coleção principal","n":"Meowth","c":"30th Celebration","cc":"30C","num":"113","p":0.02,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/cel30-113/small.webp","url":"https://www.collectholo.com/30th-celebration/113-meowth"},{"id":"30C|114","s":"30th Celebration","g":"Coleção principal","n":"Kangaskhan","c":"30th Celebration","cc":"30C","num":"114","p":0.02,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/cel30-114/small.webp","url":"https://www.collectholo.com/30th-celebration/114-kangaskhan"},{"id":"30C|115","s":"30th Celebration","g":"Coleção principal","n":"Ditto","c":"30th Celebration","cc":"30C","num":"115","p":0.02,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/cel30-115/small.webp","url":"https://www.collectholo.com/30th-celebration/115-ditto"},{"id":"30C|116","s":"30th Celebration","g":"Coleção principal","n":"Eevee","c":"30th Celebration","cc":"30C","num":"116","p":0.02,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/cel30-116/small.webp","url":"https://www.collectholo.com/30th-celebration/116-eevee"},{"id":"30C|117","s":"30th Celebration","g":"Coleção principal","n":"Eevee","c":"30th Celebration","cc":"30C","num":"117","p":0.02,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/cel30-117/small.webp","url":"https://www.collectholo.com/30th-celebration/117-eevee"},{"id":"30C|118","s":"30th Celebration","g":"Coleção principal","n":"Eevee","c":"30th Celebration","cc":"30C","num":"118","p":0.02,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/cel30-118/small.webp","url":"https://www.collectholo.com/30th-celebration/118-eevee"},{"id":"30C|119","s":"30th Celebration","g":"Coleção principal","n":"Snorlax","c":"30th Celebration","cc":"30C","num":"119","p":0.02,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/cel30-119/small.webp","url":"https://www.collectholo.com/30th-celebration/119-snorlax"},{"id":"30C|120","s":"30th Celebration","g":"Coleção principal","n":"Igglybuff","c":"30th Celebration","cc":"30C","num":"120","p":0.02,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/cel30-120/small.webp","url":"https://www.collectholo.com/30th-celebration/120-igglybuff"},{"id":"30C|121","s":"30th Celebration","g":"Coleção principal","n":"Lugia","c":"30th Celebration","cc":"30C","num":"121","p":0.02,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/cel30-121/small.webp","url":"https://www.collectholo.com/30th-celebration/121-lugia"},{"id":"30C|122","s":"30th Celebration","g":"Coleção principal","n":"Hisuian Zorua","c":"30th Celebration","cc":"30C","num":"122","p":0.02,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/cel30-122/small.webp","url":"https://www.collectholo.com/30th-celebration/122-hisuian-zorua"},{"id":"30C|123","s":"30th Celebration","g":"Coleção principal","n":"Hisuian Zoroark","c":"30th Celebration","cc":"30C","num":"123","p":0.02,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/cel30-123/small.webp","url":"https://www.collectholo.com/30th-celebration/123-hisuian-zoroark"},{"id":"30C|124","s":"30th Celebration","g":"Coleção principal","n":"Minior","c":"30th Celebration","cc":"30C","num":"124","p":0.02,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/cel30-124/small.webp","url":"https://www.collectholo.com/30th-celebration/124-minior"},{"id":"30C|125","s":"30th Celebration","g":"Coleção principal","n":"Maushold","c":"30th Celebration","cc":"30C","num":"125","p":0.02,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/cel30-125/small.webp","url":"https://www.collectholo.com/30th-celebration/125-maushold"},{"id":"30C|126","s":"30th Celebration","g":"Coleção principal","n":"Poké Pad","c":"30th Celebration","cc":"30C","num":"126","p":0.02,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/cel30-126/small.webp","url":"https://www.collectholo.com/30th-celebration/126-poke-pad"},{"id":"30C|127","s":"30th Celebration","g":"Coleção principal","n":"Switch","c":"30th Celebration","cc":"30C","num":"127","p":0.02,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/cel30-127/small.webp","url":"https://www.collectholo.com/30th-celebration/127-switch"},{"id":"30C|128","s":"30th Celebration","g":"Coleção principal","n":"Ultra Ball","c":"30th Celebration","cc":"30C","num":"128","p":0.02,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/cel30-128/small.webp","url":"https://www.collectholo.com/30th-celebration/128-ultra-ball"},{"id":"30C|129","s":"30th Celebration","g":"Raras secretas","n":"Alolan Exeggutor","c":"30th Celebration","cc":"30C","num":"129","p":0.48,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/cel30-129/small.webp","url":"https://www.collectholo.com/30th-celebration/129-alolan-exeggutor"},{"id":"30C|130","s":"30th Celebration","g":"Raras secretas","n":"Moltres","c":"30th Celebration","cc":"30C","num":"130","p":2.39,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/cel30-130/small.webp","url":"https://www.collectholo.com/30th-celebration/130-moltres"},{"id":"30C|131","s":"30th Celebration","g":"Raras secretas","n":"Lapras","c":"30th Celebration","cc":"30C","num":"131","p":3.0,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/cel30-131/small.webp","url":"https://www.collectholo.com/30th-celebration/131-lapras"},{"id":"30C|132","s":"30th Celebration","g":"Raras secretas","n":"Articuno","c":"30th Celebration","cc":"30C","num":"132","p":2.6,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/cel30-132/small.webp","url":"https://www.collectholo.com/30th-celebration/132-articuno"},{"id":"30C|133","s":"30th Celebration","g":"Raras secretas","n":"Zapdos","c":"30th Celebration","cc":"30C","num":"133","p":2.8,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/cel30-133/small.webp","url":"https://www.collectholo.com/30th-celebration/133-zapdos"},{"id":"30C|134","s":"30th Celebration","g":"Raras secretas","n":"Toxtricity","c":"30th Celebration","cc":"30C","num":"134","p":0.62,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/cel30-134/small.webp","url":"https://www.collectholo.com/30th-celebration/134-toxtricity"},{"id":"30C|135","s":"30th Celebration","g":"Raras secretas","n":"Morpeko","c":"30th Celebration","cc":"30C","num":"135","p":1.9,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/cel30-135/small.webp","url":"https://www.collectholo.com/30th-celebration/135-morpeko"},{"id":"30C|136","s":"30th Celebration","g":"Raras secretas","n":"Drifloon","c":"30th Celebration","cc":"30C","num":"136","p":0.99,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/cel30-136/small.webp","url":"https://www.collectholo.com/30th-celebration/136-drifloon"},{"id":"30C|137","s":"30th Celebration","g":"Raras secretas","n":"Chandelure","c":"30th Celebration","cc":"30C","num":"137","p":0.74,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/cel30-137/small.webp","url":"https://www.collectholo.com/30th-celebration/137-chandelure"},{"id":"30C|138","s":"30th Celebration","g":"Raras secretas","n":"Lycanroc","c":"30th Celebration","cc":"30C","num":"138","p":0.4,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/cel30-138/small.webp","url":"https://www.collectholo.com/30th-celebration/138-lycanroc"},{"id":"30C|139","s":"30th Celebration","g":"Raras secretas","n":"Alolan Meowth","c":"30th Celebration","cc":"30C","num":"139","p":2.0,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/cel30-139/small.webp","url":"https://www.collectholo.com/30th-celebration/139-alolan-meowth"},{"id":"30C|140","s":"30th Celebration","g":"Raras secretas","n":"Scraggy","c":"30th Celebration","cc":"30C","num":"140","p":0.49,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/cel30-140/small.webp","url":"https://www.collectholo.com/30th-celebration/140-scraggy"},{"id":"30C|141","s":"30th Celebration","g":"Raras secretas","n":"Galarian Meowth","c":"30th Celebration","cc":"30C","num":"141","p":1.95,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/cel30-141/small.webp","url":"https://www.collectholo.com/30th-celebration/141-galarian-meowth"},{"id":"30C|142","s":"30th Celebration","g":"Raras secretas","n":"Gholdengo","c":"30th Celebration","cc":"30C","num":"142","p":0.4,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/cel30-142/small.webp","url":"https://www.collectholo.com/30th-celebration/142-gholdengo"},{"id":"30C|143","s":"30th Celebration","g":"Raras secretas","n":"Kommo-o","c":"30th Celebration","cc":"30C","num":"143","p":0.5,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/cel30-143/small.webp","url":"https://www.collectholo.com/30th-celebration/143-kommo-o"},{"id":"30C|144","s":"30th Celebration","g":"Raras secretas","n":"Meowth","c":"30th Celebration","cc":"30C","num":"144","p":2.49,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/cel30-144/small.webp","url":"https://www.collectholo.com/30th-celebration/144-meowth"},{"id":"30C|145","s":"30th Celebration","g":"Raras secretas","n":"Hisuian Zorua","c":"30th Celebration","cc":"30C","num":"145","p":1.6,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/cel30-145/small.webp","url":"https://www.collectholo.com/30th-celebration/145-hisuian-zorua"},{"id":"30C|146","s":"30th Celebration","g":"Raras secretas","n":"Maushold","c":"30th Celebration","cc":"30C","num":"146","p":3.49,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/cel30-146/small.webp","url":"https://www.collectholo.com/30th-celebration/146-maushold"},{"id":"30C|147","s":"30th Celebration","g":"Raras secretas","n":"Fuecoco ex","c":"30th Celebration","cc":"30C","num":"147","p":9.98,"ini":true,"fam":true,"img":"https://images.collectholo.com/product/cards/cel30-147/small.webp","url":"https://www.collectholo.com/30th-celebration/147-fuecoco-ex"},{"id":"30C|148","s":"30th Celebration","g":"Raras secretas","n":"Greninja ex","c":"30th Celebration","cc":"30C","num":"148","p":9.0,"ini":false,"fam":true,"img":"https://images.collectholo.com/product/cards/cel30-148/small.webp","url":"https://www.collectholo.com/30th-celebration/148-greninja-ex"},{"id":"30C|149","s":"30th Celebration","g":"Raras secretas","n":"Pikachu ex","c":"30th Celebration","cc":"30C","num":"149","p":30.0,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/cel30-149/small.webp","url":"https://www.collectholo.com/30th-celebration/149-pikachu-ex"},{"id":"30C|150","s":"30th Celebration","g":"Raras secretas","n":"Pikachu ex","c":"30th Celebration","cc":"30C","num":"150","p":34.9,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/cel30-150/small.webp","url":"https://www.collectholo.com/30th-celebration/150-pikachu-ex"},{"id":"30C|151","s":"30th Celebration","g":"Raras secretas","n":"Mewtwo ex","c":"30th Celebration","cc":"30C","num":"151","p":30.0,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/cel30-151/small.webp","url":"https://www.collectholo.com/30th-celebration/151-mewtwo-ex"},{"id":"30C|152","s":"30th Celebration","g":"Raras secretas","n":"Mew ex","c":"30th Celebration","cc":"30C","num":"152","p":57.84,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/cel30-152/small.webp","url":"https://www.collectholo.com/30th-celebration/152-mew-ex"},{"id":"30C|153","s":"30th Celebration","g":"Raras secretas","n":"Sylveon ex","c":"30th Celebration","cc":"30C","num":"153","p":26.8,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/cel30-153/small.webp","url":"https://www.collectholo.com/30th-celebration/153-sylveon-ex"},{"id":"30C|154","s":"30th Celebration","g":"Raras secretas","n":"Gengar ex","c":"30th Celebration","cc":"30C","num":"154","p":49.16,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/cel30-154/small.webp","url":"https://www.collectholo.com/30th-celebration/154-gengar-ex"},{"id":"30C|155","s":"30th Celebration","g":"Raras secretas","n":"Jirachi ex","c":"30th Celebration","cc":"30C","num":"155","p":24.5,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/cel30-155/small.webp","url":"https://www.collectholo.com/30th-celebration/155-jirachi-ex"},{"id":"30C|156","s":"30th Celebration","g":"Raras secretas","n":"Salamence ex","c":"30th Celebration","cc":"30C","num":"156","p":10.0,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/cel30-156/small.webp","url":"https://www.collectholo.com/30th-celebration/156-salamence-ex"},{"id":"30C|157","s":"30th Celebration","g":"Raras secretas","n":"Mewtwo ex","c":"30th Celebration","cc":"30C","num":"157","p":22.39,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/cel30-157/small.webp","url":"https://www.collectholo.com/30th-celebration/157-mewtwo-ex"},{"id":"30C|158","s":"30th Celebration","g":"Raras secretas","n":"Mew ex","c":"30th Celebration","cc":"30C","num":"158","p":24.0,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/cel30-158/small.webp","url":"https://www.collectholo.com/30th-celebration/158-mew-ex"},{"id":"30C|B/RGB","s":"30th Celebration","g":"Raras secretas","n":"Mew","c":"30th Celebration","cc":"30C","num":"B/RGB","p":2584.08,"ini":false,"fam":false,"img":"","url":"https://www.collectholo.com/30th-celebration/b-rgb-mew"},{"id":"30C|G/RGB","s":"30th Celebration","g":"Raras secretas","n":"Mew","c":"30th Celebration","cc":"30C","num":"G/RGB","p":2400.0,"ini":false,"fam":false,"img":"","url":"https://www.collectholo.com/30th-celebration/g-rgb-mew"},{"id":"30C|R/RGB","s":"30th Celebration","g":"Raras secretas","n":"Mew","c":"30th Celebration","cc":"30C","num":"R/RGB","p":2000.0,"ini":false,"fam":false,"img":"","url":"https://www.collectholo.com/30th-celebration/r-rgb-mew"},{"id":"MEP|37","s":"Promos com selo 30 anos","g":"Promos com selo 30 anos","n":"Bulbasaur","c":"Mega Evolution Black Star Promos","cc":"MEP","num":"37","p":14.95,"ini":true,"fam":true,"img":"https://images.collectholo.com/product/cards/mep-37/small.png","url":"https://www.collectholo.com/mega-evolution-black-star-promos/37-bulbasaur"},{"id":"MEP|38","s":"Promos com selo 30 anos","g":"Promos com selo 30 anos","n":"Charmander","c":"Mega Evolution Black Star Promos","cc":"MEP","num":"38","p":17.0,"ini":true,"fam":true,"img":"https://images.collectholo.com/product/cards/mep-38/small.png","url":"https://www.collectholo.com/mega-evolution-black-star-promos/38-charmander"},{"id":"MEP|39","s":"Promos com selo 30 anos","g":"Promos com selo 30 anos","n":"Squirtle","c":"Mega Evolution Black Star Promos","cc":"MEP","num":"39","p":15.0,"ini":true,"fam":true,"img":"https://images.collectholo.com/product/cards/mep-39/small.png","url":"https://www.collectholo.com/mega-evolution-black-star-promos/39-squirtle"},{"id":"MEP|40","s":"Promos com selo 30 anos","g":"Promos com selo 30 anos","n":"Turtwig","c":"Mega Evolution Black Star Promos","cc":"MEP","num":"40","p":3.49,"ini":true,"fam":true,"img":"https://images.collectholo.com/product/cards/mep-40/small.png","url":"https://www.collectholo.com/mega-evolution-black-star-promos/40-turtwig"},{"id":"MEP|41","s":"Promos com selo 30 anos","g":"Promos com selo 30 anos","n":"Chimchar","c":"Mega Evolution Black Star Promos","cc":"MEP","num":"41","p":2.99,"ini":true,"fam":true,"img":"https://images.collectholo.com/product/cards/mep-41/small.png","url":"https://www.collectholo.com/mega-evolution-black-star-promos/41-chimchar"},{"id":"MEP|42","s":"Promos com selo 30 anos","g":"Promos com selo 30 anos","n":"Piplup","c":"Mega Evolution Black Star Promos","cc":"MEP","num":"42","p":4.9,"ini":true,"fam":true,"img":"https://images.collectholo.com/product/cards/mep-42/small.png","url":"https://www.collectholo.com/mega-evolution-black-star-promos/42-piplup"},{"id":"MEP|43","s":"Promos com selo 30 anos","g":"Promos com selo 30 anos","n":"Rowlet","c":"Mega Evolution Black Star Promos","cc":"MEP","num":"43","p":2.99,"ini":true,"fam":true,"img":"https://images.collectholo.com/product/cards/mep-43/small.png","url":"https://www.collectholo.com/mega-evolution-black-star-promos/43-rowlet"},{"id":"MEP|44","s":"Promos com selo 30 anos","g":"Promos com selo 30 anos","n":"Litten","c":"Mega Evolution Black Star Promos","cc":"MEP","num":"44","p":2.0,"ini":true,"fam":true,"img":"https://images.collectholo.com/product/cards/mep-44/small.png","url":"https://www.collectholo.com/mega-evolution-black-star-promos/44-litten"},{"id":"MEP|45","s":"Promos com selo 30 anos","g":"Promos com selo 30 anos","n":"Popplio","c":"Mega Evolution Black Star Promos","cc":"MEP","num":"45","p":2.48,"ini":true,"fam":true,"img":"https://images.collectholo.com/product/cards/mep-45/small.png","url":"https://www.collectholo.com/mega-evolution-black-star-promos/45-popplio"},{"id":"MEP|46","s":"Promos com selo 30 anos","g":"Promos com selo 30 anos","n":"Chikorita","c":"Mega Evolution Black Star Promos","cc":"MEP","num":"46","p":5.0,"ini":true,"fam":true,"img":"https://images.collectholo.com/product/cards/mep-46/small.webp","url":"https://www.collectholo.com/mega-evolution-black-star-promos/46-chikorita"},{"id":"MEP|47","s":"Promos com selo 30 anos","g":"Promos com selo 30 anos","n":"Cyndaquil","c":"Mega Evolution Black Star Promos","cc":"MEP","num":"47","p":7.8,"ini":true,"fam":true,"img":"https://images.collectholo.com/product/cards/mep-47/small.webp","url":"https://www.collectholo.com/mega-evolution-black-star-promos/47-cyndaquil"},{"id":"MEP|48","s":"Promos com selo 30 anos","g":"Promos com selo 30 anos","n":"Totodile","c":"Mega Evolution Black Star Promos","cc":"MEP","num":"48","p":9.0,"ini":true,"fam":true,"img":"https://images.collectholo.com/product/cards/mep-48/small.webp","url":"https://www.collectholo.com/mega-evolution-black-star-promos/48-totodile"},{"id":"MEP|49","s":"Promos com selo 30 anos","g":"Promos com selo 30 anos","n":"Snivy","c":"Mega Evolution Black Star Promos","cc":"MEP","num":"49","p":3.9,"ini":true,"fam":true,"img":"https://images.collectholo.com/product/cards/mep-49/small.webp","url":"https://www.collectholo.com/mega-evolution-black-star-promos/49-snivy"},{"id":"MEP|50","s":"Promos com selo 30 anos","g":"Promos com selo 30 anos","n":"Tepig","c":"Mega Evolution Black Star Promos","cc":"MEP","num":"50","p":3.8,"ini":true,"fam":true,"img":"https://images.collectholo.com/product/cards/mep-50/small.webp","url":"https://www.collectholo.com/mega-evolution-black-star-promos/50-tepig"},{"id":"MEP|51","s":"Promos com selo 30 anos","g":"Promos com selo 30 anos","n":"Oshawott","c":"Mega Evolution Black Star Promos","cc":"MEP","num":"51","p":3.8,"ini":true,"fam":true,"img":"https://images.collectholo.com/product/cards/mep-51/small.webp","url":"https://www.collectholo.com/mega-evolution-black-star-promos/51-oshawott"},{"id":"MEP|52","s":"Promos com selo 30 anos","g":"Promos com selo 30 anos","n":"Grookey","c":"Mega Evolution Black Star Promos","cc":"MEP","num":"52","p":2.8,"ini":true,"fam":true,"img":"https://images.collectholo.com/product/cards/mep-52/small.webp","url":"https://www.collectholo.com/mega-evolution-black-star-promos/52-grookey"},{"id":"MEP|53","s":"Promos com selo 30 anos","g":"Promos com selo 30 anos","n":"Scorbunny","c":"Mega Evolution Black Star Promos","cc":"MEP","num":"53","p":2.5,"ini":true,"fam":true,"img":"https://images.collectholo.com/product/cards/mep-53/small.webp","url":"https://www.collectholo.com/mega-evolution-black-star-promos/53-scorbunny"},{"id":"MEP|54","s":"Promos com selo 30 anos","g":"Promos com selo 30 anos","n":"Sobble","c":"Mega Evolution Black Star Promos","cc":"MEP","num":"54","p":3.5,"ini":true,"fam":true,"img":"https://images.collectholo.com/product/cards/mep-54/small.webp","url":"https://www.collectholo.com/mega-evolution-black-star-promos/54-sobble"},{"id":"MEP|55","s":"Promos com selo 30 anos","g":"Promos com selo 30 anos","n":"Treecko","c":"Mega Evolution Black Star Promos","cc":"MEP","num":"55","p":6.99,"ini":true,"fam":true,"img":"https://images.collectholo.com/product/cards/mep-55/small.webp","url":"https://www.collectholo.com/mega-evolution-black-star-promos/55-treecko"},{"id":"MEP|56","s":"Promos com selo 30 anos","g":"Promos com selo 30 anos","n":"Torchic","c":"Mega Evolution Black Star Promos","cc":"MEP","num":"56","p":6.0,"ini":true,"fam":true,"img":"https://images.collectholo.com/product/cards/mep-56/small.webp","url":"https://www.collectholo.com/mega-evolution-black-star-promos/56-torchic"},{"id":"MEP|57","s":"Promos com selo 30 anos","g":"Promos com selo 30 anos","n":"Mudkip","c":"Mega Evolution Black Star Promos","cc":"MEP","num":"57","p":13.0,"ini":true,"fam":true,"img":"https://images.collectholo.com/product/cards/mep-57/small.webp","url":"https://www.collectholo.com/mega-evolution-black-star-promos/57-mudkip"},{"id":"MEP|58","s":"Promos com selo 30 anos","g":"Promos com selo 30 anos","n":"Chespin","c":"Mega Evolution Black Star Promos","cc":"MEP","num":"58","p":3.94,"ini":true,"fam":true,"img":"https://images.collectholo.com/product/cards/mep-58/small.webp","url":"https://www.collectholo.com/mega-evolution-black-star-promos/58-chespin"},{"id":"MEP|59","s":"Promos com selo 30 anos","g":"Promos com selo 30 anos","n":"Fennekin","c":"Mega Evolution Black Star Promos","cc":"MEP","num":"59","p":4.9,"ini":true,"fam":true,"img":"https://images.collectholo.com/product/cards/mep-59/small.webp","url":"https://www.collectholo.com/mega-evolution-black-star-promos/59-fennekin"},{"id":"MEP|60","s":"Promos com selo 30 anos","g":"Promos com selo 30 anos","n":"Froakie","c":"Mega Evolution Black Star Promos","cc":"MEP","num":"60","p":4.1,"ini":true,"fam":true,"img":"https://images.collectholo.com/product/cards/mep-60/small.webp","url":"https://www.collectholo.com/mega-evolution-black-star-promos/60-froakie"},{"id":"MEP|61","s":"Promos com selo 30 anos","g":"Promos com selo 30 anos","n":"Sprigatito","c":"Mega Evolution Black Star Promos","cc":"MEP","num":"61","p":5.0,"ini":true,"fam":true,"img":"https://images.collectholo.com/product/cards/mep-61/small.webp","url":"https://www.collectholo.com/mega-evolution-black-star-promos/61-sprigatito"},{"id":"MEP|62","s":"Promos com selo 30 anos","g":"Promos com selo 30 anos","n":"Fuecoco","c":"Mega Evolution Black Star Promos","cc":"MEP","num":"62","p":5.0,"ini":true,"fam":true,"img":"https://images.collectholo.com/product/cards/mep-62/small.webp","url":"https://www.collectholo.com/mega-evolution-black-star-promos/62-fuecoco"},{"id":"MEP|63","s":"Promos com selo 30 anos","g":"Promos com selo 30 anos","n":"Quaxly","c":"Mega Evolution Black Star Promos","cc":"MEP","num":"63","p":4.0,"ini":true,"fam":true,"img":"https://images.collectholo.com/product/cards/mep-63/small.webp","url":"https://www.collectholo.com/mega-evolution-black-star-promos/63-quaxly"},{"id":"MEP|93","s":"Promos com selo 30 anos","g":"Promos com selo 30 anos","n":"Pikachu","c":"Mega Evolution Black Star Promos","cc":"MEP","num":"93","p":12.99,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/mep-93/small.webp","url":"https://www.collectholo.com/mega-evolution-black-star-promos/93-pikachu"},{"id":"MEP|94","s":"Promos com selo 30 anos","g":"Promos com selo 30 anos","n":"Alolan Exeggutor","c":"Mega Evolution Black Star Promos","cc":"MEP","num":"94","p":0.4,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/mep-94/small.webp","url":"https://www.collectholo.com/mega-evolution-black-star-promos/94-alolan-exeggutor"},{"id":"MEP|95","s":"Promos com selo 30 anos","g":"Promos com selo 30 anos","n":"Lucario","c":"Mega Evolution Black Star Promos","cc":"MEP","num":"95","p":0.25,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/mep-95/small.webp","url":"https://www.collectholo.com/mega-evolution-black-star-promos/95-lucario"},{"id":"MEP|96","s":"Promos com selo 30 anos","g":"Promos com selo 30 anos","n":"Moltres","c":"Mega Evolution Black Star Promos","cc":"MEP","num":"96","p":0.09,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/mep-96/small.webp","url":"https://www.collectholo.com/mega-evolution-black-star-promos/96-moltres"},{"id":"MEP|97","s":"Promos com selo 30 anos","g":"Promos com selo 30 anos","n":"Articuno","c":"Mega Evolution Black Star Promos","cc":"MEP","num":"97","p":0.09,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/mep-97/small.webp","url":"https://www.collectholo.com/mega-evolution-black-star-promos/97-articuno"},{"id":"MEP|98","s":"Promos com selo 30 anos","g":"Promos com selo 30 anos","n":"Zapdos","c":"Mega Evolution Black Star Promos","cc":"MEP","num":"98","p":0.09,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/mep-98/small.webp","url":"https://www.collectholo.com/mega-evolution-black-star-promos/98-zapdos"},{"id":"MEP|99","s":"Promos com selo 30 anos","g":"Promos com selo 30 anos","n":"Greninja ex","c":"Mega Evolution Black Star Promos","cc":"MEP","num":"99","p":0.1,"ini":false,"fam":true,"img":"https://images.collectholo.com/product/cards/mep-99/small.webp","url":"https://www.collectholo.com/mega-evolution-black-star-promos/99-greninja-ex"},{"id":"MEP|100","s":"Promos com selo 30 anos","g":"Promos com selo 30 anos","n":"Sylveon ex","c":"Mega Evolution Black Star Promos","cc":"MEP","num":"100","p":0.1,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/mep-100/small.webp","url":"https://www.collectholo.com/mega-evolution-black-star-promos/100-sylveon-ex"},{"id":"MEP|101","s":"Promos com selo 30 anos","g":"Promos com selo 30 anos","n":"Nidorina","c":"Mega Evolution Black Star Promos","cc":"MEP","num":"101","p":1.23,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/mep-101/small.webp","url":"https://www.collectholo.com/mega-evolution-black-star-promos/101-nidorina"},{"id":"MEP|102","s":"Promos com selo 30 anos","g":"Promos com selo 30 anos","n":"Victini","c":"Mega Evolution Black Star Promos","cc":"MEP","num":"102","p":19.45,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/mep-102/small.webp","url":"https://www.collectholo.com/mega-evolution-black-star-promos/102-victini"},{"id":"MEP|103","s":"Promos com selo 30 anos","g":"Promos com selo 30 anos","n":"Zeraora","c":"Mega Evolution Black Star Promos","cc":"MEP","num":"103","p":21.54,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/mep-103/small.webp","url":"https://www.collectholo.com/mega-evolution-black-star-promos/103-zeraora"},{"id":"MEP|104","s":"Promos com selo 30 anos","g":"Promos com selo 30 anos","n":"Mewtwo","c":"Mega Evolution Black Star Promos","cc":"MEP","num":"104","p":4.87,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/mep-104/small.webp","url":"https://www.collectholo.com/mega-evolution-black-star-promos/104-mewtwo"},{"id":"MEP|105","s":"Promos com selo 30 anos","g":"Promos com selo 30 anos","n":"Mew","c":"Mega Evolution Black Star Promos","cc":"MEP","num":"105","p":5.91,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/mep-105/small.webp","url":"https://www.collectholo.com/mega-evolution-black-star-promos/105-mew"},{"id":"MEP|106","s":"Promos com selo 30 anos","g":"Promos com selo 30 anos","n":"Ditto","c":"Mega Evolution Black Star Promos","cc":"MEP","num":"106","p":5.0,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/mep-106/small.webp","url":"https://www.collectholo.com/mega-evolution-black-star-promos/106-ditto"},{"id":"MEP|107","s":"Promos com selo 30 anos","g":"Promos com selo 30 anos","n":"Pikachu ex","c":"Mega Evolution Black Star Promos","cc":"MEP","num":"107","p":20.9,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/mep-107/small.webp","url":"https://www.collectholo.com/mega-evolution-black-star-promos/107-pikachu-ex"},{"id":"MEP|108","s":"Promos com selo 30 anos","g":"Promos com selo 30 anos","n":"Espeon ex","c":"Mega Evolution Black Star Promos","cc":"MEP","num":"108","p":26.25,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/mep-108/small.webp","url":"https://www.collectholo.com/mega-evolution-black-star-promos/108-espeon-ex"},{"id":"MEP|109","s":"Promos com selo 30 anos","g":"Promos com selo 30 anos","n":"Pikachu ex","c":"Mega Evolution Black Star Promos","cc":"MEP","num":"109","p":22.9,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/mep-109/small.webp","url":"https://www.collectholo.com/mega-evolution-black-star-promos/109-pikachu-ex"},{"id":"MEP|110","s":"Promos com selo 30 anos","g":"Promos com selo 30 anos","n":"Umbreon ex","c":"Mega Evolution Black Star Promos","cc":"MEP","num":"110","p":52.3,"ini":false,"fam":false,"img":"https://images.collectholo.com/product/cards/mep-110/small.webp","url":"https://www.collectholo.com/mega-evolution-black-star-promos/110-umbreon-ex"}];
+/* Código de coleção (em minúsculas) para a pasta das imagens no CollectHolo. */
+const IMAGENS = {"30c":"cards/cel30","mep":"cards/mep"};
+const CHAVE = "binder-30-v1";
+const TOTAL = CARTAS.length;
+const SECRETAS = "Raras secretas", PROMOS = "Promos com selo 30 anos", EXTRAS = "Extras";
+
+const $ = (s) => document.getElementById(s);
+const simples = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+function euros(v) {
+  if (v === null) return "Sem preço";
+  const [inteiro, decimal] = v.toFixed(2).split(".");
+  return inteiro.replace(/\B(?=(\d{3})+(?!\d))/g, "\u00a0") + "," + decimal + "\u00a0€";
+}
+
+function el(tag, classe, texto) {
+  const e = document.createElement(tag);
+  if (classe) e.className = classe;
+  if (texto !== undefined) e.textContent = texto;
+  return e;
+}
+
+const semZeros = (n) => n.replace(/^0+(?=.)/, "");
+const numeroLongo = (n) => (/^\d+$/.test(n) ? n.padStart(3, "0") : n);
+const legenda = (c) => [c.cc, numeroLongo(c.num)].filter(Boolean).join(" ");
+const nomeCompleto = (c) => [legenda(c), c.n].filter(Boolean).join(" ");
+
+/* Só são aceites endereços http e https. */
+function enderecoSeguro(texto) {
+  try {
+    const u = new URL(texto);
+    return u.protocol === "http:" || u.protocol === "https:" ? u.href : "";
+  } catch (e) { return ""; }
+}
+
+function limparPersonalizada(m) {
+  if (!m || typeof m !== "object" || !/^u[1-9]\d*$/.test(m.id)) return null;
+  const texto = (v) => (typeof v === "string" ? v.trim().slice(0, 1000) : "");
+  if (!texto(m.nome)) return null;
+  return {
+    id: m.id, nome: texto(m.nome), colecao: texto(m.colecao), codigo: texto(m.codigo), numero: texto(m.numero),
+    preco: typeof m.preco === "number" && Number.isFinite(m.preco) && m.preco >= 0 ? m.preco : null,
+    img: enderecoSeguro(texto(m.img)), url: enderecoSeguro(texto(m.url)),
+  };
+}
+const paraCarta = (m) => ({
+  id: m.id, n: m.nome, cc: m.codigo, c: m.colecao, num: m.numero, p: m.preco, g: EXTRAS, s: EXTRAS,
+  ini: false, fam: false, img: m.img, url: m.url, meu: true,
+});
+
+/* Estado guardado no navegador. Sem acesso ao armazenamento, a página continua a funcionar. */
+const idsBase = new Set(CARTAS.map((c) => c.id));
+function limparEstado(dados) {
+  const objeto = (o) => o && typeof o === "object" && !Array.isArray(o);
+  if (!objeto(dados) || dados.binder !== CHAVE || !objeto(dados.owned)) return null;
+  const limpo = { binder: CHAVE, owned: {}, custom: [],
+    vista: dados.vista === "grelha" ? "grelha" : "binder",
+    pagina: Number.isInteger(dados.pagina) && dados.pagina >= 0 ? dados.pagina : 0 };
+  limpo.historico = (Array.isArray(dados.historico) ? dados.historico : [])
+    .filter((h) => h && /^\d{4}-\d{2}-\d{2}$/.test(h.date) && Number.isFinite(h.value) && h.value >= 0)
+    .map((h) => ({ date: h.date, value: h.value }));
+  if (typeof dados.graficoFechado === "boolean") limpo.graficoFechado = dados.graficoFechado;
+  const vistos = new Set();
+  for (const bruta of Array.isArray(dados.custom) ? dados.custom : []) {
+    const m = limparPersonalizada(bruta);
+    if (!m || vistos.has(m.id)) continue;
+    vistos.add(m.id);
+    limpo.custom.push(m);
+  }
+  const maior = Math.max(0, ...limpo.custom.map((m) => Number(m.id.slice(1))));
+  limpo.seq = Math.max(maior + 1, Number.isInteger(dados.seq) ? dados.seq : 1);
+  for (const [k, v] of Object.entries(dados.owned)) if (v === true && (idsBase.has(k) || vistos.has(k))) limpo.owned[k] = true;
+  return limpo;
+}
+function ler() {
+  try { return limparEstado(JSON.parse(localStorage.getItem(CHAVE))); } catch (e) { return null; }
+}
+
+function gravar() {
+  try {
+    localStorage.setItem(CHAVE, JSON.stringify(estado));
+    return true;
+  } catch (e) {
+    $("aviso").textContent = "Não foi possível guardar neste navegador. Use Exportar cópia.";
+    return false;
+  }
+}
+
+let estado = ler() || { binder: CHAVE, owned: {}, vista: "binder", pagina: 0, custom: [], seq: 1, historico: [] };
+/* Bolsa aberta na janela. */
+let aberta = null;
+/* Formulário aberto: { id } para editar, { id: null } para carta nova. */
+let formulario = null;
+
+/* Bolsas: uma por carta. */
+const base = CARTAS.map((c) => ({ chave: c.id, carta: c }));
+let extras = [];
+const todas = () => base.concat(extras);
+const porChave = new Map(base.map((b) => [b.chave, b]));
+
+/* Filtros */
+function filtros() {
+  return {
+    texto: simples($("procura").value.trim()),
+    grupo: $("fGrupo").value,
+    estado: $("fEstado").value,
+    starters: $("fStarters").value,
+  };
+}
+function visivel(b, f) {
+  const c = b.carta;
+  if (f.texto) {
+    const n = /^#?(\d+)$/.exec(f.texto);
+    if (n ? semZeros(c.num) !== semZeros(n[1]) : !simples(c.n + " | " + c.num + " | " + nomeCompleto(c)).includes(f.texto)) return false;
+  }
+  if (f.grupo && f.grupo !== "s:" + c.s && f.grupo !== "g:" + c.g) return false;
+  if (f.estado === "tenho" && !estado.owned[b.chave]) return false;
+  if (f.estado === "falta" && estado.owned[b.chave]) return false;
+  if (f.starters === "base" && !c.ini) return false;
+  if (f.starters === "familia" && !c.fam) return false;
+  return true;
+}
+
+/* Imagens */
+function imagem(carta) {
+  const img = el("img");
+  img.loading = "lazy";
+  img.decoding = "async";
+  img.referrerPolicy = "no-referrer";
+  img.alt = carta.n;
+  img.onerror = () => img.replaceWith(el("div", "semImagem", carta.n));
+  if (!carta.img) return el("div", "semImagem", carta.n);
+  img.src = carta.img;
+  return img;
+}
+
+function pintarBotao(botao, tenho, nome) {
+  botao.textContent = tenho ? "Tenho" : "Falta";
+  botao.setAttribute("aria-pressed", String(tenho));
+  botao.title = tenho ? "Marcar como em falta" : "Marcar como comprada";
+  botao.setAttribute("aria-label", nome + ": " + botao.textContent + ". " + botao.title);
+}
+
+/* Ligação para a pesquisa no Cardmarket. Para mudar o formato da pesquisa, alterar só esta função. */
+function cardmarketUrl(card) {
+  return "https://www.cardmarket.com/en/Pokemon/Products/Search?searchString=" +
+    encodeURIComponent([card.n, card.num].filter(Boolean).join(" "));
+}
+
+function ligacaoExterna(classe, texto, url) {
+  const a = el("a", classe, texto);
+  a.href = url;
+  a.target = "_blank";
+  a.rel = "noopener noreferrer";
+  return a;
+}
+
+/* Construção das bolsas */
+function criarBolsa(b) {
+  const c = b.carta, raiz = el("article", "bolsa");
+  raiz.dataset.chave = b.chave;
+  const arte = el("button", "arte");
+  arte.type = "button";
+  arte.dataset.acao = "abrir";
+  arte.setAttribute("aria-label", "Ver a carta " + nomeCompleto(c));
+  arte.append(imagem(c));
+  const titulo = el("div", "titulo");
+  if (legenda(c)) titulo.append(el("span", "", legenda(c)));
+  titulo.append(c.n);
+  titulo.title = nomeCompleto(c);
+  const linha = el("div", "info");
+  linha.append(el("span", "preco", euros(c.p)));
+  const etiquetas = el("div", "info");
+  etiquetas.append(ligacaoExterna("cm", "Cardmarket", cardmarketUrl(c)));
+  const botao = el("button", "estado");
+  botao.type = "button";
+  botao.dataset.acao = "estado";
+  raiz.replaceChildren(arte, titulo, linha, etiquetas, botao);
+  b.ui = { raiz, botao };
+  return raiz;
+}
+function atualizarBolsa(b) {
+  const tenho = Boolean(estado.owned[b.chave]);
+  b.ui.raiz.classList.toggle("tenho", tenho);
+  b.ui.raiz.classList.toggle("falta", !tenho);
+  pintarBotao(b.ui.botao, tenho, b.carta.n);
+}
+
+function separador(texto) {
+  const raiz = el("article", "bolsa sep hidden");
+  const arte = el("div", "arte");
+  arte.append(el("strong", "", texto));
+  raiz.append(arte);
+  return { sep: texto, ui: { raiz } };
+}
+
+/* Bolsas que passam os filtros, pela ordem do binder. */
+let filtradas = base;
+let filtrosAtivos = false;
+let sequencia = [];
+let dupla = false;
+let vistaAnterior = null;
+const emBinder = () => estado.vista === "binder";
+
+const lista = () => (filtrosAtivos ? filtradas : sequencia);
+const totalPaginas = () => Math.max(1, Math.ceil(lista().length / 16));
+const paginaDe = (b) => Math.floor(lista().indexOf(b) / 16) + 1;
+/* Uma "vista" é o que se vê de cada vez. Com o livro aberto em duas folhas: 0 é a capa,
+   1 é a contracapa e a página 1, depois as páginas 2 e 3, 4 e 5, e assim por diante.
+   Com uma só folha: 0 é a capa e cada página é uma vista. */
+const vistaDePagina = (p) => (!dupla || p < 2 ? p : Math.floor(p / 2) + 1);
+const paginaDaVista = (v) => (!dupla || v < 2 ? v : 2 * v - 2);
+const ultimaVista = () => vistaDePagina(totalPaginas());
+const primeiraVista = () => (filtrosAtivos ? 1 : 0);
+const vistaAtualDoEstado = () => vistaDePagina(estado.pagina);
+
+/* Páginas à esquerda e à direita numa vista. */
+function paginasDaVista(v) {
+  if (v === 0) return { esq: null, dir: null };
+  if (!dupla) return { esq: v, dir: null };
+  if (v === 1) return { esq: null, dir: 1 };
+  const esq = 2 * v - 2;
+  return { esq, dir: esq + 1 <= totalPaginas() ? esq + 1 : null };
+}
+
+function rotulo(v) {
+  const total = totalPaginas(), { esq, dir } = paginasDaVista(v);
+  if (v === 0) return "Capa";
+  if (dupla && v === 1) return "Contracapa e página 1 de " + total;
+  return (dir ? "Páginas " + esq + " e " + dir : "Página " + esq) + " de " + total;
+}
+
+/* As cartas adicionadas ficam numa secção final, "Extras". */
+function aplicarPersonalizadas() {
+  for (const b of extras) { porChave.delete(b.chave); b.ui.raiz.remove(); }
+  extras = estado.custom.map((m) => ({ chave: m.id, carta: paraCarta(m) }));
+  for (const b of extras) porChave.set(b.chave, b);
+  $("grelhaPokedex").append(...extras.map(criarBolsa));
+  sepExtras.ui.raiz.classList.add("hidden");
+  sequencia = [];
+  for (const b of base) {
+    if (b === primeiraSecreta) sequencia.push(sepSecretas);
+    if (b === primeiraPromo) sequencia.push(sepPromos);
+    sequencia.push(b);
+  }
+  if (extras.length) sequencia.push(sepExtras, ...extras);
+  ordemAlterada = true;
+  preencherGrupos();
+}
+
+function preencherGrupos() {
+  const select = $("fGrupo"), antes = select.value;
+  const opcoes = [["", "Todas as secções"], ["s:30th Celebration", "30th Celebration (todas)"],
+    ["g:Coleção principal", "Coleção principal"], ["g:" + SECRETAS, SECRETAS], ["g:" + PROMOS, PROMOS]];
+  if (extras.length) opcoes.push(["g:" + EXTRAS, EXTRAS]);
+  select.replaceChildren(...opcoes.map(([v, t]) => new Option(t, v)));
+  select.value = opcoes.some(([v]) => v === antes) ? antes : "";
+}
+
+function aplicar() {
+  const f = filtros();
+  filtrosAtivos = Boolean(f.texto || f.grupo || f.estado || f.starters);
+  $("abrirFiltros").textContent = filtrosAtivos ? "Filtros (ativos)" : "Filtros";
+  for (const botao of document.querySelectorAll("[data-starters]")) {
+    botao.setAttribute("aria-pressed", String(botao.dataset.starters === f.starters));
+  }
+  /* Com filtros ativos a capa dá lugar à primeira página. */
+  if (filtrosAtivos && estado.pagina === 0) estado.pagina = 1;
+  filtradas = todas().filter((b) => visivel(b, f));
+  for (const b of todas()) atualizarBolsa(b);
+  $("semResultados").classList.toggle("hidden", filtradas.length > 0);
+  resumo();
+  paginar();
+}
+
+/* Os 16 elementos de uma página do binder. */
+function montarFolha(pagina, primeiraBranca) {
+  const folha = lista().slice((pagina - 1) * 16, pagina * 16).map((x) => x.ui.raiz);
+  let b = primeiraBranca;
+  while (folha.length < 16) folha.push(brancas[b++]);
+  return folha;
+}
+
+function animar(sentido) {
+  for (const id of ["folha", "folhaDir", "capa", "contracapa", "verso"]) {
+    $(id).classList.remove("virar", "tras");
+    void $(id).offsetWidth;
+    $(id).classList.add("virar");
+    if (sentido < 0) $(id).classList.add("tras");
+  }
+}
+
+/* Mostra todas as bolsas filtradas (Grelha) ou a vista atual do livro (Binder). */
+function paginar() {
+  const binder = emBinder(), total = totalPaginas();
+  const esquerda = $("grelhaPokedex"), direita = $("grelhaDireita");
+  const foco = $("livro").contains(document.activeElement) ? document.activeElement : null;
+  if (binder && estado.pagina > total) { estado.pagina = total; gravar(); }
+
+  const v = vistaAtualDoEstado();
+  const { esq, dir } = binder ? paginasDaVista(v) : { esq: null, dir: null };
+  const folhaEsq = !binder ? filtradas.map((b) => b.ui.raiz) : esq ? montarFolha(esq, 0) : [];
+  const folhaDir = dir ? montarFolha(dir, 16) : [];
+
+  esquerda.append(...direita.children);
+  const mostrar = new Set([...folhaEsq, ...folhaDir]);
+  for (const e of esquerda.children) e.classList.toggle("hidden", !mostrar.has(e));
+  /* A ordem no documento acompanha a ordem nas folhas, também para o teclado. */
+  if (binder) {
+    for (const e of mostrar) e.classList.remove("hidden");
+    esquerda.append(...folhaEsq);
+    direita.append(...folhaDir);
+    ordemAlterada = true;
+  } else if (ordemAlterada) {
+    esquerda.append(...todas().map((b) => b.ui.raiz));
+    ordemAlterada = false;
+  }
+  $("livro").classList.toggle("hidden", !filtradas.length);
+  $("notaFiltros").classList.toggle("hidden", !filtrosAtivos || !binder);
+  $("barraPaginas").classList.toggle("hidden", !filtradas.length);
+  $("capa").classList.toggle("hidden", !binder || v !== 0);
+  $("contracapa").classList.toggle("hidden", !binder || !dupla || v !== 1);
+  $("verso").classList.toggle("hidden", !binder || !dupla || v < 2 || Boolean(dir));
+  /* Na capa de duas folhas, a metade esquerda fica vazia mas ocupa o mesmo espaço. */
+  $("folha").classList.toggle("hidden", binder && !esq && !(dupla && v === 0));
+  $("folha").classList.toggle("semFolha", binder && !esq);
+  $("folhaDir").classList.toggle("hidden", !dir);
+  $("lombada").classList.toggle("fechada", binder && v === 0);
+  if (foco && !foco.closest(".hidden")) foco.focus({ preventScroll: true });
+  if (!binder) { vistaAnterior = null; return; }
+
+  $("paginaTexto").textContent = rotulo(v);
+  $("folha").querySelector(".numero").textContent = esq || "";
+  $("folhaDir").querySelector(".numero").textContent = dir || "";
+  const inicio = v <= primeiraVista(), fim = v >= ultimaVista();
+  for (const id of ["setaAnterior", "bAnterior", "bPrimeira", "cantoAnterior"]) $(id).disabled = inicio;
+  for (const id of ["setaSeguinte", "bSeguinte", "bUltima", "seguinte"]) $(id).disabled = fim;
+  $("anterior").disabled = inicio;
+  $("deslizador").min = primeiraVista();
+  $("deslizador").max = ultimaVista();
+  $("deslizador").value = v;
+  $("deslizadorTexto").textContent = rotulo(v);
+  const numeroEsq = $("folha").querySelector(".numero"), numeroDir = $("folhaDir").querySelector(".numero");
+  numeroEsq.disabled = dupla ? inicio : fim;
+  numeroEsq.title = dupla ? "Página anterior" : "Página seguinte";
+  numeroDir.disabled = fim;
+  numeroDir.title = "Página seguinte";
+  const visiveis = [...folhaEsq, ...folhaDir].filter((e) => e.dataset.chave);
+  const ultima = visiveis.length && porChave.get(visiveis[visiveis.length - 1].dataset.chave);
+  const atual = ultima ? SECCOES.findIndex((s) => s.contem(ultima.carta)) : -1;
+  [...$("geracoesLivro").children].forEach((e, i) => {
+    e.disabled = !alvoSeccao(i);
+    if (i === atual) e.setAttribute("aria-current", "true"); else e.removeAttribute("aria-current");
+  });
+  $("paginaIr").max = total;
+  if (vistaAnterior !== null && vistaAnterior !== v) animar(v - vistaAnterior);
+  vistaAnterior = v;
+}
+
+/* Passa à vista seguinte ou anterior. */
+function virar(sentido) {
+  const nova = Math.min(ultimaVista(), Math.max(primeiraVista(), vistaAtualDoEstado() + sentido));
+  if (nova !== vistaAtualDoEstado()) irPagina(paginaDaVista(nova));
+}
+
+const SECCOES = [
+  { nome: "Principal", contem: (c) => c.g === "Coleção principal" },
+  { nome: "Secretas", contem: (c) => c.g === SECRETAS },
+  { nome: "Promos", contem: (c) => c.g === PROMOS },
+];
+/* Primeira bolsa visível de uma secção. */
+const alvoSeccao = (i) => filtradas.find((b) => SECCOES[i].contem(b.carta));
+/* Página onde começa a secção, a contar com o separador. */
+function paginaDaSeccao(i) {
+  const alvo = alvoSeccao(i), sep = [null, sepSecretas, sepPromos][i];
+  return paginaDe(!filtrosAtivos && sep ? sep : alvo);
+}
+
+function irPagina(n) {
+  if (!emBinder() || !Number.isFinite(n)) return;
+  const nova = Math.min(totalPaginas(), Math.max(primeiraVista(), Math.trunc(n)));
+  if (nova === estado.pagina) return;
+  estado.pagina = nova;
+  gravar();
+  paginar();
+}
+
+/* Calcula o tamanho das bolsas para o livro caber na janela. */
+function dimensionar() {
+  const binder = emBinder(), corpo = document.body;
+  const telemovel = window.innerWidth < 700;
+  dupla = binder && window.innerWidth >= 1100;
+  corpo.classList.toggle("modo-binder", binder);
+  corpo.classList.toggle("dupla", dupla);
+  corpo.classList.toggle("sob", binder && telemovel);
+  $("paginas").classList.toggle("hidden", !binder);
+  $("modoBinder").setAttribute("aria-pressed", String(binder));
+  $("modoGrelha").setAttribute("aria-pressed", String(!binder));
+  if (!binder) return;
+
+  const folhas = dupla ? 2 : 1;
+  const lombada = telemovel ? 12 : dupla ? 32 : 24;
+  /* Margens, contorno e folgas de cada folha. */
+  const extra = telemovel ? 10 + 9 : 22 + 15;
+  /* Setas e separadores de geração ao lado das folhas. */
+  const lados = telemovel ? 18 : 2 * 40 + 36;
+  const largura = document.querySelector("main").clientWidth - (telemovel ? 8 : 16) - lados;
+  const maxColuna = Math.floor((largura - lombada - folhas * extra) / (4 * folhas));
+  let coluna = maxColuna, alt;
+  if (telemovel) {
+    alt = Math.ceil((coluna - 6) * 88 / 63) + 72;
+  } else {
+    const altura = window.innerHeight - $("cabecalho").offsetHeight - document.querySelector("footer").offsetHeight - 18 - 38;
+    const linha = Math.max(150, Math.floor((altura - 47) / 4));
+    coluna = Math.min(maxColuna, Math.floor((linha - 8) * 63 / 88) + 8);
+    alt = Math.floor((coluna - 8) * 88 / 63) + 8;
+  }
+  $("livro").style.setProperty("--col", coluna + "px");
+  $("livro").style.setProperty("--alt", alt + "px");
+  /* A capa e a contracapa têm o tamanho de uma folha. */
+  const larguraFolha = 4 * coluna + (telemovel ? 19 : 37);
+  let alturaFolha = 4 * alt + (telemovel ? 33 : 47);
+  if (telemovel) alturaFolha = Math.min(alturaFolha, Math.max(320, window.innerHeight - $("cabecalho").offsetHeight - 70));
+  $("livro").style.setProperty("--fw", larguraFolha + "px");
+  $("livro").style.setProperty("--fh", alturaFolha + "px");
+}
+
+function mudarModo(modo) {
+  estado.vista = modo;
+  gravar();
+  dimensionar();
+  paginar();
+  window.scrollTo(0, 0);
+}
+
+/* Histórico semanal do valor */
+const dataLocal = (d) => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+const diaUtc = (texto) => Date.parse(texto + "T00:00:00Z");
+
+/* Semana ISO de uma data, por exemplo "2026-53". */
+function semanaIso(texto) {
+  const d = new Date(diaUtc(texto));
+  d.setUTCDate(d.getUTCDate() + 4 - (d.getUTCDay() || 7));
+  const ano = d.getUTCFullYear();
+  const semana = Math.ceil(((d - Date.UTC(ano, 0, 1)) / 86400000 + 1) / 7);
+  return ano + "-" + String(semana).padStart(2, "0");
+}
+
+/* Cria ou atualiza o ponto da semana de hoje. */
+function registarValor(valor) {
+  const hoje = dataLocal(new Date()), semana = semanaIso(hoje);
+  const ponto = estado.historico.find((h) => semanaIso(h.date) === semana);
+  if (ponto && ponto.value === valor) return;
+  if (ponto) ponto.value = valor; else estado.historico.push({ date: hoje, value: valor });
+  gravar();
+}
+
+/* Um ponto por semana, a partir do estado guardado. */
+function serie() {
+  const porSemana = new Map();
+  for (const h of [...estado.historico].sort((a, z) => a.date.localeCompare(z.date))) porSemana.set(semanaIso(h.date), h);
+  return [...porSemana.values()];
+}
+
+function svg(tag, atributos, texto) {
+  const e = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (const [k, v] of Object.entries(atributos)) e.setAttribute(k, v);
+  if (texto !== undefined) e.textContent = texto;
+  return e;
+}
+
+const diaMes = (texto) => texto.slice(8, 10) + "/" + texto.slice(5, 7);
+const graficoFechado = () => (estado.graficoFechado === undefined ? window.innerWidth < 700 : estado.graficoFechado);
+
+function desenharGrafico() {
+  const fechado = graficoFechado();
+  $("grafico").classList.toggle("fechado", fechado);
+  $("graficoCorpo").classList.toggle("hidden", fechado);
+  $("graficoTitulo").classList.toggle("hidden", fechado);
+  $("graficoBotao").textContent = fechado ? "Mostrar gráfico" : "Ocultar";
+  $("graficoBotao").setAttribute("aria-expanded", String(!fechado));
+  $("graficoDica").classList.add("hidden");
+  if (fechado) return;
+
+  const pontos = serie(), primeiro = pontos[0], ultimo = pontos[pontos.length - 1];
+  const umSo = pontos.length < 2;
+  $("graficoUm").classList.toggle("hidden", !umSo);
+  $("graficoSvg").classList.toggle("hidden", umSo);
+  $("graficoVariacao").classList.toggle("hidden", umSo);
+  if (umSo) {
+    $("graficoUm").replaceChildren(el("b", "", euros(ultimo ? ultimo.value : 0)), "O gráfico ganha forma a partir da segunda semana");
+    return;
+  }
+  const diferenca = Math.round((ultimo.value - primeiro.value) * 100) / 100;
+  const percentagem = primeiro.value ? Math.abs(diferenca / primeiro.value * 100).toFixed(1).replace(".", ",") + "\u00a0%" : "";
+  const variacao = $("graficoVariacao");
+  variacao.className = diferenca > 0 ? "sobe" : diferenca < 0 ? "desce" : "";
+  variacao.replaceChildren(
+    el("div", "", diferenca > 0 ? "▲ Subiu" : diferenca < 0 ? "▼ Desceu" : "Sem alteração"),
+    el("div", "", euros(Math.abs(diferenca)) + " (" + percentagem + ")"),
+    el("div", "sub", "desde " + diaMes(primeiro.date)));
+
+  const quadro = $("graficoSvg"), largura = Math.max(160, quadro.clientWidth), altura = 62;
+  const esquerda = 40, direita = 52, cima = 6, baixo = 14;
+  const valores = pontos.map((p) => p.value);
+  const minimo = Math.min(...valores), maximo = Math.max(...valores);
+  const t0 = diaUtc(primeiro.date), t1 = diaUtc(ultimo.date);
+  const x = (p) => esquerda + (t1 === t0 ? 0 : (diaUtc(p.date) - t0) / (t1 - t0)) * (largura - esquerda - direita);
+  const y = (v) => (maximo === minimo ? (altura - baixo) / 2 : cima + (maximo - v) / (maximo - minimo) * (altura - baixo - cima - 2));
+  const numero = (v) => v.toFixed(2).replace(".", ",");
+
+  const partes = [
+    svg("title", { id: "gTitulo" }, "Valor das cartas que tenho, por semana"),
+    svg("desc", { id: "gDesc" }, pontos.map((p) => diaMes(p.date) + ": " + euros(p.value)).join("; ")),
+    svg("text", { x: esquerda - 6, y: y(maximo) + 3, "text-anchor": "end" }, numero(maximo)),
+  ];
+  if (maximo !== minimo) partes.push(svg("text", { x: esquerda - 6, y: y(minimo) + 3, "text-anchor": "end" }, numero(minimo)));
+  partes.push(svg("polyline", { points: pontos.map((p) => x(p) + "," + y(p.value)).join(" ") }));
+  /* Datas no eixo, da mais recente para a mais antiga, sem se sobreporem. */
+  let limite = Infinity;
+  for (let i = pontos.length - 1; i >= 0; i--) {
+    const px = x(pontos[i]);
+    if (limite - px < 32) continue;
+    limite = px;
+    partes.push(svg("text", { x: px, y: altura - 2, "text-anchor": "middle" }, diaMes(pontos[i].date)));
+  }
+  partes.push(svg("text", { class: "ultimo", x: x(ultimo) + 7, y: y(ultimo.value) + 3 }, numero(ultimo.value)));
+  for (const p of pontos) {
+    const texto = p.date.split("-").reverse().join("/") + ": " + euros(p.value);
+    const g = svg("g", { tabindex: "0", role: "img", "aria-label": texto });
+    g.append(svg("circle", { class: "marca", cx: x(p), cy: y(p.value), r: 3 }), svg("circle", { class: "alvo", cx: x(p), cy: y(p.value), r: 9 }));
+    const mostrar = () => {
+      const dica = $("graficoDica");
+      dica.textContent = texto;
+      dica.classList.remove("hidden");
+      const caixa = $("grafico").getBoundingClientRect(), meio = dica.offsetWidth / 2;
+      const alvo = quadro.getBoundingClientRect().left - caixa.left + x(p);
+      dica.style.left = Math.min(caixa.width - meio - 2, Math.max(meio + 2, alvo)) + "px";
+    };
+    const esconder = () => $("graficoDica").classList.add("hidden");
+    for (const tipo of ["pointerenter", "focus", "click"]) g.addEventListener(tipo, mostrar);
+    for (const tipo of ["pointerleave", "blur"]) g.addEventListener(tipo, esconder);
+    partes.push(g);
+  }
+  quadro.replaceChildren(...partes);
+}
+
+$("graficoBotao").onclick = () => {
+  estado.graficoFechado = !graficoFechado();
+  gravar();
+  desenharGrafico();
+  dimensionar();
+};
+
+function resumo() {
+  let tenho = 0, valor = 0, custo = 0;
+  for (const b of todas()) {
+    if (estado.owned[b.chave]) { if (!b.carta.meu) tenho++; valor += b.carta.p || 0; } else custo += b.carta.p || 0;
+  }
+  $("rExtras").textContent = extras.length;
+  $("chipExtras").classList.toggle("hidden", !extras.length);
+  $("rTenho").textContent = tenho;
+  $("rTotal").textContent = TOTAL;
+  $("rFaltam").textContent = TOTAL - tenho;
+  $("rValor").textContent = euros(valor);
+  $("rCusto").textContent = euros(custo);
+  $("barra").setAttribute("aria-valuemax", TOTAL);
+  $("barra").setAttribute("aria-valuenow", tenho);
+  $("barra").firstElementChild.style.width = (tenho / TOTAL * 100) + "%";
+  $("capaProgresso").textContent = tenho + " de " + TOTAL;
+  $("kTenho").textContent = tenho + " de " + TOTAL;
+  $("kFaltam").textContent = TOTAL - tenho;
+  $("kValor").textContent = euros(valor);
+  $("kCusto").textContent = euros(custo);
+  registarValor(Math.round(valor * 100) / 100);
+  desenharGrafico();
+}
+
+function alternar(b) {
+  if (estado.owned[b.chave]) delete estado.owned[b.chave]; else estado.owned[b.chave] = true;
+  gravar();
+  aplicar();
+  if (aberta === b) desenharDialogo();
+}
+
+/* Janela de uma carta */
+function controlosDialogo(modo) {
+  formulario = modo === "formulario" ? formulario : null;
+  $("dEstado").classList.toggle("hidden", modo !== "carta");
+  $("dFicha").classList.toggle("hidden", modo !== "carta");
+  $("dForm").classList.toggle("hidden", modo !== "formulario");
+}
+
+/* Botões Editar e Remover, com confirmação na própria página. */
+function gerir(c) {
+  const caixa = el("div", "gerir");
+  const botao = (texto, acao) => {
+    const e = el("button", "", texto);
+    e.type = "button";
+    e.onclick = acao;
+    return e;
+  };
+  const normal = () => {
+    caixa.replaceChildren(botao("Editar", () => abrirFormulario(c.id)), botao("Remover", () => {
+      caixa.replaceChildren(el("span", "", "Remover esta carta?"), botao("Confirmar", () => remover(c.id)), botao("Cancelar", normal));
+      caixa.querySelector("button").focus();
+    }));
+  };
+  normal();
+  return caixa;
+}
+
+function remover(id) {
+  estado.custom = estado.custom.filter((x) => x.id !== id);
+  delete estado.owned[id];
+  $("dialogo").close();
+  aplicarPersonalizadas();
+  gravar();
+  aplicar();
+}
+
+function desenharDialogo() {
+  controlosDialogo("carta");
+  const b = aberta, c = b.carta;
+  $("dTitulo").textContent = c.n;
+  pintarBotao($("dEstado"), Boolean(estado.owned[b.chave]), c.n);
+  const arte = el("div", "arte");
+  arte.append(imagem(c));
+  const dados = el("div", "dados");
+  if (c.meu) dados.append(el("span", "etiqueta minha", "Adicionada por mim"));
+  for (const [rotulo_, valor] of [["Coleção", c.c], ["Código", c.cc], ["Número", c.num], ["Grupo", c.g]]) {
+    dados.append(el("div", "dado", rotulo_ + ": " + (valor || "Sem informação")));
+  }
+  const preco = el("div", "dado", "Preço: ");
+  preco.append(el("span", "preco", euros(c.p)));
+  dados.append(preco);
+  if (c.meu) {
+    if (c.url) dados.append(ligacaoExterna("", nomeLigacao(c.url), c.url));
+  } else {
+    dados.append(ligacaoExterna("", "Ver no CollectHolo", c.url));
+  }
+  dados.append(ligacaoExterna("", "Ver no Cardmarket", cardmarketUrl(c)));
+  if (c.meu) dados.append(gerir(c));
+  const ficha = el("div", "ficha");
+  ficha.append(arte, dados);
+  $("dFicha").replaceChildren(ficha);
+}
+
+function abrirDialogo() {
+  desenharDialogo();
+  $("dialogo").showModal();
+  $("dialogo").scrollTop = 0;
+}
+
+function nomeLigacao(url) {
+  const host = new URL(url).hostname;
+  const em = (dominio) => host === dominio || host.endsWith("." + dominio);
+  return em("cardmarket.com") ? "Ver no Cardmarket" : em("collectholo.com") ? "Ver no CollectHolo" : "Abrir ligação";
+}
+
+/* Ler uma ligação do Cardmarket ou do CollectHolo. A página não descarrega nada:
+   tudo vem do próprio endereço e das cartas já incluídas. */
+const palavra = (w) => {
+  const m = w.toLowerCase();
+  if (m === "ex") return "ex";
+  if (["v", "vmax", "vstar", "gx"].includes(m)) return m.toUpperCase();
+  return w.charAt(0).toUpperCase() + w.slice(1);
+};
+const deSlug = (partes) => partes.filter(Boolean).map(palavra).join(" ");
+const caminho = (url) => new URL(url).pathname.replace(/\/+$/, "");
+const colecaoPorCodigo = new Map(CARTAS.map((c) => [c.cc.toLowerCase(), c]));
+const colecaoPorSlug = new Map(CARTAS.map((c) => [caminho(c.url).split("/")[1], c]));
+
+function lerLigacao(texto) {
+  const url = enderecoSeguro(texto.trim());
+  if (!url) return { erro: "Só são aceites ligações que comecem por http ou https." };
+  const desconhecida = { erro: "Ligação não reconhecida. Use a ligação de uma carta do Cardmarket ou do CollectHolo." };
+  const u = new URL(url);
+  const em = (dominio) => u.hostname === dominio || u.hostname.endsWith("." + dominio);
+  let partes;
+  try { partes = u.pathname.split("/").filter(Boolean).map(decodeURIComponent); } catch (e) { return desconhecida; }
+  if (em("cardmarket.com")) {
+    const i = partes.indexOf("Singles");
+    if (i < 2 || partes[i - 2] !== "Pokemon" || partes.length < i + 3) return desconhecida;
+    const pedacos = partes[i + 2].split("-");
+    const fim = /^([A-Za-z0-9]*[A-Za-z])(\d+)$/.exec(pedacos[pedacos.length - 1]);
+    if (fim) pedacos.pop();
+    if (/^V\d+$/i.test(pedacos[pedacos.length - 1])) pedacos.pop();
+    const codigo = fim ? fim[1] : "", numero = fim ? fim[2] : "";
+    const carta = fim && CARTAS.find((c) => c.cc.toLowerCase() === codigo.toLowerCase() && semZeros(c.num) === semZeros(numero));
+    const conhecida = fim && colecaoPorCodigo.get(codigo.toLowerCase());
+    return {
+      url, carta: carta || null, nome: deSlug(pedacos), numero,
+      codigo: conhecida ? conhecida.cc : codigo, colecao: conhecida ? conhecida.c : deSlug(partes[i + 1].split("-")),
+    };
+  }
+
+  if (em("collectholo.com")) {
+    const resto = partes[0] === "jp" ? partes.slice(1) : partes;
+    if (resto.length !== 2) return desconhecida;
+    const [slug, ultimo] = resto;
+    const exata = CARTAS.find((c) => caminho(c.url) === "/" + resto.join("/"));
+    const fim = /^(\d+)-(.+)$/.exec(ultimo);
+    if (!exata && !fim) return desconhecida;
+    const numero = fim ? fim[1] : "";
+    const carta = exata || (partes[0] !== "jp" && CARTAS.find((c) => caminho(c.url).split("/")[1] === slug && semZeros(c.num) === semZeros(numero)));
+    const conhecida = partes[0] !== "jp" && colecaoPorSlug.get(slug);
+    return {
+      url, carta: carta || null, nome: deSlug((fim ? fim[2] : ultimo).split("-")), numero,
+      codigo: conhecida ? conhecida.cc : "", colecao: conhecida ? conhecida.c : deSlug(slug.split("-")),
+    };
+  }
+  return desconhecida;
+}
+
+/* Endereço provável da imagem de uma carta que não está incluída. */
+function palpiteImagem(codigo, numero) {
+  const prefixo = IMAGENS[codigo.toLowerCase()];
+  return prefixo && numero ? "https://images.collectholo.com/product/" + prefixo + "-" + semZeros(numero) + "/small.webp" : "";
+}
+
+const CAMPOS = ["cNome", "cColecao", "cCodigo", "cNumero", "cPreco", "cImg", "cUrl"];
+const precoTexto = (p) => (p === null ? "" : p.toFixed(2).replace(".", ","));
+function preencher(valores) {
+  for (const [campo, valor] of Object.entries(valores)) $(campo).value = valor;
+}
+
+/* Uma carta já incluída leva diretamente à sua bolsa. */
+function irParaBolsa(c) {
+  const b = porChave.get(c.id);
+  $("dialogo").close();
+  $("limpar").onclick();
+  if (emBinder()) irPagina(paginaDe(b)); else b.ui.raiz.scrollIntoView({ block: "center" });
+  b.ui.raiz.querySelector(".arte").focus();
+}
+
+function aplicarLigacao(info) {
+  if (info.erro) { $("cAviso").textContent = info.erro; return; }
+  if (info.carta && !formulario.id) { irParaBolsa(info.carta); return; }
+  const c = info.carta;
+  formulario.palpite = c ? "" : palpiteImagem(info.codigo, info.numero);
+  preencher(c ? { cNome: c.n, cColecao: c.c, cCodigo: c.cc, cNumero: c.num, cPreco: precoTexto(c.p), cImg: c.img, cUrl: info.url }
+    : { cNome: info.nome, cColecao: info.colecao, cCodigo: info.codigo, cNumero: info.numero, cPreco: "", cImg: formulario.palpite, cUrl: info.url });
+  $("cAviso").textContent = c ? "Carta reconhecida: dados preenchidos automaticamente." : "O preço não vem na ligação: preencha se quiser.";
+  for (const e of ["eNome", "ePreco", "eImg", "eUrl"]) $(e).textContent = "";
+  $("cDetalhes").open = !$("cNome").value || !$("cPreco").value;
+  previa();
+}
+
+function previa() {
+  const url = enderecoSeguro($("cImg").value.trim());
+  const caixa = $("cPrevia");
+  if (!url) { caixa.replaceChildren(el("div", "semImagem", "Pré-visualização da imagem")); return; }
+  const img = el("img");
+  img.referrerPolicy = "no-referrer";
+  img.alt = "Pré-visualização da imagem";
+  img.onerror = () => {
+    /* Um endereço adivinhado que não funciona é retirado sem aviso. */
+    if (formulario && formulario.palpite === url && img.isConnected) {
+      $("cImg").value = "";
+      formulario.palpite = "";
+      previa();
+      return;
+    }
+    img.replaceWith(el("div", "semImagem", "Não foi possível mostrar a imagem."));
+  };
+  img.src = url;
+  caixa.replaceChildren(img);
+}
+
+function abrirFormulario(id) {
+  const m = id && estado.custom.find((x) => x.id === id);
+  formulario = { id: id || null, palpite: "" };
+  controlosDialogo("formulario");
+  $("dTitulo").textContent = m ? "Editar carta" : "Adicionar carta";
+  preencher({
+    cNome: m ? m.nome : "", cColecao: m ? m.colecao : "", cCodigo: m ? m.codigo : "", cNumero: m ? m.numero : "",
+    cPreco: m ? precoTexto(m.preco) : "", cImg: m ? m.img : "", cUrl: m ? m.url : "", cLigacao: "",
+  });
+  for (const e of ["eNome", "ePreco", "eImg", "eUrl"]) $(e).textContent = "";
+  $("cAviso").textContent = "";
+  $("cDetalhes").open = true;
+  previa();
+  if (!$("dialogo").open) $("dialogo").showModal();
+  $("dialogo").scrollTop = 0;
+  $("cLigacao").focus();
+}
+
+function guardarFormulario(ev) {
+  ev.preventDefault();
+  const valor = (campo) => $(campo).value.trim();
+  const preco = valor("cPreco").replace(/[€\s]/g, "");
+  const erros = {
+    eNome: valor("cNome") ? "" : "Indique o nome da carta.",
+    ePreco: !preco || /^\d{1,7}([.,]\d{1,2})?$/.test(preco) ? "" : "Indique um preço válido, por exemplo 13,95.",
+    eImg: !valor("cImg") || enderecoSeguro(valor("cImg")) ? "" : "Só são aceites endereços que comecem por http ou https.",
+    eUrl: !valor("cUrl") || enderecoSeguro(valor("cUrl")) ? "" : "Só são aceites endereços que comecem por http ou https.",
+  };
+  for (const [e, texto] of Object.entries(erros)) $(e).textContent = texto;
+  if (Object.values(erros).some(Boolean)) {
+    $("cDetalhes").open = true;
+    return;
+  }
+
+  const antiga = formulario.id && estado.custom.find((x) => x.id === formulario.id);
+  const m = limparPersonalizada({
+    id: antiga ? antiga.id : "u" + estado.seq, nome: valor("cNome"), colecao: valor("cColecao"), codigo: valor("cCodigo"),
+    numero: valor("cNumero"), preco: preco ? Number(preco.replace(",", ".")) : null, img: valor("cImg"), url: valor("cUrl"),
+  });
+  if (antiga) estado.custom[estado.custom.indexOf(antiga)] = m;
+  else { estado.seq++; estado.custom.push(m); }
+  formulario = null;
+  aplicarPersonalizadas();
+  gravar();
+  aplicar();
+  aberta = porChave.get(m.id);
+  desenharDialogo();
+  $("dFechar").focus();
+}
+
+function fecharFormulario() {
+  formulario = null;
+  if (aberta) desenharDialogo(); else $("dialogo").close();
+}
+
+/* Ligações aos controlos */
+const brancas = Array.from({ length: 32 }, () => el("div", "branca hidden"));
+const sepSecretas = separador(SECRETAS), sepPromos = separador(PROMOS), sepExtras = separador(EXTRAS);
+const primeiraSecreta = base.find((b) => b.carta.g === SECRETAS);
+const primeiraPromo = base.find((b) => b.carta.g === PROMOS);
+let ordemAlterada = false;
+for (const b of base) $("grelhaPokedex").append(criarBolsa(b));
+$("grelhaPokedex").append(...brancas, sepSecretas.ui.raiz, sepPromos.ui.raiz, sepExtras.ui.raiz);
+
+SECCOES.forEach((s, i) => {
+  const botao = el("button", "", s.nome);
+  botao.type = "button";
+  botao.onclick = () => {
+    const alvo = alvoSeccao(i);
+    $("aviso").textContent = alvo ? "" : "Sem cartas visíveis nesta secção com estes filtros.";
+    if (!alvo) return;
+    $("filtros").classList.remove("aberto");
+    $("abrirFiltros").setAttribute("aria-expanded", "false");
+    if (emBinder()) { irPagina(paginaDaSeccao(i)); return; }
+    window.scrollTo(0, alvo.ui.raiz.getBoundingClientRect().top + window.scrollY - $("cabecalho").offsetHeight - 8);
+  };
+  $("geracoes").append(botao);
+});
+
+$("abrirFiltros").onclick = () => {
+  const aberto = $("filtros").classList.toggle("aberto");
+  $("abrirFiltros").setAttribute("aria-expanded", String(aberto));
+};
+$("ajuda").onclick = (ev) => {
+  const fechada = $("ajudaTexto").classList.toggle("hidden");
+  ev.currentTarget.setAttribute("aria-expanded", String(!fechada));
+};
+function fecharAjuda() {
+  $("ajudaTexto").classList.add("hidden");
+  $("ajuda").setAttribute("aria-expanded", "false");
+}
+document.addEventListener("click", (ev) => { if (!ev.target.closest("#ajuda, #ajudaTexto")) fecharAjuda(); });
+document.addEventListener("keydown", (ev) => { if (ev.key === "Escape") fecharAjuda(); });
+
+for (const id of ["setaAnterior", "bAnterior", "cantoAnterior"]) $(id).onclick = () => virar(-1);
+for (const id of ["setaSeguinte", "bSeguinte"]) $(id).onclick = () => virar(1);
+$("bPrimeira").onclick = () => irPagina(0);
+$("capa").onclick = () => virar(1);
+$("bUltima").onclick = () => irPagina(totalPaginas());
+$("folha").querySelector(".numero").onclick = () => virar(dupla ? -1 : 1);
+$("folhaDir").querySelector(".numero").onclick = () => virar(1);
+/* Enquanto se arrasta mostra a página; muda quando se larga. */
+$("deslizador").addEventListener("input", () => {
+  $("deslizadorTexto").textContent = rotulo(Number($("deslizador").value));
+});
+$("deslizador").addEventListener("change", () => {
+  irPagina(paginaDaVista(Number($("deslizador").value)));
+  paginar();
+});
+SECCOES.forEach((s, i) => {
+  const botao = el("button", "", s.nome);
+  botao.type = "button";
+  botao.title = "Ir para a secção " + s.nome;
+  botao.onclick = () => irPagina(paginaDaSeccao(i));
+  $("geracoesLivro").append(botao);
+});
+/* A roda do rato vira a folha, exceto quando a página tem deslocamento vertical. */
+let ultimaRoda = 0;
+$("livro").addEventListener("wheel", (ev) => {
+  if (!emBinder() || ev.ctrlKey || document.documentElement.scrollHeight > window.innerHeight) return;
+  if (Math.abs(ev.deltaY) < Math.abs(ev.deltaX) || Math.abs(ev.deltaY) < 10) return;
+  ev.preventDefault();
+  if (ev.timeStamp - ultimaRoda < 350) return;
+  ultimaRoda = ev.timeStamp;
+  virar(ev.deltaY > 0 ? 1 : -1);
+}, { passive: false });
+
+$("modoBinder").onclick = () => mudarModo("binder");
+$("modoGrelha").onclick = () => mudarModo("grelha");
+$("anterior").onclick = () => virar(-1);
+$("seguinte").onclick = () => virar(1);
+$("paginaIr").addEventListener("change", () => {
+  irPagina(Number($("paginaIr").value || NaN));
+  $("paginaIr").value = "";
+});
+document.addEventListener("keydown", (ev) => {
+  const passos = { ArrowLeft: -1, ArrowRight: 1, PageUp: -1, PageDown: 1, Home: 0, End: 0 };
+  if (!(ev.key in passos)) return;
+  if (ev.altKey || ev.ctrlKey || ev.metaKey || ev.shiftKey || $("dialogo").open) return;
+  if (ev.target.closest("input, select, textarea")) return;
+  if (!emBinder()) return;
+  ev.preventDefault();
+  if (ev.key === "Home") irPagina(0);
+  else if (ev.key === "End") irPagina(totalPaginas());
+  else virar(passos[ev.key]);
+});
+/* Deslizar o dedo na folha muda de página. */
+let toque = null;
+$("livro").addEventListener("touchstart", (ev) => {
+  toque = ev.touches.length === 1 ? { x: ev.touches[0].clientX, y: ev.touches[0].clientY } : null;
+}, { passive: true });
+$("livro").addEventListener("touchend", (ev) => {
+  if (!toque) return;
+  const dx = ev.changedTouches[0].clientX - toque.x, dy = ev.changedTouches[0].clientY - toque.y;
+  toque = null;
+  if (Math.abs(dx) > 50 && Math.abs(dx) > 1.5 * Math.abs(dy)) virar(dx < 0 ? 1 : -1);
+}, { passive: true });
+window.addEventListener("resize", () => { desenharGrafico(); dimensionar(); paginar(); });
+new ResizeObserver(() => requestAnimationFrame(dimensionar)).observe($("cabecalho"));
+/* Um filtro novo começa na primeira página. */
+const filtrar = () => { if (estado.pagina > 0) estado.pagina = 1; aplicar(); };
+$("procura").addEventListener("input", filtrar);
+for (const id of ["fGrupo", "fEstado", "fStarters"]) $(id).addEventListener("change", filtrar);
+for (const botao of document.querySelectorAll("[data-starters]")) {
+  botao.onclick = () => { $("fStarters").value = botao.dataset.starters; filtrar(); };
+}
+$("limpar").onclick = () => {
+  for (const id of ["procura", "fGrupo", "fEstado", "fStarters"]) $(id).value = "";
+  $("aviso").textContent = "";
+  aplicar();
+};
+
+document.querySelector("main").addEventListener("click", (ev) => {
+  const botao = ev.target.closest("button[data-acao]");
+  if (!botao) return;
+  const b = porChave.get(botao.closest(".bolsa").dataset.chave);
+  if (botao.dataset.acao === "estado") { alternar(b); return; }
+  aberta = b;
+  abrirDialogo();
+});
+
+$("dEstado").onclick = () => alternar(aberta);
+$("novaCarta").onclick = () => abrirFormulario(null);
+$("dForm").addEventListener("submit", guardarFormulario);
+$("cCancelar").onclick = fecharFormulario;
+$("cImg").addEventListener("input", previa);
+const lerFormulario = () => aplicarLigacao(lerLigacao($("cLigacao").value));
+$("cPreencher").onclick = lerFormulario;
+$("cLigacao").addEventListener("paste", () => setTimeout(lerFormulario, 0));
+$("cLigacao").addEventListener("keydown", (ev) => {
+  if (ev.key !== "Enter") return;
+  ev.preventDefault();
+  lerFormulario();
+});
+/* Escape no formulário de edição volta à carta, sem fechar a janela. */
+$("dialogo").addEventListener("cancel", (ev) => {
+  if (!formulario || !aberta) return;
+  ev.preventDefault();
+  fecharFormulario();
+});
+$("dFechar").onclick = () => $("dialogo").close();
+/* Um clique fora da caixa acerta no próprio elemento dialog. Escape é tratado pelo navegador. */
+$("dialogo").addEventListener("click", (ev) => { if (ev.target === $("dialogo") && !formulario) $("dialogo").close(); });
+/* O evento de fecho chega depois: só limpa se a janela continuar fechada. */
+$("dialogo").addEventListener("close", () => { if (!$("dialogo").open) { aberta = null; formulario = null; } });
+
+$("exportar").onclick = () => {
+  const ligacao = el("a");
+  ligacao.href = URL.createObjectURL(new Blob([JSON.stringify(estado, null, 1)], { type: "application/json" }));
+  ligacao.download = "binder_30_copia.json";
+  document.body.append(ligacao);
+  ligacao.click();
+  ligacao.remove();
+  setTimeout(() => URL.revokeObjectURL(ligacao.href), 1000);
+  $("aviso").textContent = "Cópia exportada.";
+};
+$("importar").onclick = () => $("ficheiro").click();
+$("ficheiro").onchange = async () => {
+  const ficheiro = $("ficheiro").files[0];
+  if (!ficheiro) return;
+  let dados = null;
+  try { dados = limparEstado(JSON.parse(await ficheiro.text())); } catch (e) { dados = null; }
+  $("ficheiro").value = "";
+  if (!dados) {
+    $("aviso").textContent = "Este ficheiro não é uma cópia válida. Nada foi alterado.";
+    return;
+  }
+  dados.seq = Math.max(dados.seq, estado.seq);
+  estado = dados;
+  aplicarPersonalizadas();
+  $("aviso").textContent = "Cópia importada.";
+  gravar();
+  dimensionar();
+  aplicar();
+};
+
+aplicarPersonalizadas();
+gravar();
+dimensionar();
+aplicar();
+dimensionar();
+desenharGrafico();
+</script>
+</body>
+</html>
