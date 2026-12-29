@@ -414,6 +414,7 @@ body.lateral #geracoesLivro button, body.lateral #geracoesLivro button[aria-curr
 .sincAjuda { color:var(--suave); max-width:380px; }
 body.lateral #sinc { order:12; flex:0 0 100%; margin:0; padding-top:6px; border-top:1px solid var(--linha); }
 body.lateral #sincChave { width:100%; }
+body.lateral #ambito { order:2; flex:1 1 100%; min-width:0; }
 </style>
 </head>
 <body>
@@ -425,6 +426,10 @@ body.lateral #sincChave { width:100%; }
     <h1>Binders</h1>
     <nav class="troca" aria-label="Escolher binder" style="display:inline-flex;gap:4px;margin-left:8px"><a href="pokedex.html" style="padding:6px 12px;border-radius:8px;text-decoration:none;font-weight:600;border:1px solid #2a2f3a;color:#e8eaf0;background:transparent">Pokédex</a><a href="30-aniversario.html" aria-current="page" style="padding:6px 12px;border-radius:8px;text-decoration:none;font-weight:600;border:1px solid #f2c14e;color:#111;background:#f2c14e">30.º Aniversário</a></nav>
     <script>try{localStorage.setItem("binder-ultimo","30-aniversario.html")}catch(e){}</script>
+    <select id="ambito" aria-label="Que cartas mostrar">
+      <option value="com">30th Celebration com promos</option>
+      <option value="sem">30th Celebration sem promos</option>
+    </select>
     <button type="button" id="modoBinder" aria-pressed="true">Binder</button>
     <button type="button" id="modoGrelha" aria-pressed="false">Grelha</button>
     <div class="paginas" id="paginas">
@@ -449,7 +454,7 @@ body.lateral #sincChave { width:100%; }
     <button type="button" id="ajuda" aria-expanded="false" aria-controls="ajudaTexto" aria-label="Como se calculam os totais">?</button>
     <span class="chip hidden" id="chipExtras">Extras: <b id="rExtras">0</b></span>
     <span id="notaFiltros" class="hidden">Filtros ativos: separadores ocultos</span>
-    <div id="ajudaTexto" class="hidden">Tenho, Faltam e o progresso contam as 206 cartas. Os valores incluem também as cartas extra.</div>
+    <div id="ajudaTexto" class="hidden">Tenho, Faltam e o progresso contam as <span id="ajudaTotal">206</span> cartas. Os valores incluem também as cartas extra.</div>
   </div>
   </div>
   <section id="grafico" aria-label="Evolução do valor">
@@ -531,7 +536,7 @@ body.lateral #sincChave { width:100%; }
     <button type="button" class="capa hidden" id="capa">
       <span class="moldura" aria-hidden="true"></span>
       <strong>Binder 30.º Aniversário</strong>
-      <span class="subtitulo">30th Celebration e promos com selo 30 anos</span>
+      <span class="subtitulo" id="capaSubtitulo">30th Celebration e promos com selo 30 anos</span>
       <span class="progresso" id="capaProgresso"></span>
       <span class="abrir">Abrir</span>
     </button>
@@ -658,7 +663,9 @@ function limparEstado(dados) {
     pagina: Number.isInteger(dados.pagina) && dados.pagina >= 0 ? dados.pagina : 0 };
   limpo.historico = (Array.isArray(dados.historico) ? dados.historico : [])
     .filter((h) => h && /^\d{4}-\d{2}-\d{2}$/.test(h.date) && Number.isFinite(h.value) && h.value >= 0)
-    .map((h) => ({ date: h.date, value: h.value }));
+    .map((h) => (Number.isFinite(h.sem) && h.sem >= 0 ? { date: h.date, value: h.value, sem: h.sem } : { date: h.date, value: h.value }));
+  /* Que cartas se veem: preferência deste aparelho. */
+  if (dados.ambito === "sem") limpo.ambito = "sem";
   for (const k of ["graficoFechado", "painelOculto", "cabecalhoOculto"]) if (typeof dados[k] === "boolean") limpo[k] = dados[k];
   const vistos = new Set();
   for (const bruta of Array.isArray(dados.custom) ? dados.custom : []) {
@@ -805,6 +812,11 @@ let vistaAnterior = null;
 const emBinder = () => estado.vista === "binder";
 
 const lista = () => (filtrosAtivos ? filtradas : sequencia);
+/* "sem" deixa de fora as promos; as cartas adicionadas veem-se sempre. */
+const semPromos = () => estado.ambito === "sem";
+const ePromo = (c) => c.s === PROMOS;
+const noAmbito = (b) => !(semPromos() && ePromo(b.carta));
+const doAmbito = () => todas().filter(noAmbito);
 const totalPaginas = () => Math.max(1, Math.ceil(lista().length / 16));
 const paginaDe = (b) => Math.floor(lista().indexOf(b) / 16) + 1;
 /* Uma "vista" é o que se vê de cada vez. Com o livro aberto em duas folhas: 0 é a capa,
@@ -839,21 +851,37 @@ function aplicarPersonalizadas() {
   for (const b of extras) porChave.set(b.chave, b);
   $("grelhaPokedex").append(...extras.map(criarBolsa));
   sepExtras.ui.raiz.classList.add("hidden");
+  montarSequencia();
+}
+
+function montarSequencia() {
   sequencia = [];
-  for (const b of base) {
+  for (const b of base.filter(noAmbito)) {
     if (b === primeiraSecreta) sequencia.push(sepSecretas);
     if (b === primeiraPromo) sequencia.push(sepPromos);
     sequencia.push(b);
   }
   if (extras.length) sequencia.push(sepExtras, ...extras);
   ordemAlterada = true;
+  $("ambito").value = semPromos() ? "sem" : "com";
+  /* O separador e o botão das promos só existem com promos. */
+  for (const id of ["geracoesLivro", "geracoes"]) $(id).children[2].classList.toggle("hidden", semPromos());
   preencherGrupos();
+}
+
+function mudarAmbito(valor) {
+  if (valor === "sem") estado.ambito = "sem"; else delete estado.ambito;
+  estado.pagina = 0;
+  montarSequencia();
+  gravar();
+  aplicar();
 }
 
 function preencherGrupos() {
   const select = $("fGrupo"), antes = select.value;
   const opcoes = [["", "Todas as secções"], ["s:30th Celebration", "30th Celebration (todas)"],
-    ["g:Coleção principal", "Coleção principal"], ["g:" + SECRETAS, SECRETAS], ["g:" + PROMOS, PROMOS]];
+    ["g:Coleção principal", "Coleção principal"], ["g:" + SECRETAS, SECRETAS]];
+  if (!semPromos()) opcoes.push(["g:" + PROMOS, PROMOS]);
   if (extras.length) opcoes.push(["g:" + EXTRAS, EXTRAS]);
   select.replaceChildren(...opcoes.map(([v, t]) => new Option(t, v)));
   select.value = opcoes.some(([v]) => v === antes) ? antes : "";
@@ -868,7 +896,7 @@ function aplicar() {
   }
   /* Com filtros ativos a capa dá lugar à primeira página. */
   if (filtrosAtivos && estado.pagina === 0) estado.pagina = 1;
-  filtradas = todas().filter((b) => visivel(b, f));
+  filtradas = doAmbito().filter((b) => visivel(b, f));
   for (const b of todas()) atualizarBolsa(b);
   $("semResultados").classList.toggle("hidden", filtradas.length > 0);
   resumo();
@@ -1104,18 +1132,20 @@ function semanaIso(texto) {
 }
 
 /* Cria ou atualiza o ponto da semana de hoje. */
-function registarValor(valor) {
+function registarValor(valor, sem) {
   const hoje = dataLocal(new Date()), semana = semanaIso(hoje);
   const ponto = estado.historico.find((h) => semanaIso(h.date) === semana);
-  if (ponto && ponto.value === valor) return;
-  if (ponto) ponto.value = valor; else estado.historico.push({ date: hoje, value: valor });
+  if (ponto && ponto.value === valor && ponto.sem === sem) return;
+  if (ponto) Object.assign(ponto, { value: valor, sem }); else estado.historico.push({ date: hoje, value: valor, sem });
   gravar();
 }
 
-/* Um ponto por semana, a partir do estado guardado. */
+/* Um ponto por semana, a partir do estado guardado. Pontos antigos só têm um valor. */
 function serie() {
   const porSemana = new Map();
-  for (const h of [...estado.historico].sort((a, z) => a.date.localeCompare(z.date))) porSemana.set(semanaIso(h.date), h);
+  for (const h of [...estado.historico].sort((a, z) => a.date.localeCompare(z.date))) {
+    porSemana.set(semanaIso(h.date), { date: h.date, value: semPromos() && h.sem !== undefined ? h.sem : h.value });
+  }
   return [...porSemana.values()];
 }
 
@@ -1210,26 +1240,33 @@ $("graficoBotao").onclick = () => {
 };
 
 function resumo() {
-  let tenho = 0, valor = 0, custo = 0;
+  let tenho = 0, valor = 0, custo = 0, comPromos = 0, semElas = 0;
+  const total = base.filter(noAmbito).length;
   for (const b of todas()) {
-    if (estado.owned[b.chave]) { if (!b.carta.meu) tenho++; valor += b.carta.p || 0; } else custo += b.carta.p || 0;
+    const p = b.carta.p || 0, minha = Boolean(estado.owned[b.chave]);
+    /* O gráfico guarda os dois valores, seja qual for a escolha. */
+    if (minha) { comPromos += p; if (!ePromo(b.carta)) semElas += p; }
+    if (!noAmbito(b)) continue;
+    if (minha) { if (!b.carta.meu) tenho++; valor += p; } else custo += p;
   }
+  $("ajudaTotal").textContent = total;
+  $("capaSubtitulo").textContent = semPromos() ? "30th Celebration" : "30th Celebration e promos com selo 30 anos";
   $("rExtras").textContent = extras.length;
   $("chipExtras").classList.toggle("hidden", !extras.length);
   $("rTenho").textContent = tenho;
-  $("rTotal").textContent = TOTAL;
-  $("rFaltam").textContent = TOTAL - tenho;
+  $("rTotal").textContent = total;
+  $("rFaltam").textContent = total - tenho;
   $("rValor").textContent = euros(valor);
   $("rCusto").textContent = euros(custo);
-  $("barra").setAttribute("aria-valuemax", TOTAL);
+  $("barra").setAttribute("aria-valuemax", total);
   $("barra").setAttribute("aria-valuenow", tenho);
-  $("barra").firstElementChild.style.width = (tenho / TOTAL * 100) + "%";
-  $("capaProgresso").textContent = tenho + " de " + TOTAL;
-  $("kTenho").textContent = tenho + " de " + TOTAL;
-  $("kFaltam").textContent = TOTAL - tenho;
+  $("barra").firstElementChild.style.width = (tenho / total * 100) + "%";
+  $("capaProgresso").textContent = tenho + " de " + total;
+  $("kTenho").textContent = tenho + " de " + total;
+  $("kFaltam").textContent = total - tenho;
   $("kValor").textContent = euros(valor);
   $("kCusto").textContent = euros(custo);
-  registarValor(Math.round(valor * 100) / 100);
+  registarValor(Math.round(comPromos * 100) / 100, Math.round(semElas * 100) / 100);
   desenharGrafico();
 }
 
@@ -1387,6 +1424,8 @@ function irParaBolsa(c) {
   const b = porChave.get(c.id);
   $("dialogo").close();
   $("limpar").onclick();
+  /* Uma promo escondida volta a mostrar as promos. */
+  if (!noAmbito(b)) mudarAmbito("com");
   if (emBinder()) irPagina(paginaDe(b)); else b.ui.raiz.scrollIntoView({ block: "center" });
   b.ui.raiz.querySelector(".arte").focus();
 }
@@ -1607,6 +1646,7 @@ document.querySelector("main").addEventListener("click", (ev) => {
 });
 
 $("dEstado").onclick = () => alternar(aberta);
+$("ambito").addEventListener("change", () => mudarAmbito($("ambito").value));
 $("novaCarta").onclick = () => abrirFormulario(null);
 $("dForm").addEventListener("submit", guardarFormulario);
 $("cCancelar").onclick = fecharFormulario;
@@ -1677,7 +1717,7 @@ function elementos(e) {
   return itens;
 }
 /* Forma de comparar dois valores. Num ponto do gráfico só conta o valor. */
-const assinar = (chave, v) => JSON.stringify(chave.startsWith("h:") && v ? v.value : v);
+const assinar = (chave, v) => JSON.stringify(chave.startsWith("h:") && v ? [v.value, v.sem] : v);
 const assinaturas = (e) => new Map([...elementos(e)].map(([k, v]) => [k, assinar(k, v)]));
 
 /* Cartas criadas antes da sincronização tinham ids "u1", "u2", iguais em aparelhos diferentes.
@@ -1956,7 +1996,7 @@ sincronizar();
 <script>
 /* Aviso de nova versão */
 (function(){
-  var BUILD_ID="1798521259";
+  var BUILD_ID="1798521841";
   if(location.protocol==="file:")return;
   var visto=false;
   function ver(){
