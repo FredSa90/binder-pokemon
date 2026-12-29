@@ -4,7 +4,9 @@ O binder espelha o binder físico: cada carta tem página e bolsa fixas e as bol
 """
 import collections
 import json
+import os
 import re
+import sys
 from pathlib import Path
 
 PASTA = Path(__file__).resolve().parent
@@ -47,6 +49,41 @@ for ficheiro in (PASTA.parent / "pokedex" / "cards.json", PASTA.parent / "pokede
         foto = re.search(r"/product/(cards-jp/[^/]+?)-\d+(?:--[^/]*)?/small\.webp$", c["imagem"])
         if foto:
             imagens.setdefault(c["colecao_codigo"].lower(), foto.group(1))
+
+
+# Catálogo de "Escolher cartas": o dos Toploaders (pode ainda não existir) mais o Pikachu e o Gengar do
+# Bulk 2.0, lidos diretamente de lá. Só cartas inglesas. CATALOGO_TOPLOADERS indica outro ficheiro (ensaios).
+def ler_catalogo(ficheiro):
+    if not ficheiro.is_file():
+        print("aviso: sem catálogo em", ficheiro, file=sys.stderr)
+        return []
+    try:
+        dados = json.loads(ficheiro.read_text(encoding="utf-8"))
+        assert isinstance(dados, list)
+    except (ValueError, AssertionError):
+        print("aviso: catálogo ilegível, ignorado:", ficheiro, file=sys.stderr)
+        return []
+    return [c for c in dados if isinstance(c, dict) and all(c.get(k) for k in ("id", "especie", "nome"))
+            and (c.get("lingua") or "en") == "en"]
+
+
+DO_BULK = ("Pikachu", "Gengar")
+opcoes = ler_catalogo(Path(os.environ.get("CATALOGO_TOPLOADERS") or PASTA / "catalogo_toploaders.json"))
+opcoes += [c for c in ler_catalogo(PASTA.parent / "bulk2" / "cards_bulk2.json")
+           if any(e in DO_BULK for e in [c["especie"], *(c.get("outras_especies") or [])])]
+catalogo = {}
+for c in opcoes:
+    imagem = str(c.get("imagem") or "")
+    ligacao = str(c.get("pagina") or "")
+    preco = c.get("preco_eur")
+    catalogo.setdefault(c["id"], {
+        "id": c["id"], "e": c["especie"], "o": c.get("outras_especies") or [], "n": c["nome"],
+        "c": c.get("colecao") or "", "cc": c.get("colecao_codigo") or "", "num": str(c.get("numero") or ""),
+        "dt": c.get("data_lancamento") or "", "r": c.get("raridade") or "",
+        "p": preco if isinstance(preco, (int, float)) and preco >= 0 else None,
+        "img": imagem if imagem.startswith("https://images.collectholo.com/") else "",
+        "url": ligacao if ligacao.startswith("https://") else "",
+    })
 
 
 def compacto(valor):
@@ -552,6 +589,17 @@ body.modo-binder .branca { position:relative; }
 .listaPaginas button { flex:none; min-height:36px; min-width:36px; }
 .vooNota { margin:0 0 8px; font-size:12px; color:var(--suave); }
 body.leitura :is(#mAcrescentar, #mRemover, #mOrdenar, .mais) { display:none !important; }
+/* Cabeçalho de uma folha: o nome do Pokémon e, para o dono, "Escolher cartas" (como no Bulk) */
+.cabPagina { display:none; }
+body.modo-binder:not(.leitura) .cabPagina.reservado { display:flex; align-items:center; justify-content:space-between; gap:8px; height:24px; margin-bottom:4px; }
+.cabPagina h2 { margin:0; font-size:14px; color:var(--ouro); overflow:hidden; white-space:nowrap; text-overflow:ellipsis; min-width:0; }
+.cabPagina button { flex:none; font-size:11px; line-height:14px; padding:2px 9px; margin-left:auto; }
+#dEscolha .barraEscolha { display:flex; flex-wrap:wrap; gap:8px 12px; align-items:center; margin-bottom:8px; }
+#dEscolha input[type=search] { flex:1 1 200px; min-width:0; }
+#dNotaEscolha { margin:0 0 10px; color:var(--suave); }
+#dCheia { display:flex; flex-wrap:wrap; gap:8px; align-items:center; border:1px solid var(--ouro); border-radius:10px; padding:8px 12px; margin-bottom:10px; }
+#dOpcoes .arte { cursor:pointer; }
+#dOpcoes .arte img { width:100%; height:100%; object-fit:contain; }
 </style>
 </head>
 <body>
@@ -672,12 +720,14 @@ body.leitura :is(#mAcrescentar, #mRemover, #mOrdenar, .mais) { display:none !imp
       </dl>
     </section>
     <section class="folha" id="folha">
+      <div class="cabPagina"></div>
       <div class="grelha" id="grelhaPokedex"></div>
       <button type="button" id="cantoAnterior" aria-label="Página anterior" title="Página anterior">‹</button>
       <button type="button" class="numero"></button>
     </section>
     <div id="lombada" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></div>
     <section class="folha" id="folhaDir">
+      <div class="cabPagina"></div>
       <div class="grelha" id="grelhaDireita"></div>
       <button type="button" class="numero"></button>
     </section>
@@ -710,6 +760,16 @@ body.leitura :is(#mAcrescentar, #mRemover, #mOrdenar, .mais) { display:none !imp
       <button type="button" id="dFechar">Fechar</button>
     </div>
     <div id="dFicha"></div>
+    <div id="dEscolha" class="hidden">
+      <div class="barraEscolha">
+        <input type="search" id="dProcura" placeholder="Procurar por nome, coleção ou número" aria-label="Procurar nas cartas">
+        <label class="marcar"><input type="checkbox" id="dSo"> Só as da página</label>
+        <button type="button" id="dMudar">Mudar Pokémon</button>
+      </div>
+      <p id="dNotaEscolha" role="status"></p>
+      <div id="dCheia" class="hidden" role="alert"></div>
+      <div class="opcoes" id="dOpcoes"></div>
+    </div>
     <form id="dForm" class="hidden" novalidate autocomplete="off">
       <div id="cEsquerda">
       <div class="colar">
@@ -748,6 +808,8 @@ const CARTAS = __CARTAS__;
 /* Código de coleção (em minúsculas) para a pasta das imagens no CollectHolo. */
 const IMAGENS = __IMAGENS__;
 const CHAVE = "binder-toploaders-v1";
+/* Todas as opções de "Escolher cartas". */
+const CATALOGO = __CATALOGO__;
 /* Ficheiro deste binder no ramo "dados" do repositório. */
 const SYNC = { owner: "FredSa90", repo: "binder-pokemon", branch: "dados", path: "sync/toploaders.json" };
 /* Hora da última alteração de cada elemento do estado. */
@@ -802,10 +864,11 @@ function limparPersonalizada(m) {
     id: m.id, nome: texto(m.nome), colecao: texto(m.colecao), codigo: texto(m.codigo), numero: texto(m.numero),
     preco: typeof m.preco === "number" && Number.isFinite(m.preco) && m.preco >= 0 ? m.preco : null,
     img: enderecoSeguro(texto(m.img)), url: enderecoSeguro(texto(m.url)),
+    ...(texto(m.raridade) ? { raridade: texto(m.raridade) } : {}), ...(texto(m.cat) ? { cat: texto(m.cat) } : {}),
   };
 }
 const paraCarta = (m) => ({
-  id: m.id, r: "", n: m.nome, cc: m.codigo, c: m.colecao, num: m.numero, p: m.preco, g: EXTRAS, s: EXTRAS,
+  id: m.id, r: m.raridade || "", cat: m.cat || "", n: m.nome, cc: m.codigo, c: m.colecao, num: m.numero, p: m.preco, g: EXTRAS, s: EXTRAS,
   img: m.img, url: m.url, lg: "", ref: "", meu: true,
 });
 
@@ -822,7 +885,10 @@ function limparDisp(d) {
     const v = dados[k];
     if (/^u\d+$/.test(k) && Array.isArray(v) && ordem.includes(v[0]) && Number.isInteger(v[1]) && v[1] >= 1 && v[1] <= POR_PAGINA) pos[k] = [v[0], v[1]];
   }
-  return { ordem, pos };
+  /* Pokémon atribuído a uma página. Só existe quando há algum, para não alterar o que já estava guardado. */
+  const esp = {}, atribuidas = d.esp && typeof d.esp === "object" ? d.esp : {};
+  for (const k of Object.keys(atribuidas).sort()) if (ordem.includes(k) && typeof atribuidas[k] === "string" && atribuidas[k]) esp[k] = atribuidas[k].slice(0, 40);
+  return Object.keys(esp).length ? { ordem, pos, esp } : { ordem, pos };
 }
 function limparEstado(dados) {
   const objeto = (o) => o && typeof o === "object" && !Array.isArray(o);
@@ -1093,7 +1159,7 @@ function copiaDisposicao() {
     const i = sequencia.indexOf(b);
     if (i >= 0) pos[b.chave] = [paginasIds[Math.floor(i / POR_PAGINA)], i % POR_PAGINA + 1];
   }
-  return { ordem: paginasIds.slice(), pos };
+  return { ordem: paginasIds.slice(), pos, esp: { ...((estado.disp && estado.disp.esp) || {}) } };
 }
 const novaPaginaId = () => "n" + (Date.now() * 1000 + Math.floor(Math.random() * 1000));
 const cartasDaPagina = (i) => sequencia.slice(i * POR_PAGINA, (i + 1) * POR_PAGINA).filter(Boolean);
@@ -1245,6 +1311,8 @@ function paginar() {
   const { esq, dir } = binder ? paginasDaVista(v) : { esq: null, dir: null };
   const folhaEsq = !binder ? filtradas.map((b) => b.ui.raiz) : esq ? montarFolha(esq, 0) : [];
   const folhaDir = dir ? montarFolha(dir, POR_PAGINA) : [];
+  cabecalho("folha", esq);
+  cabecalho("folhaDir", dir);
 
   esquerda.append(...direita.children);
   const mostrar = new Set([...folhaEsq, ...folhaDir]);
@@ -1368,7 +1436,8 @@ function dimensionar() {
   /* Largura e altura de uma folha para além das bolsas: margens, contorno e folgas entre bolsas. */
   const folga_ = telemovel ? 3 : lateral ? 4 : 5;
   const extra = (telemovel ? 10 : lateral ? 14 : 22) + (COLS - 1) * folga_;
-  const extraAltura = (telemovel ? 24 : lateral ? 26 : 32) + (ROWS - 1) * folga_;
+  const cabeca = podeEditar() && ESPECIES.length ? 28 : 0;
+  const extraAltura = (telemovel ? 24 : lateral ? 26 : 32) + (ROWS - 1) * folga_ + cabeca;
   /* Setas ao lado das folhas. */
   const lados = telemovel ? 18 : lateral ? 2 * 16 : 2 * 40;
   const largura = document.querySelector("main").clientWidth - (telemovel ? 8 : 16) - lados;
@@ -1620,6 +1689,8 @@ function controlosDialogo(modo) {
   $("dEstado").classList.toggle("hidden", modo !== "carta");
   $("dFicha").classList.toggle("hidden", modo !== "carta");
   $("dForm").classList.toggle("hidden", modo !== "formulario");
+  $("dEscolha").classList.toggle("hidden", modo !== "escolher" && modo !== "atribuir");
+  if (modo !== "escolher" && modo !== "atribuir") { janela = null; $("dOpcoes").replaceChildren(); }
 }
 
 /* Botões Editar e Remover, com confirmação na própria página. */
@@ -2019,7 +2090,9 @@ function guardarFormulario(ev) {
     $("eLugar").textContent = "Essa bolsa já não está livre. Escolha outra.";
     return;
   }
-  const m = limparPersonalizada({
+  /* A raridade e a origem de uma carta escolhida mantêm-se enquanto a ligação for a mesma. */
+  const herdado = antiga && antiga.url === enderecoSeguro(valor("cUrl")) ? { raridade: antiga.raridade, cat: antiga.cat } : {};
+  const m = limparPersonalizada({ ...herdado,
     id: antiga ? antiga.id : novoId(), nome: valor("cNome"), colecao: valor("cColecao"), codigo: valor("cCodigo"),
     numero: valor("cNumero"), preco: preco ? Number(preco.replace(",", ".")) : null, img: valor("cImg"), url: valor("cUrl"),
   });
@@ -2046,6 +2119,206 @@ function guardarFormulario(ev) {
 function fecharFormulario() {
   formulario = null;
   if (aberta) desenharDialogo(); else $("dialogo").close();
+}
+
+/* "Escolher cartas": nas páginas de um Pokémon, o dono toca nas que quer pôr nessa página. */
+const ESPECIES = [...new Set(CATALOGO.map((c) => c.e))].sort((a, z) => a.localeCompare(z, "pt"));
+const PADROES = ESPECIES.map((e) => [e, new RegExp("(^|[^a-z])" + simples(e).replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "($|[^a-z])")]);
+const especiesDoNome = (nome) => PADROES.filter(([, r]) => r.test(simples(nome))).map(([e]) => e);
+const atribuida = (id) => { const e = estado.disp && estado.disp.esp && estado.disp.esp[id]; return ESPECIES.includes(e) ? e : ""; };
+/* Uma página é de um Pokémon quando todas as cartas são dele; vazia, vale o que lhe foi atribuído. */
+function especieDaPagina(i) {
+  const cartas = cartasDaPagina(i);
+  if (!cartas.length) return atribuida(paginasIds[i]);
+  const comuns = cartas.map((b) => especiesDoNome(b.carta.n)).reduce((a, z) => a.filter((e) => z.includes(e)));
+  return comuns.includes(atribuida(paginasIds[i])) ? atribuida(paginasIds[i]) : comuns[0] || "";
+}
+function cabecalho(folha, numero) {
+  const caixa = $(folha).querySelector(".cabPagina");
+  caixa.classList.toggle("reservado", ESPECIES.length > 0);
+  caixa.replaceChildren();
+  if (!numero || filtrosAtivos || !podeEditar() || !ESPECIES.length) return;
+  const i = numero - 1, id = paginasIds[i], especie = especieDaPagina(i);
+  if (especie) {
+    const b = el("button", "escolherCartas", "Escolher cartas");
+    b.type = "button";
+    b.onclick = () => abrirEscolha(id, especie);
+    caixa.append(el("h2", "", especie), b);
+  } else if (!cartasDaPagina(i).length) {
+    const b = el("button", "atribuir", "Atribuir Pokémon");
+    b.type = "button";
+    b.onclick = () => abrirAtribuir(id);
+    caixa.append(b);
+  }
+}
+
+/* Janela aberta: { modo: "escolher" | "atribuir", pagina, especie }. */
+let janela = null;
+const caminhoCarta = (url) => {
+  try { const u = new URL(url); return u.hostname.replace(/^www\./, "") + u.pathname.replace(/\/+$/, "").toLowerCase(); } catch (e) { return ""; }
+};
+const mesmaCarta = (b, c) => b.carta.cat === c.id || Boolean(c.url && caminhoCarta(b.carta.url) === caminhoCarta(c.url));
+const opcoesDe = (especie) => CATALOGO.filter((c) => c.e === especie || c.o.includes(especie))
+  .sort((a, z) => (a.dt || "9999").localeCompare(z.dt || "9999") || a.c.localeCompare(z.c) || a.num.localeCompare(z.num, "pt", { numeric: true }));
+/* Na página da janela: "posta" é a que foi escolhida aqui (e se pode tirar); "fixa" é outra igual. */
+function naPaginaEscolhida(c) {
+  const cartas = cartasDaPagina(paginasIds.indexOf(janela.pagina)).filter((b) => mesmaCarta(b, c));
+  return { posta: cartas.filter((b) => b.carta.meu && b.carta.cat === c.id).pop(), fixa: cartas.length > 0 };
+}
+function opcao(c) {
+  const { posta, fixa } = naPaginaEscolhida(c);
+  const o = el("div", "opcao" + (fixa ? " escolhida" : ""));
+  o.dataset.id = c.id;
+  const arte = el("button", "arte");
+  arte.type = "button";
+  arte.setAttribute("aria-label", (posta ? "Tirar da página " : "Pôr na página ") + c.n + " " + c.num);
+  arte.disabled = fixa && !posta;
+  arte.append(imagem(c));
+  arte.onclick = () => tocarOpcao(c);
+  const preco = el("div", "dado", "Preço: ");
+  preco.append(el("span", "preco", euros(c.p)));
+  o.append(arte, el("div", "titulo", c.n), el("div", "dado", "Coleção: " + (c.c || "Sem informação")),
+    el("div", "dado", "Número: " + (c.num || "Sem informação")), el("div", "dado", "Ano: " + (c.dt.slice(0, 4) || "Sem informação")), preco);
+  if (c.r) o.append(el("div", "dado", "Raridade: " + c.r));
+  if (!fixa) {
+    const noutra = sequencia.findIndex((b) => b && mesmaCarta(b, c));
+    if (noutra >= 0) o.append(el("div", "dado", "Está na página " + (Math.floor(noutra / POR_PAGINA) + 1)));
+  }
+  if (c.url) {
+    const ligacoes = el("div", "info");
+    ligacoes.append(ligacaoExterna("", nomeLigacao(c.url), c.url));
+    o.append(ligacoes);
+  }
+  const botao = el("button", "porTirar", posta ? "Tirar da página" : fixa ? "Na página" : "Pôr na página");
+  botao.type = "button";
+  botao.disabled = fixa && !posta;
+  botao.onclick = () => tocarOpcao(c);
+  o.append(botao);
+  return o;
+}
+function contarOpcoes() {
+  const todas = opcoesDe(janela.especie), n = todas.filter((c) => naPaginaEscolhida(c).fixa).length;
+  $("dNotaEscolha").textContent = "Página " + (paginasIds.indexOf(janela.pagina) + 1) + ": " + todas.length +
+    (todas.length === 1 ? " opção, " : " opções, ") + n + " na página.";
+}
+/* Depois de um toque só muda o cartão em causa: a lista não salta. */
+function refrescarOpcao(c) {
+  const antigo = $("dOpcoes").querySelector('.opcao[data-id="' + CSS.escape(c.id) + '"]');
+  if (!antigo || ($("dSo").checked && !naPaginaEscolhida(c).fixa)) { desenharEscolha(); $("dFechar").focus(); return; }
+  const novo = opcao(c);
+  antigo.replaceWith(novo);
+  contarOpcoes();
+  const alvo = novo.querySelector(".porTirar:not(:disabled)");
+  if (alvo) alvo.focus({ preventScroll: true });
+}
+/* Põe uma carta do catálogo na primeira bolsa vazia da página (como carta adicionada, "Tenho"). */
+function porCarta(c, pagina, especie, novaDepoisDe) {
+  const d = copiaDisposicao();
+  let bolsa = 1;
+  if (novaDepoisDe) d.ordem.splice(d.ordem.indexOf(novaDepoisDe) + 1, 0, pagina);
+  else bolsa = bolsasLivres(paginasIds.indexOf(pagina))[0];
+  const m = limparPersonalizada({ id: novoId(), nome: c.n, colecao: c.c, codigo: c.cc, numero: c.num, preco: c.p,
+    img: c.img, url: c.url, raridade: c.r, cat: c.id });
+  d.pos[m.id] = [pagina, bolsa];
+  d.esp[pagina] = especie;
+  estado.disp = limparDisp(d);
+  estado.seq++;
+  estado.custom.push(m);
+  estado.owned[m.id] = true;
+  aplicarPersonalizadas();
+  gravar();
+  aplicar();
+}
+function tirarCarta(id) {
+  const d = copiaDisposicao();
+  delete d.pos[id];
+  estado.disp = limparDisp(d);
+  estado.custom = estado.custom.filter((x) => x.id !== id);
+  delete estado.owned[id];
+  aplicarPersonalizadas();
+  gravar();
+  aplicar();
+}
+function tocarOpcao(c) {
+  if (!podeEditar() || !janela) return;
+  const { posta, fixa } = naPaginaEscolhida(c);
+  $("dCheia").classList.add("hidden");
+  if (posta) tirarCarta(posta.chave);
+  else if (fixa) return;
+  else if (bolsasLivres(paginasIds.indexOf(janela.pagina)).length) porCarta(c, janela.pagina, janela.especie);
+  else { avisarCheia(c); return; }
+  refrescarOpcao(c);
+}
+/* Página cheia: continua na seguinte se for do mesmo Pokémon e tiver lugar; se não, abre uma a seguir. */
+function avisarCheia(c) {
+  const i = paginasIds.indexOf(janela.pagina);
+  const seguinte = i + 1 < paginasIds.length && especieDaPagina(i + 1) === janela.especie && bolsasLivres(i + 1).length ? paginasIds[i + 1] : "";
+  const botao = el("button", "", seguinte ? "Continuar na página " + (i + 2) : "Continuar numa página nova");
+  botao.type = "button";
+  botao.id = "dContinuar";
+  botao.onclick = () => {
+    if (!podeEditar() || !janela || paginasIds.indexOf(janela.pagina) !== i) return;
+    const pagina = seguinte || novaPaginaId(), especie = janela.especie, atual = janela.pagina;
+    janela.pagina = pagina;
+    porCarta(c, pagina, especie, seguinte ? "" : atual);
+    irPagina(paginasIds.indexOf(pagina) + 1);
+    desenharEscolha();
+    $("dialogo").scrollTop = 0;
+  };
+  $("dCheia").replaceChildren(el("span", "", "A página está cheia."), botao);
+  $("dCheia").classList.remove("hidden");
+  $("dialogo").scrollTop = 0;
+  botao.focus();
+}
+function desenharEscolha() {
+  if (!janela) return;
+  const i = paginasIds.indexOf(janela.pagina);
+  if (!podeEditar() || i < 0) { $("dialogo").close(); return; }
+  const atribuir = janela.modo === "atribuir";
+  controlosDialogo(janela.modo);
+  $("dEscolha").querySelector(".barraEscolha").classList.toggle("hidden", atribuir);
+  $("dCheia").classList.add("hidden");
+  if (atribuir) {
+    $("dTitulo").textContent = "Atribuir Pokémon à página " + (i + 1);
+    $("dNotaEscolha").textContent = "Escolha o Pokémon desta página.";
+    $("dOpcoes").replaceChildren(...ESPECIES.map((e) => {
+      const b = el("button", "especie", e);
+      b.type = "button";
+      b.onclick = () => atribuirEspecie(e);
+      return b;
+    }));
+    return;
+  }
+  $("dTitulo").textContent = "Escolher cartas: " + janela.especie;
+  $("dMudar").classList.toggle("hidden", cartasDaPagina(i).length > 0);
+  const termos = simples($("dProcura").value).split(/\s+/).filter(Boolean);
+  const lista = opcoesDe(janela.especie).filter((c) => (!$("dSo").checked || naPaginaEscolhida(c).fixa) &&
+    termos.every((t) => simples([c.n, c.c, c.cc, c.num, c.r, c.dt.slice(0, 4)].join(" ")).includes(t)));
+  contarOpcoes();
+  $("dOpcoes").replaceChildren(...lista.map(opcao));
+  if (!lista.length) $("dOpcoes").append(el("p", "", "Nenhuma carta encontrada."));
+}
+function abrirJanela(nova) {
+  if (!podeEditar()) return;
+  fecharMenu();
+  aberta = null;
+  formulario = null;
+  janela = nova;
+  desenharEscolha();
+  if (!$("dialogo").open) $("dialogo").showModal();
+  $("dialogo").scrollTop = 0;
+}
+function abrirEscolha(pagina, especie) {
+  $("dProcura").value = "";
+  $("dSo").checked = false;
+  abrirJanela({ modo: "escolher", pagina, especie });
+}
+const abrirAtribuir = (pagina) => abrirJanela({ modo: "atribuir", pagina });
+function atribuirEspecie(especie) {
+  if (!podeEditar() || !janela) return;
+  const pagina = janela.pagina;
+  mudarDisposicao((d) => { d.esp[pagina] = especie; });
+  abrirEscolha(pagina, especie);
 }
 
 /* Ligações aos controlos */
@@ -2224,7 +2497,10 @@ $("dFechar").onclick = () => $("dialogo").close();
 /* Um clique fora da caixa acerta no próprio elemento dialog. Escape é tratado pelo navegador. */
 $("dialogo").addEventListener("click", (ev) => { if (ev.target === $("dialogo") && !formulario) $("dialogo").close(); });
 /* O evento de fecho chega depois: só limpa se a janela continuar fechada. */
-$("dialogo").addEventListener("close", () => { if (!$("dialogo").open) { aberta = null; formulario = null; } });
+$("dialogo").addEventListener("close", () => { if (!$("dialogo").open) { aberta = null; formulario = null; janela = null; $("dOpcoes").replaceChildren(); } });
+$("dProcura").addEventListener("input", desenharEscolha);
+$("dSo").addEventListener("change", desenharEscolha);
+$("dMudar").onclick = () => { if (janela) abrirAtribuir(janela.pagina); };
 
 $("exportar").onclick = () => {
   const ligacao = el("a");
@@ -2495,12 +2771,14 @@ function pintarModo() {
   $("menuSinc").textContent = leitura ? "Editar (dono)" : "Sincronização";
   for (const id of ["dEstado", "dTrocar", "dRetirar", "dAdicionar", "novaCarta", "mAcrescentar", "mRemover", "mOrdenar", "importar", "repor", "reporSim"]) if ($(id)) $(id).disabled = leitura;
   for (const e of document.querySelectorAll(".bolsa.livre")) e.dataset.carta = "";
+  dimensionar();
 }
 function fecharJanela() {
   if (itemAberto && ["mRemover", "mOrdenar"].includes(itemAberto.id)) fecharVoo();
   if ($("dialogo").open) $("dialogo").close();
   aberta = null;
   formulario = null;
+  janela = null;
 }
 function paraLeitura() {
   if (!podeEditar()) return;
@@ -2642,7 +2920,9 @@ window.addEventListener("offline", () => { if (!semRede()) situacao("Sem ligaç�
 mostrarChave();
 
 function atualizarJanela() {
-  if (!$("dialogo").open || formulario || !aberta) return;
+  if (!$("dialogo").open) return;
+  if (janela) { const y = $("dialogo").scrollTop; desenharEscolha(); $("dialogo").scrollTop = y; return; }
+  if (formulario || !aberta) return;
   aberta = porChave.get(aberta.chave) || null;
   if (aberta) desenharDialogo(); else $("dialogo").close();
 }
@@ -2663,7 +2943,8 @@ sincronizar();
 """
 
 html = (MODELO.replace("__PAGINAS__", str(PAGINAS)).replace("__PRECOS__", PRECOS)
-        .replace("__IMAGENS__", compacto(imagens)).replace("__CARTAS__", compacto(linhas)).replace("__SETSJP__", compacto(sets_jp)))
+        .replace("__IMAGENS__", compacto(imagens)).replace("__CARTAS__", compacto(linhas)).replace("__SETSJP__", compacto(sets_jp))
+        .replace("__CATALOGO__", compacto(list(catalogo.values()))))
 saida = PASTA / "binder_toploaders.html"
 saida.write_text(html, encoding="utf-8")
 print("cartas:", len(linhas), "| bytes:", saida.stat().st_size)

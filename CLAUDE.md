@@ -52,6 +52,8 @@ O GitHub Pages demora cerca de um minuto. As páginas abertas mostram "Nova vers
 - Dados: `python3 fonte/toploaders/juntar.py` junta os `dados_collectholo_*.json` em `cards_toploaders.json` por página e bolsa. Depois publicar. A data dos preços é `DATA_PRECOS` no gerador.
 - Em `cards_toploaders.json`, `pagina` é a página do binder e a ligação da carta está em `ligacao`.
 - Sincronização em `sync/toploaders.json`.
+- "Escolher cartas" (só com chave, na vista Binder): aparece no topo das páginas em que todas as cartas são do mesmo Pokémon com catálogo (pelo nome da carta, também nas japonesas). Lista todas as opções da espécie, da mais antiga para a mais recente; tocar põe a carta na primeira bolsa vazia da página (carta adicionada, "Tenho", com `cat` e `raridade`) ou tira a que foi posta assim. Página cheia: continua na seguinte do mesmo Pokémon ou numa nova logo a seguir. Uma página vazia tem "Atribuir Pokémon" (guardado em `disp.esp`).
+- Catálogo: `fonte/toploaders/catalogo_toploaders.json` (mesmo esquema de `cards_bulk2.json`, pode não existir) mais as entradas de Pikachu e Gengar de `fonte/bulk2/cards_bulk2.json`, só inglesas. `CATALOGO_TOPLOADERS=<ficheiro>` indica outro para ensaios; não publicar uma página de ensaio.
 
 ## O que o Bulk 2.0 tem de diferente
 
