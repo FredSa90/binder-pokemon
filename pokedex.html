@@ -94,8 +94,6 @@ dialog::backdrop { background:rgba(0,0,0,.72); }
 }
 /* Cabeçalho compacto */
 header { padding:6px 12px; }
-#filtros:not(.aberto) { display:none; }
-#filtros { max-height:45vh; overflow:auto; padding:3px; }
 .paginas { display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin-left:auto; margin-right:auto; }
 header .fila button, header .paginas button, #paginaIr { padding:4px 10px; }
 #paginaTexto { font-weight:600; }
@@ -320,63 +318,6 @@ body.modo-binder .folha { flex:none; }
 #graficoDica { position:absolute; z-index:15; top:18px; transform:translateX(-50%); white-space:nowrap; font-size:11px;
   background:var(--painel); border:1px solid var(--ouro); border-radius:6px; padding:1px 7px; pointer-events:none; }
 @media (max-width:699px) { #topoEsq, #grafico { flex:1 1 100%; } .gTopo h2 { font-size:10px; } #graficoVariacao { width:80px; font-size:10px; } }
-/* Painel lateral (ecras largos) e cabecalho ocultavel */
-#bPainel { font-size:12px; padding:3px 10px; }
-#bMostrar { position:fixed; z-index:30; top:calc(env(safe-area-inset-top) + 6px); right:calc(env(safe-area-inset-right) + 6px);
-  font-size:12px; padding:5px 12px; background:var(--painel); border-color:var(--ouro); box-shadow:0 4px 12px rgba(0,0,0,.5); }
-body.cabecalho-topo header { padding-top:calc(6px + env(safe-area-inset-top)); padding-left:calc(12px + env(safe-area-inset-left));
-  padding-right:calc(12px + env(safe-area-inset-right)); }
-body { padding-bottom:env(safe-area-inset-bottom); }
-body.cabecalho-topo main { padding-left:max(4px, env(safe-area-inset-left)); padding-right:max(4px, env(safe-area-inset-right)); }
-body.sem-cabecalho header, body.sem-cabecalho footer { display:none; }
-body.sem-cabecalho main { padding-top:calc(env(safe-area-inset-top) + 42px); }
-body.lateral { --painel-largura:280px; }
-body.lateral.painel-oculto { --painel-largura:44px; }
-body.lateral main { margin-left:var(--painel-largura); }
-body.lateral header { position:fixed; top:0; bottom:0; left:0; width:var(--painel-largura); overflow-y:auto; overflow-x:hidden;
-  display:flex; flex-wrap:wrap; align-content:flex-start; align-items:center; gap:8px; border-bottom:0; border-right:1px solid var(--linha);
-  padding:10px 10px calc(10px + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left)); }
-body.lateral #topo, body.lateral #topoEsq, body.lateral #topoEsq > .fila { display:contents; }
-body.lateral header > #bPainel { order:0; margin:0 0 0 auto; }
-body.lateral h1 { display:block; order:1; flex:1 1 100%; margin:0; }
-body.lateral nav.troca { order:2; flex:1 1 100%; margin-left:0 !important; }
-body.lateral #modoBinder, body.lateral #modoGrelha { order:3; flex:1 1 40%; }
-body.lateral #paginas { order:4; flex:1 1 100%; justify-content:center; margin:0; }
-body.lateral #paginas .longo { display:none; }
-body.lateral #paginas .curto { display:inline; }
-body.lateral #paginaTexto { flex:1; min-width:0; text-align:center; font-size:12px; }
-body.lateral #paginas label { flex:1 1 100%; justify-content:center; }
-body.lateral #resumo { order:5; flex:1 1 100%; flex-direction:column; flex-wrap:nowrap; align-items:stretch; margin:0; }
-body.lateral .chip { display:flex; justify-content:space-between; gap:8px; border-radius:8px; white-space:normal; }
-body.lateral .chip.hidden { display:none; }
-body.lateral #ajuda { align-self:flex-end; }
-body.lateral #barra { order:6; flex:1 1 100%; margin:0; height:4px; }
-body.lateral #grafico { order:7; flex:1 1 100%; max-width:none; align-self:auto; }
-body.lateral .gCorpo { flex-direction:column; align-items:stretch; gap:4px; }
-body.lateral #graficoSvg { flex:none; width:100%; height:140px; }
-body.lateral #graficoVariacao { width:auto; display:flex; flex-wrap:wrap; gap:0 6px; }
-body.lateral .gTopo h2 { font-size:11px; }
-body.lateral #graficoUm:not(.hidden) { min-height:140px; display:flex; flex-direction:column; justify-content:center; text-align:center; }
-body.lateral .rapidos { order:8; flex:1 1 100%; }
-body.lateral #abrirFiltros { order:9; flex:1 1 100%; }
-body.lateral #filtros { order:10; flex:1 1 100%; max-height:none; overflow:visible; margin:0; }
-body.lateral #filtros input[type=search], body.lateral #filtros input[type=text], body.lateral #filtros select { width:100%; min-width:0; }
-body.lateral #novaCarta { order:11; flex:1 1 100%; }
-body.lateral #copias { order:12; flex:1 1 100%; margin:0; }
-body.lateral header footer { order:13; flex:1 1 100%; padding:6px 0 0; font-size:11px; text-align:left; border-top:1px solid var(--linha); }
-body.lateral.painel-oculto header { padding:8px 4px; justify-content:center; }
-body.lateral.painel-oculto header > :not(#bPainel), body.lateral.painel-oculto #topo > :not(#topoEsq),
-body.lateral.painel-oculto #topoEsq > :not(.fila), body.lateral.painel-oculto #topoEsq > .fila > * { display:none !important; }
-body.lateral.painel-oculto #topo, body.lateral.painel-oculto #topoEsq, body.lateral.painel-oculto #topoEsq > .fila { display:contents !important; }
-body.lateral.painel-oculto header > #bPainel { display:block !important; margin:0; writing-mode:vertical-rl; padding:10px 5px; }
-/* Ao lado do painel, o livro usa margens mais justas para as bolsas ficarem maiores */
-body.lateral.modo-binder main { padding:8px 4px 2px; }
-body.lateral.modo-binder .folha { padding:6px 6px 18px; }
-body.lateral.modo-binder .grelha { gap:4px; }
-body.lateral.modo-binder.dupla #lombada { width:22px; }
-body.lateral.modo-binder.dupla #lombada span { width:32px; }
-body.lateral.modo-binder .seta { width:16px; margin:0; font-size:18px; border-radius:8px; }
-body.lateral #geracoesLivro button, body.lateral #geracoesLivro button[aria-current="true"] { width:24px; }
 /* Sincronizacao */
 #sinc { display:flex; flex-wrap:wrap; gap:6px 10px; align-items:center; margin-top:8px; }
 #sinc h2 { font-size:13px; margin:0; }
@@ -390,41 +331,140 @@ body.lateral #geracoesLivro button, body.lateral #geracoesLivro button[aria-curr
 #sincDetalhes label { display:flex; flex-direction:column; gap:3px; margin:6px 0; max-width:380px; }
 .sincBotoes { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:4px; }
 .sincAjuda { color:var(--suave); max-width:380px; }
-body.lateral #sinc { order:12; flex:0 0 100%; margin:0; padding-top:6px; border-top:1px solid var(--linha); }
-body.lateral #sincChave { width:100%; }
+/* Painel lateral so com estatisticas; os comandos estao no Menu */
+.cimo { display:flex; flex-wrap:wrap; gap:6px 10px; align-items:center; }
+.cimo h1 { font-size:18px; margin:0; }
+.menuFila { display:flex; flex-wrap:wrap; gap:6px 8px; align-items:center; }
+#bMenu { font-weight:600; position:relative; }
+#menuBadge { display:inline-block; min-width:17px; margin-left:6px; padding:0 4px; border-radius:9px; background:var(--ouro); color:#17130a; font-size:11px; line-height:17px; }
+#menuResumo { margin:0; font-size:11px; color:var(--suave); flex:1 1 100%; }
+#menuLimpar { border:0; background:none; padding:0 4px; color:var(--foco); text-decoration:underline; }
+.rot { font-size:11px; text-transform:uppercase; letter-spacing:.06em; color:var(--suave); white-space:nowrap; }
+.val { font-family:"Bahnschrift", "DIN Alternate", "Roboto Condensed", "Arial Narrow", ui-monospace, monospace;
+  font-size:15px; font-variant-numeric:tabular-nums; text-align:right; white-space:nowrap; }
+.val b { font-weight:600; }
+.val.chave, .val.chave b:first-child { color:var(--ouro); }
+.linha { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+.subtitulo2 { margin:8px 0 0; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.06em; }
+.sincMini { display:flex; align-items:center; gap:6px; margin:0; font-size:11px; color:var(--suave); min-width:0; }
+.sincMini .ponto { width:8px; height:8px; border-radius:50%; background:var(--suave); flex:none; }
+.sincMini .ponto.bom { background:var(--verde); } .sincMini .ponto.ativo { background:var(--foco); }
+.sincMini .ponto.aviso { background:var(--ouro); } .sincMini .ponto.mau { background:#ff8a80; }
+#menu, #voo { position:fixed; z-index:40; background:var(--painel); border:1px solid var(--linha); border-radius:10px;
+  box-shadow:0 12px 34px rgba(0,0,0,.65); overflow:auto; max-height:calc(100vh - 16px); }
+#menu { width:214px; padding:4px; display:flex; flex-direction:column; }
+#menu button { width:100%; text-align:left; border:0; background:none; border-radius:6px; padding:5px 10px; font-size:13px; }
+#menu button:hover, #menu button[aria-expanded="true"] { background:var(--bolsa); }
+#menu button[data-voo]::after { content:"›"; float:right; color:var(--suave); }
+#voo { width:min(380px, calc(100vw - 16px)); padding:10px 12px 12px; }
+.vooTopo { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px; }
+.vooTopo h2 { margin:0; font-size:14px; }
+.vooTopo button { padding:2px 10px; font-size:12px; }
+.escolhas { display:flex; flex-direction:column; gap:4px; }
+.escolhas button { text-align:left; padding:6px 10px 6px 30px; position:relative; }
+.escolhas button[aria-pressed="true"] { background:var(--bolsa); color:var(--texto); border-color:var(--ouro); }
+.escolhas button[aria-pressed="true"]::before { content:"✓"; position:absolute; left:10px; color:var(--ouro); }
+#voo #filtros { margin:0; }
+#voo #filtros input[type=search], #voo #filtros input[type=text], #voo #filtros select { width:100%; min-width:0; }
+#voo #copias, #voo #sinc { margin:0; }
+#voo #sinc h2 { display:none; }
+#voo footer { padding:0; text-align:left; font-size:13px; }
+#voo .ajudaTexto { font-size:13px; }
+#aviso { position:fixed; z-index:50; left:50%; bottom:10px; transform:translateX(-50%); background:var(--painel);
+  border:1px solid var(--ouro); border-radius:8px; padding:4px 12px; font-size:12px; max-width:92vw; }
+#aviso:empty { display:none; }
+#barraPaginas .marcar { flex:none; font-size:12px; }
+#barraPaginas #paginaIr { width:56px; padding:2px 6px; }
+#bMostrar { position:fixed; z-index:30; top:calc(env(safe-area-inset-top) + 6px); right:calc(env(safe-area-inset-right) + 6px);
+  font-size:12px; padding:5px 12px; background:var(--painel); border-color:var(--ouro); box-shadow:0 4px 12px rgba(0,0,0,.5); }
+#bPainel { font-size:12px; padding:3px 10px; }
+body { padding-bottom:env(safe-area-inset-bottom); }
+/* Cabecalho no topo */
+body.cabecalho-topo header { display:flex; flex-wrap:wrap; gap:5px 10px; align-items:center; padding-top:calc(6px + env(safe-area-inset-top));
+  padding-left:calc(12px + env(safe-area-inset-left)); padding-right:calc(12px + env(safe-area-inset-right)); }
+body.cabecalho-topo main { padding-left:max(4px, env(safe-area-inset-left)); padding-right:max(4px, env(safe-area-inset-right)); }
+body.cabecalho-topo #resumo { display:flex; flex-wrap:wrap; gap:4px; flex:1 1 320px; margin:0; align-items:center; }
+body.cabecalho-topo .grupo { display:contents; }
+body.cabecalho-topo .linha { background:var(--bolsa); border:1px solid var(--linha); border-radius:20px; padding:0 8px; gap:6px; }
+body.cabecalho-topo .rot { font-size:10px; letter-spacing:.03em; }
+body.cabecalho-topo .val { font-size:13px; }
+body.cabecalho-topo .subtitulo2 { margin:0 0 0 4px; font-size:10px; color:var(--suave); }
+body.cabecalho-topo #barra { flex:1 1 100%; margin:0; }
+body.cabecalho-topo #grafico { flex:0 1 400px; }
+body.cabecalho-topo #grafico.fechado { flex:0 0 auto; }
+body.sem-cabecalho header { display:none; }
+body.sem-cabecalho main { padding-top:calc(env(safe-area-inset-top) + 42px); }
+/* Painel lateral: nunca tem barra de deslocamento */
+body.lateral { --painel-largura:240px; }
+body.lateral.painel-oculto { --painel-largura:44px; }
+body.lateral main { margin-left:var(--painel-largura); }
+body.lateral header { position:fixed; top:0; bottom:0; left:0; width:var(--painel-largura); overflow:hidden; display:flex; flex-direction:column;
+  gap:8px; border-bottom:0; border-right:1px solid var(--linha); padding:10px 10px calc(8px + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left)); }
+body.lateral header > * { flex:none; }
+body.lateral nav.troca { margin-left:0 !important; }
+body.lateral nav.troca a { padding:4px 8px !important; font-size:12px; }
+body.lateral #bMenu { flex:1 1 100%; }
+body.lateral #resumo { display:block; margin:0; }
+body.lateral .linha { height:22px; border-bottom:1px solid rgba(255,255,255,.08); }
+body.lateral #barra { margin:0; height:3px; }
+body.lateral #grafico { flex:0 1 auto; min-height:0; max-width:none; padding:5px 8px; overflow:hidden; }
+body.lateral .gTopo h2 { font-size:10px; line-height:13px; }
+body.lateral .gCorpo { flex-direction:column; align-items:stretch; gap:2px; }
+body.lateral #graficoSvg { flex:none; width:100%; height:110px; }
+body.lateral #graficoVariacao { width:auto; display:flex; flex-wrap:wrap; gap:0 6px; font-size:10px; }
+body.lateral #graficoUm:not(.hidden) { min-height:80px; display:flex; flex-direction:column; justify-content:center; text-align:center; }
+body.lateral .sincMini { margin-top:auto; }
+@media (max-height:820px) { body.lateral header { gap:6px; } body.lateral #graficoSvg { height:80px; } body.lateral #graficoUm:not(.hidden) { min-height:64px; } }
+body.lateral.painel-oculto header { padding:8px 4px; align-items:center; }
+body.lateral.painel-oculto header > :not(#bPainel) { display:none !important; }
+body.lateral.painel-oculto header > #bPainel { writing-mode:vertical-rl; padding:10px 5px; }
+/* Ao lado do painel, o livro usa margens mais justas para as bolsas ficarem maiores */
+body.lateral.modo-binder main { padding:8px 4px 2px; }
+body.lateral.modo-binder .folha { padding:6px 6px 18px; }
+body.lateral.modo-binder .grelha { gap:4px; }
+body.lateral.modo-binder.dupla #lombada { width:22px; }
+body.lateral.modo-binder.dupla #lombada span { width:32px; }
+body.lateral.modo-binder .seta { width:16px; margin:0; font-size:18px; border-radius:8px; }
+body.lateral #geracoesLivro button, body.lateral #geracoesLivro button[aria-current="true"] { width:24px; }
+/* Capas ilustradas */
+body.modo-binder .capa { overflow:hidden; padding:0; cursor:pointer; isolation:isolate; }
+.capa .moldura { z-index:2100; }
+.capa .placa { position:relative; z-index:2200; display:flex; flex-direction:column; align-items:center; gap:10px; text-align:center; max-width:84%; }
+.capa .abrir { margin-top:10px; font-weight:700; cursor:pointer; }
+.capa .placa { padding:20px 24px; border-radius:16px; background:rgba(12,14,20,.84); border:1px solid rgba(242,193,78,.6); box-shadow:0 14px 40px rgba(0,0,0,.7); }
+.capa .placa .progresso { margin-top:4px; }
+.capa .placa .abrir { background:transparent; }
+#pilha { position:absolute; inset:0; --carta:56px; }
+.monte { position:absolute; width:calc(var(--carta) * var(--f)); aspect-ratio:63/88; border-radius:4px; overflow:hidden;
+  background:#2b3040; border:1px solid rgba(255,255,255,.14); box-shadow:0 3px 8px rgba(0,0,0,.6); transform:translate(-50%,-50%) rotate(var(--r)); }
+.monte img { display:block; width:100%; height:100%; object-fit:cover; }
+.monte.falta img, .monte.falta:not(.tenho) { filter:grayscale(1) brightness(.6); }
+@media (max-width:699px) { #pilha { --carta:36px; } .capa .placa { padding:14px 16px; } }
 </style>
 </head>
 <body>
 <header id="cabecalho">
-  <button type="button" id="bPainel">Ocultar painel</button>
-  <div id="topo">
-  <div id="topoEsq">
-  <div class="fila">
+  <div class="cimo">
     <h1>Binders</h1>
     <nav class="troca" aria-label="Escolher binder" style="display:inline-flex;gap:4px;margin-left:8px"><a href="pokedex.html" aria-current="page" style="padding:6px 12px;border-radius:8px;text-decoration:none;font-weight:600;border:1px solid #f2c14e;color:#111;background:#f2c14e">Pokédex</a><a href="30-aniversario.html" style="padding:6px 12px;border-radius:8px;text-decoration:none;font-weight:600;border:1px solid #2a2f3a;color:#e8eaf0;background:transparent">30.º Aniversário</a></nav>
     <script>try{localStorage.setItem("binder-ultimo","pokedex.html")}catch(e){}</script>
-    <button type="button" id="modoBinder" aria-pressed="true">Binder</button>
-    <button type="button" id="modoGrelha" aria-pressed="false">Grelha</button>
-    <div class="paginas" id="paginas">
-      <button type="button" id="anterior" aria-label="Página anterior" title="Página anterior"><span class="longo">Página anterior</span><span class="curto">‹</span></button>
-      <span id="paginaTexto" aria-live="polite"></span>
-      <button type="button" id="seguinte" aria-label="Página seguinte" title="Página seguinte"><span class="longo">Página seguinte</span><span class="curto">›</span></button>
-      <label class="marcar">Ir para <input type="number" id="paginaIr" min="1" aria-label="Ir para a página"></label>
-    </div>
-    <button type="button" id="abrirFiltros" aria-expanded="false">Filtros</button>
+  </div>
+  <div class="menuFila">
+    <button type="button" id="bMenu" aria-expanded="false" aria-controls="menu">Menu<span id="menuBadge" class="hidden"></span></button>
+    <button type="button" id="bPainel">Ocultar painel</button>
+    <p id="menuResumo" class="hidden"><span id="menuResumoTexto"></span> <button type="button" id="menuLimpar">Limpar</button></p>
   </div>
   <div id="resumo" aria-live="polite">
-    <span class="chip">Tenho <span><b id="rTenho">0</b> de <span id="rDisponivel">0</span> com carta</span></span>
-    <span class="chip">Faltam <b id="rFaltam">0</b></span>
-    <span class="chip">Sem carta: <b id="rSemCarta">0</b></span>
-    <span class="chip">Valor das que tenho: <b id="rValor"></b></span>
-    <span class="chip">Custo das que faltam: <b id="rCusto"></b></span>
-    <button type="button" id="ajuda" aria-expanded="false" aria-controls="ajudaTexto" aria-label="Como se calculam os totais" title="Conta uma carta por Pokémon: a escolhida em cada bolsa, por omissão a mais barata.">?</button>
-    <span class="chip hidden" id="chipLivres">Bolsas livres: <b id="rLivres">0</b></span>
-    <span id="notaFiltros" class="hidden">Filtros ativos: bolsas livres e separadores ocultos</span>
-    <div id="ajudaTexto" class="hidden">Conta uma carta por Pokémon: a escolhida em cada bolsa, por omissão a mais barata.</div>
+    <div class="grupo">
+      <div class="linha"><span class="rot">Tenho</span><span class="val chave"><b id="rTenho">0</b> de <span id="rDisponivel">0</span></span></div>
+      <div class="linha"><span class="rot">Faltam</span><span class="val"><b id="rFaltam">0</b></span></div>
+      <div class="linha"><span class="rot">Sem carta</span><span class="val"><b id="rSemCarta">0</b></span></div>
+      <div class="linha"><span class="rot">Valor</span><span class="val chave"><b id="rValor"></b></span></div>
+      <div class="linha"><span class="rot">Custo em falta</span><span class="val"><b id="rCusto"></b></span></div>
+      <div class="linha hidden" id="chipLivres"><span class="rot">Bolsas livres</span><span class="val"><b id="rLivres">0</b></span></div>
+    </div>
   </div>
-  </div>
+  <div id="barra" role="progressbar" aria-label="Progresso da Pokédex" aria-valuemin="0" aria-valuemax="616"><div></div></div>
   <section id="grafico" aria-label="Evolução do valor">
     <div class="gTopo">
       <h2 id="graficoTitulo">Valor das cartas que tenho, por semana (Cardmarket, Near Mint)</h2>
@@ -436,8 +476,24 @@ body.lateral #sincChave { width:100%; }
     </div>
     <div id="graficoDica" class="hidden"></div>
   </section>
+  <p class="sincMini"><span class="ponto" id="sincPontoMini" aria-hidden="true"></span><span id="sincTextoMini">A sincronizar</span></p>
+</header>
+<nav id="menu" class="hidden" aria-label="Menu">
+  <button type="button" data-voo="vista" aria-expanded="false">Vista</button>
+  <button type="button" id="abrirFiltros" data-voo="filtros" aria-expanded="false">Filtros</button>
+  <button type="button" data-voo="copias" aria-expanded="false">Cópias</button>
+  <button type="button" data-voo="sinc" aria-expanded="false">Sincronização</button>
+  <button type="button" data-voo="precos" aria-expanded="false">Sobre os preços</button>
+</nav>
+<div id="voo" class="hidden" role="dialog" aria-labelledby="vooTitulo">
+  <div class="vooTopo"><h2 id="vooTitulo"></h2><button type="button" id="vooFechar">Fechar</button></div>
+  <div data-parte="vista" class="hidden">
+    <div class="escolhas" role="group" aria-label="Vista">
+      <button type="button" id="modoBinder" aria-pressed="true">Binder</button>
+      <button type="button" id="modoGrelha" aria-pressed="false">Grelha</button>
+    </div>
   </div>
-  <div id="barra" role="progressbar" aria-label="Progresso da Pokédex" aria-valuemin="0" aria-valuemax="616"><div></div></div>
+  <div data-parte="filtros" class="hidden">
   <div id="filtros">
     <div class="fila">
       <input type="search" id="procura" placeholder="Nome ou número da Pokédex" aria-label="Procurar por nome ou número da Pokédex">
@@ -457,12 +513,16 @@ body.lateral #sincChave { width:100%; }
         <button type="button" id="reporSim">Confirmar</button>
         <button type="button" id="reporNao">Cancelar</button></span>
     </div>
+  </div>
+  </div>
+  <div data-parte="copias" class="hidden">
     <div class="fila" id="copias">
       <button type="button" id="exportar">Exportar cópia</button>
       <button type="button" id="importar">Importar cópia</button>
       <input type="file" id="ficheiro" class="hidden" accept=".json,application/json">
-      <span id="aviso" role="status"></span>
     </div>
+  </div>
+  <div data-parte="sinc" class="hidden">
     <div id="sinc" role="group" aria-labelledby="sincTitulo">
       <h2 id="sincTitulo">Sincronização</h2>
       <p class="sincLinha"><span id="sincPonto" aria-hidden="true"></span><span id="sincTexto" role="status">A sincronizar</span></p>
@@ -476,7 +536,12 @@ body.lateral #sincChave { width:100%; }
       </details>
     </div>
   </div>
-</header>
+  <div data-parte="precos" class="hidden">
+    <footer>Preços Cardmarket (Near Mint, a partir de), via CollectHolo, em 29/12/2026. Cartas japonesas (AS6a e AS6b em chinês tradicional), raridades IR, SIR, CHR e CSR. Posse importada do Collectr em 29/12/2026.</footer>
+    <p class="ajudaTexto">Os totais contam uma carta por Pokémon: a escolhida em cada bolsa, por omissão a mais barata.</p>
+  </div>
+</div>
+<span id="aviso" role="status"></span>
 <button type="button" id="bMostrar" class="hidden">Mostrar cabeçalho</button>
 <main>
   <div id="livro">
@@ -509,13 +574,16 @@ body.lateral #sincChave { width:100%; }
       <div class="grelha" id="grelhaDireita"></div>
       <button type="button" class="numero"></button>
     </section>
-    <button type="button" class="capa hidden" id="capa">
+    <div class="capa hidden" id="capa">
+      <div id="pilha" aria-hidden="true"></div>
       <span class="moldura" aria-hidden="true"></span>
-      <strong>Binder Pokédex</strong>
-      <span class="subtitulo">Cartas japonesas IR, SIR, CHR e CSR</span>
-      <span class="progresso" id="capaProgresso"></span>
-      <span class="abrir">Abrir</span>
-    </button>
+      <div class="placa">
+        <strong>Binder Pokédex</strong>
+        <span class="subtitulo">Cartas japonesas IR, SIR, CHR e CSR</span>
+        <span class="progresso" id="capaProgresso"></span>
+        <button type="button" class="abrir">Abrir</button>
+      </div>
+    </div>
     <section class="painel hidden" id="verso" aria-label="Verso da contracapa"></section>
     <nav id="geracoesLivro" aria-label="Separadores por geração"></nav>
     <button type="button" class="seta" id="setaSeguinte" aria-label="Página seguinte" title="Página seguinte">›</button>
@@ -524,13 +592,13 @@ body.lateral #sincChave { width:100%; }
     <button type="button" id="bPrimeira">Primeira</button>
     <button type="button" id="bAnterior">Anterior</button>
     <input type="range" id="deslizador" min="1" max="65" step="1" value="1" aria-label="Escolher a página">
-    <span id="deslizadorTexto"></span>
+    <span id="deslizadorTexto" aria-live="polite"></span>
+    <label class="marcar">Ir para <input type="number" id="paginaIr" min="1" aria-label="Ir para a página"></label>
     <button type="button" id="bSeguinte">Seguinte</button>
     <button type="button" id="bUltima">Última</button>
   </div>
   <p id="semResultados" class="hidden">Nenhuma carta corresponde aos filtros.</p>
 </main>
-<footer>Preços Cardmarket (Near Mint, a partir de), via CollectHolo, em 29/12/2026. Cartas japonesas (AS6a e AS6b em chinês tradicional), raridades IR, SIR, CHR e CSR. Posse importada do Collectr em 29/12/2026.</footer>
 <dialog id="dialogo" aria-labelledby="dTitulo">
   <div class="caixa">
     <div class="topo">
@@ -984,6 +1052,7 @@ function preencherFiltros() {
 function aplicar() {
   const f = filtros();
   filtrosAtivos = Boolean(f.texto || f.colecao || f.numero || f.raridade || f.estado || !f.vazias);
+  indicarFiltros([f.texto, f.colecao, f.numero, f.raridade, f.estado, !f.vazias].filter(Boolean).length);
   $("abrirFiltros").textContent = filtrosAtivos ? "Filtros (ativos)" : "Filtros";
   /* Com filtros ativos a capa dá lugar à primeira página. */
   if (filtrosAtivos && estado.pagina === 0) estado.pagina = 1;
@@ -1044,7 +1113,6 @@ function paginar() {
     ordemAlterada = false;
   }
   $("livro").classList.toggle("hidden", !filtradas.length);
-  $("notaFiltros").classList.toggle("hidden", !filtrosAtivos || !binder);
   $("barraPaginas").classList.toggle("hidden", !filtradas.length);
   $("capa").classList.toggle("hidden", !binder || v !== 0);
   $("contracapa").classList.toggle("hidden", !binder || !dupla || v !== 1);
@@ -1060,13 +1128,11 @@ function paginar() {
   const numeros = [...folhaEsq, ...folhaDir].filter((e) => e.dataset.dex).map((e) => Number(e.dataset.dex));
   const intervalo = !numeros.length ? ""
     : numeros.length === 1 ? " (" + numeros[0] + ")" : " (" + numeros[0] + " a " + numeros[numeros.length - 1] + ")";
-  $("paginaTexto").textContent = rotulo(v) + intervalo;
   $("folha").querySelector(".numero").textContent = esq || "";
   $("folhaDir").querySelector(".numero").textContent = dir || "";
   const inicio = v <= primeiraVista(), fim = v >= ultimaVista();
   for (const id of ["setaAnterior", "bAnterior", "bPrimeira", "cantoAnterior"]) $(id).disabled = inicio;
-  for (const id of ["setaSeguinte", "bSeguinte", "bUltima", "seguinte"]) $(id).disabled = fim;
-  $("anterior").disabled = inicio;
+  for (const id of ["setaSeguinte", "bSeguinte", "bUltima"]) $(id).disabled = fim;
   $("deslizador").min = primeiraVista();
   $("deslizador").max = ultimaVista();
   $("deslizador").value = v;
@@ -1152,21 +1218,17 @@ const usaLateral = () => window.innerWidth >= 1100 && !modoInstalado.matches && 
 const alturaCabecalho = () => (usaLateral() || estado.cabecalhoOculto ? 0 : $("cabecalho").offsetHeight);
 
 function aplicarEsquema() {
-  const lateral = usaLateral(), corpo = document.body, cabecalho = $("cabecalho"), rodape = document.querySelector("footer");
+  const lateral = usaLateral(), corpo = document.body;
   const recolhido = lateral && Boolean(estado.painelOculto), semCabecalho = !lateral && Boolean(estado.cabecalhoOculto);
   corpo.classList.toggle("lateral", lateral);
   corpo.classList.toggle("cabecalho-topo", !lateral);
   corpo.classList.toggle("painel-oculto", recolhido);
   corpo.classList.toggle("sem-cabecalho", semCabecalho);
-  if (lateral && rodape.parentElement !== cabecalho) {
-    cabecalho.append($("copias"), $("sinc"), rodape);
-  } else if (!lateral && rodape.parentElement === cabecalho) {
-    $("filtros").append($("copias"), $("sinc"));
-    document.querySelector("main").after(rodape);
+  /* "Ocultar painel" é um item do menu; recolhido ou no topo, é um botão do cabeçalho. */
+  const casa = !lateral ? document.querySelector(".menuFila") : recolhido ? $("cabecalho") : $("menu");
+  if ($("bPainel").parentElement !== casa) {
+    if (lateral) casa.append($("bPainel")); else casa.insertBefore($("bPainel"), $("menuResumo"));
   }
-  /* No topo, o botão fica na primeira linha; no painel, por cima de tudo. */
-  const casa = lateral ? cabecalho : document.querySelector("#topoEsq > .fila");
-  if ($("bPainel").parentElement !== casa) { if (lateral) casa.prepend($("bPainel")); else casa.append($("bPainel")); }
   const texto = !lateral ? "Ocultar cabeçalho" : recolhido ? "Mostrar painel" : "Ocultar painel";
   if ($("bPainel").textContent !== texto) $("bPainel").textContent = texto;
   $("bPainel").setAttribute("aria-expanded", String(!recolhido));
@@ -1184,6 +1246,7 @@ function alternarPainel() {
   if (usaLateral()) estado.painelOculto = !estado.painelOculto;
   else estado.cabecalhoOculto = !estado.cabecalhoOculto;
   gravar();
+  fecharMenu();
   redispor();
   $(!usaLateral() && estado.cabecalhoOculto ? "bMostrar" : "bPainel").focus({ preventScroll: true });
 }
@@ -1199,7 +1262,6 @@ function dimensionar() {
   corpo.classList.toggle("modo-binder", binder);
   corpo.classList.toggle("dupla", dupla);
   corpo.classList.toggle("sob", binder && telemovel);
-  $("paginas").classList.toggle("hidden", !binder);
   $("modoBinder").setAttribute("aria-pressed", String(binder));
   $("modoGrelha").setAttribute("aria-pressed", String(!binder));
   if (!binder) return;
@@ -1218,12 +1280,12 @@ function dimensionar() {
     /* Sem cabeçalho, a folha e a barra de baixo têm de caber no ecrã. */
     if (estado.cabecalhoOculto) {
       const folga = parseFloat(getComputedStyle(document.querySelector("main")).paddingTop) + parseFloat(getComputedStyle(document.body).paddingBottom);
-      const cabe = Math.floor((window.innerHeight - folga - 68 - 33) / 4);
+      const cabe = Math.floor((window.innerHeight - folga - ($("barraPaginas").offsetHeight || 68) - 33) / 4);
       coluna = Math.min(coluna, Math.floor((cabe - 62) * 63 / 88) + 6);
     }
     alt = Math.ceil((coluna - 6) * 88 / 63) + 62;
   } else {
-    const rodape = lateral || estado.cabecalhoOculto ? 0 : document.querySelector("footer").offsetHeight;
+    const rodape = 0;
     const folga = parseFloat(getComputedStyle(document.querySelector("main")).paddingTop) - 8;
     const altura = window.innerHeight - alturaCabecalho() - rodape - 18 - 38 - folga;
     const linha = Math.max(150, Math.floor((altura - (lateral ? 38 : 47)) / 4));
@@ -1365,7 +1427,62 @@ $("graficoBotao").onclick = () => {
   dimensionar();
 };
 
+/* Capa: as cartas atiradas para cima da mesa. As posições dependem só do número, por isso não mudam. */
+function sorteio(semente) {
+  let a = semente >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = Math.imul(a ^ (a >>> 15), a | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+const monte = new Map();
+function cartaDoMonte(b) {
+  const acaso = sorteio(b.dex * 2654435761);
+  const raiz = el("div", "monte");
+  /* Sequência regular com um desvio ao acaso: cobre a capa toda sem parecer uma grelha. */
+  const x = (b.dex * 0.7548776662 + (acaso() - 0.5) * 0.09 + 1) % 1, y = (b.dex * 0.5698402909 + (acaso() - 0.5) * 0.09 + 1) % 1;
+  raiz.style.left = (x * 100).toFixed(2) + "%";
+  raiz.style.top = (y * 100).toFixed(2) + "%";
+  raiz.style.setProperty("--r", (acaso() * 70 - 35).toFixed(1) + "deg");
+  raiz.style.setProperty("--f", (0.86 + acaso() * 0.28).toFixed(2));
+  raiz.dataset.dex = b.dex;
+  return { raiz, altura: Math.floor(acaso() * 900), img: null, endereco: null, tenho: null };
+}
+/* Cria cada carta uma vez e depois só altera as que mudaram. */
+function atualizarPilha() {
+  for (const b of pokedex) {
+    let m = monte.get(b.chave);
+    if (!b.cartas.length) {
+      if (m) { m.raiz.remove(); monte.delete(b.chave); }
+      continue;
+    }
+    if (!m) { m = cartaDoMonte(b); monte.set(b.chave, m); $("pilha").append(m.raiz); }
+    const endereco = escolhida(b).img, tenho = Boolean(estado.owned[b.chave]);
+    if (m.endereco !== endereco) {
+      m.endereco = endereco;
+      const img = el("img");
+      img.loading = "lazy";
+      img.decoding = "async";
+      img.referrerPolicy = "no-referrer";
+      img.alt = "";
+      img.onerror = () => img.classList.add("hidden");
+      if (endereco) img.src = endereco; else img.classList.add("hidden");
+      m.raiz.replaceChildren(img);
+    }
+    if (m.tenho !== tenho) {
+      m.tenho = tenho;
+      m.raiz.classList.toggle("tenho", tenho);
+      m.raiz.classList.toggle("falta", !tenho);
+      /* As que tenho ficam por cima. */
+      m.raiz.style.zIndex = (tenho ? 1000 : 1) + m.altura;
+    }
+  }
+}
+
 function resumo() {
+  atualizarPilha();
   let tenho = 0, comCarta = 0, valor = 0, custo = 0;
   for (const b of pokedex) {
     if (!b.cartas.length) continue;
@@ -1847,8 +1964,7 @@ GERACOES.forEach(([de, ate], i) => {
     const alvo = filtradas.find((b) => b.dex >= de && b.dex <= ate);
     $("aviso").textContent = alvo ? "" : "Sem bolsas visíveis na Gen " + (i + 1) + " com estes filtros.";
     if (!alvo) return;
-    $("filtros").classList.remove("aberto");
-    $("abrirFiltros").setAttribute("aria-expanded", "false");
+    fecharMenu();
     if (emBinder()) { irPagina(paginaDe(alvo)); return; }
     const y = alvo.ui.raiz.getBoundingClientRect().top + window.scrollY - alturaCabecalho() - 8;
     window.scrollTo(0, y);
@@ -1856,20 +1972,66 @@ GERACOES.forEach(([de, ate], i) => {
   $("geracoes").append(botao);
 });
 
-$("abrirFiltros").onclick = () => {
-  const aberto = $("filtros").classList.toggle("aberto");
-  $("abrirFiltros").setAttribute("aria-expanded", String(aberto));
-};
-$("ajuda").onclick = (ev) => {
-  const fechada = $("ajudaTexto").classList.toggle("hidden");
-  ev.currentTarget.setAttribute("aria-expanded", String(!fechada));
-};
-function fecharAjuda() {
-  $("ajudaTexto").classList.add("hidden");
-  $("ajuda").setAttribute("aria-expanded", "false");
+/* Menu e painel flutuante */
+const vooAberto = () => !$("voo").classList.contains("hidden");
+const menuAberto = () => !$("menu").classList.contains("hidden");
+let itemAberto = null;
+
+function posicionar() {
+  if (!menuAberto()) return;
+  const botao = $("bMenu").getBoundingClientRect(), menu = $("menu"), voo = $("voo");
+  menu.style.left = Math.max(8, Math.min(botao.left, window.innerWidth - menu.offsetWidth - 8)) + "px";
+  menu.style.top = Math.max(8, Math.min(botao.bottom + 4, window.innerHeight - menu.offsetHeight - 8)) + "px";
+  if (!vooAberto()) return;
+  const caixa = menu.getBoundingClientRect();
+  let esquerda = usaLateral() ? $("cabecalho").offsetWidth + 8 : caixa.right + 8;
+  if (esquerda + voo.offsetWidth > window.innerWidth - 8) esquerda = 8;
+  voo.style.left = esquerda + "px";
+  voo.style.top = Math.max(8, Math.min(caixa.top, window.innerHeight - voo.offsetHeight - 8)) + "px";
 }
-document.addEventListener("click", (ev) => { if (!ev.target.closest("#ajuda, #ajudaTexto")) fecharAjuda(); });
-document.addEventListener("keydown", (ev) => { if (ev.key === "Escape") fecharAjuda(); });
+function fecharVoo() {
+  $("voo").classList.add("hidden");
+  if (itemAberto) itemAberto.setAttribute("aria-expanded", "false");
+}
+function fecharMenu() {
+  fecharVoo();
+  $("menu").classList.add("hidden");
+  $("bMenu").setAttribute("aria-expanded", "false");
+  $("aviso").textContent = "";
+}
+function abrirVoo(item) {
+  fecharVoo();
+  itemAberto = item;
+  item.setAttribute("aria-expanded", "true");
+  for (const parte of $("voo").querySelectorAll("[data-parte]")) parte.classList.toggle("hidden", parte.dataset.parte !== item.dataset.voo);
+  $("vooTitulo").textContent = item.textContent.replace(" (ativos)", "");
+  $("voo").classList.remove("hidden");
+  posicionar();
+}
+$("bMenu").onclick = () => {
+  if (menuAberto()) { fecharMenu(); return; }
+  $("menu").classList.remove("hidden");
+  $("bMenu").setAttribute("aria-expanded", "true");
+  posicionar();
+  $("menu").querySelector("button:not(.hidden)").focus({ preventScroll: true });
+};
+for (const item of document.querySelectorAll("#menu [data-voo]")) item.onclick = () => abrirVoo(item);
+$("vooFechar").onclick = () => { fecharVoo(); if (itemAberto) itemAberto.focus(); };
+document.addEventListener("pointerdown", (ev) => { if (menuAberto() && !ev.target.closest("#menu, #voo, #bMenu")) fecharMenu(); });
+document.addEventListener("keydown", (ev) => {
+  if (ev.key !== "Escape" || !menuAberto()) return;
+  ev.preventDefault();
+  if (vooAberto()) { fecharVoo(); if (itemAberto) itemAberto.focus(); } else { fecharMenu(); $("bMenu").focus(); }
+});
+window.addEventListener("resize", posicionar);
+
+/* Marca no botão Menu com o que está a esconder cartas. */
+function indicarFiltros(n) {
+  $("menuBadge").textContent = n;
+  $("menuBadge").classList.toggle("hidden", !n);
+  $("menuResumo").classList.toggle("hidden", !n);
+  $("menuResumoTexto").textContent = "Filtros ativos: " + n;
+}
 
 /* Repor escolhas: só nas bolsas marcadas "Falta", com confirmação na própria página. */
 const aRepor = () => Object.keys(estado.pick).filter((k) => !estado.owned[k]);
@@ -1900,7 +2062,10 @@ $("reporSim").onclick = () => {
 for (const id of ["setaAnterior", "bAnterior", "cantoAnterior"]) $(id).onclick = () => virar(-1);
 for (const id of ["setaSeguinte", "bSeguinte"]) $(id).onclick = () => virar(1);
 $("bPrimeira").onclick = () => irPagina(0);
-$("capa").onclick = () => virar(1);
+$("capa").onclick = (ev) => {
+  const carta = ev.target.closest(".monte");
+  if (carta) irPagina(paginaDe(porChave.get(carta.dataset.dex))); else virar(1);
+};
 $("bUltima").onclick = () => irPagina(totalPaginas());
 $("folha").querySelector(".numero").onclick = () => virar(dupla ? -1 : 1);
 $("folhaDir").querySelector(".numero").onclick = () => virar(1);
@@ -1930,10 +2095,8 @@ $("livro").addEventListener("wheel", (ev) => {
   virar(ev.deltaY > 0 ? 1 : -1);
 }, { passive: false });
 
-$("modoBinder").onclick = () => mudarModo("binder");
-$("modoGrelha").onclick = () => mudarModo("grelha");
-$("anterior").onclick = () => virar(-1);
-$("seguinte").onclick = () => virar(1);
+$("modoBinder").onclick = () => { fecharMenu(); mudarModo("binder"); };
+$("modoGrelha").onclick = () => { fecharMenu(); mudarModo("grelha"); };
 $("paginaIr").addEventListener("change", () => {
   irPagina(Number($("paginaIr").value || NaN));
   $("paginaIr").value = "";
@@ -1941,7 +2104,7 @@ $("paginaIr").addEventListener("change", () => {
 document.addEventListener("keydown", (ev) => {
   const passos = { ArrowLeft: -1, ArrowRight: 1, PageUp: -1, PageDown: 1, Home: 0, End: 0 };
   if (!(ev.key in passos)) return;
-  if (ev.altKey || ev.ctrlKey || ev.metaKey || ev.shiftKey || $("dialogo").open) return;
+  if (ev.altKey || ev.ctrlKey || ev.metaKey || ev.shiftKey || $("dialogo").open || menuAberto()) return;
   if (ev.target.closest("input, select, textarea")) return;
   if (!emBinder()) return;
   ev.preventDefault();
@@ -1964,6 +2127,7 @@ window.addEventListener("resize", () => { desenharGrafico(); dimensionar(); pagi
 new ResizeObserver(() => requestAnimationFrame(dimensionar)).observe($("cabecalho"));
 for (const id of ["procura", "fNumero"]) $(id).addEventListener("input", aplicar);
 for (const id of ["fColecao", "fRaridade", "fEstado", "fVazias"]) $(id).addEventListener("change", aplicar);
+$("menuLimpar").onclick = () => $("limpar").onclick();
 $("limpar").onclick = () => {
   for (const id of ["procura", "fColecao", "fNumero", "fRaridade", "fEstado"]) $(id).value = "";
   $("fVazias").checked = true;
@@ -2135,8 +2299,9 @@ function mostrarChave() {
   $("sincRemover").disabled = !chave;
 }
 function situacao(texto, cor) {
-  $("sincTexto").textContent = texto;
+  $("sincTexto").textContent = $("sincTextoMini").textContent = texto;
   $("sincPonto").className = cor || "";
+  $("sincPontoMini").className = "ponto " + (cor || "");
 }
 
 function agendar(espera) {
@@ -2350,7 +2515,7 @@ sincronizar();
 <script>
 /* Aviso de nova versão */
 (function(){
-  var BUILD_ID="1798545047";
+  var BUILD_ID="1798545969";
   if(location.protocol==="file:")return;
   var visto=false;
   function ver(){
