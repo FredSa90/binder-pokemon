@@ -127,7 +127,7 @@ body.modo-binder.dupla #folhaDir { display:block; order:1; }
 #lombada span { flex:none; width:34px; height:13px; border-radius:10px; border:3px solid #c3cad8; border-bottom-color:#6d7588;
   box-shadow:0 2px 3px rgba(0,0,0,.6); pointer-events:none; }
 body.modo-binder.dupla #lombada span { width:46px; }
-body.modo-binder .grelha { grid-template-columns:repeat(4, var(--col)); grid-auto-rows:var(--alt); gap:5px; }
+body.modo-binder .grelha { grid-template-columns:repeat(var(--cols), var(--col)); grid-auto-rows:var(--alt); gap:5px; }
 body.modo-binder .bolsa, body.modo-binder .bolsa.tenho { position:relative; padding:3px; gap:2px; overflow:hidden; border-radius:10px;
   background:linear-gradient(135deg, rgba(255,255,255,.17), rgba(255,255,255,.05) 38%, rgba(255,255,255,.03) 62%, rgba(255,255,255,.11));
   border:1px solid rgba(255,255,255,.22); box-shadow:inset 0 1px 0 rgba(255,255,255,.18), 0 2px 5px rgba(0,0,0,.35); }
@@ -608,6 +608,8 @@ function limparMods(mod) {
   return limpo;
 }
 const TOTAL = CARTAS.length;
+/* Tamanho de cada página do binder. */
+const COLS = 3, ROWS = 3, POR_PAGINA = COLS * ROWS;
 const SECRETAS = "Raras secretas", PROMOS = "Promos com selo 30 anos", EXTRAS = "Extras";
 
 const $ = (s) => document.getElementById(s);
@@ -660,7 +662,10 @@ function limparEstado(dados) {
   if (!objeto(dados) || dados.binder !== CHAVE || !objeto(dados.owned)) return null;
   const limpo = { binder: CHAVE, owned: {}, custom: [],
     vista: dados.vista === "grelha" ? "grelha" : "binder",
-    pagina: Number.isInteger(dados.pagina) && dados.pagina >= 0 ? dados.pagina : 0 };
+    pagina: Number.isInteger(dados.pagina) && dados.pagina >= 0 ? dados.pagina : 0, porPagina: POR_PAGINA };
+  /* Uma página guardada noutro tamanho (antes 4 por 4) passa à que tem a mesma primeira carta. */
+  const antes = Number.isInteger(dados.porPagina) && dados.porPagina > 0 ? dados.porPagina : 16;
+  if (limpo.pagina > 0) limpo.pagina = Math.floor((limpo.pagina - 1) * antes / POR_PAGINA) + 1;
   limpo.historico = (Array.isArray(dados.historico) ? dados.historico : [])
     .filter((h) => h && /^\d{4}-\d{2}-\d{2}$/.test(h.date) && Number.isFinite(h.value) && h.value >= 0)
     .map((h) => (Number.isFinite(h.sem) && h.sem >= 0 ? { date: h.date, value: h.value, sem: h.sem } : { date: h.date, value: h.value }));
@@ -695,7 +700,7 @@ function gravar() {
   }
 }
 
-let estado = ler() || { binder: CHAVE, owned: {}, vista: "binder", pagina: 0, custom: [], seq: 1, historico: [] };
+let estado = ler() || { binder: CHAVE, owned: {}, vista: "binder", pagina: 0, porPagina: POR_PAGINA, custom: [], seq: 1, historico: [] };
 /* Bolsa aberta na janela. */
 let aberta = null;
 /* Formulário aberto: { id } para editar, { id: null } para carta nova. */
@@ -817,8 +822,8 @@ const semPromos = () => estado.ambito === "sem";
 const ePromo = (c) => c.s === PROMOS;
 const noAmbito = (b) => !(semPromos() && ePromo(b.carta));
 const doAmbito = () => todas().filter(noAmbito);
-const totalPaginas = () => Math.max(1, Math.ceil(lista().length / 16));
-const paginaDe = (b) => Math.floor(lista().indexOf(b) / 16) + 1;
+const totalPaginas = () => Math.max(1, Math.ceil(lista().length / POR_PAGINA));
+const paginaDe = (b) => Math.floor(lista().indexOf(b) / POR_PAGINA) + 1;
 /* Uma "vista" é o que se vê de cada vez. Com o livro aberto em duas folhas: 0 é a capa,
    1 é a contracapa e a página 1, depois as páginas 2 e 3, 4 e 5, e assim por diante.
    Com uma só folha: 0 é a capa e cada página é uma vista. */
@@ -903,11 +908,11 @@ function aplicar() {
   paginar();
 }
 
-/* Os 16 elementos de uma página do binder. */
+/* Os elementos de uma página do binder. */
 function montarFolha(pagina, primeiraBranca) {
-  const folha = lista().slice((pagina - 1) * 16, pagina * 16).map((x) => x.ui.raiz);
+  const folha = lista().slice((pagina - 1) * POR_PAGINA, pagina * POR_PAGINA).map((x) => x.ui.raiz);
   let b = primeiraBranca;
-  while (folha.length < 16) folha.push(brancas[b++]);
+  while (folha.length < POR_PAGINA) folha.push(brancas[b++]);
   return folha;
 }
 
@@ -930,7 +935,7 @@ function paginar() {
   const v = vistaAtualDoEstado();
   const { esq, dir } = binder ? paginasDaVista(v) : { esq: null, dir: null };
   const folhaEsq = !binder ? filtradas.map((b) => b.ui.raiz) : esq ? montarFolha(esq, 0) : [];
-  const folhaDir = dir ? montarFolha(dir, 16) : [];
+  const folhaDir = dir ? montarFolha(dir, POR_PAGINA) : [];
 
   esquerda.append(...direita.children);
   const mostrar = new Set([...folhaEsq, ...folhaDir]);
@@ -1078,17 +1083,20 @@ function dimensionar() {
   const lateral = usaLateral();
   const lombada = telemovel ? 12 : lateral ? 22 : dupla ? 32 : 24;
   /* Margens, contorno e folgas de cada folha. */
-  const extra = telemovel ? 10 + 9 : lateral ? 14 + 12 : 22 + 15;
+  /* Largura e altura de uma folha para além das bolsas: margens, contorno e folgas entre bolsas. */
+  const folga_ = telemovel ? 3 : lateral ? 4 : 5;
+  const extra = (telemovel ? 10 : lateral ? 14 : 22) + (COLS - 1) * folga_;
+  const extraAltura = (telemovel ? 24 : lateral ? 26 : 32) + (ROWS - 1) * folga_;
   /* Setas e separadores de geração ao lado das folhas. */
   const lados = telemovel ? 18 : lateral ? 2 * 16 + 24 : 2 * 40 + 36;
   const largura = document.querySelector("main").clientWidth - (telemovel ? 8 : 16) - lados;
-  const maxColuna = Math.floor((largura - lombada - folhas * extra) / (4 * folhas));
+  const maxColuna = Math.floor((largura - lombada - folhas * extra) / (COLS * folhas));
   let coluna = maxColuna, alt;
   if (telemovel) {
     /* Sem cabeçalho, a folha e a barra de baixo têm de caber no ecrã. */
     if (estado.cabecalhoOculto) {
       const folga = parseFloat(getComputedStyle(document.querySelector("main")).paddingTop) + parseFloat(getComputedStyle(document.body).paddingBottom);
-      const cabe = Math.floor((window.innerHeight - folga - 68 - 33) / 4);
+      const cabe = Math.floor((window.innerHeight - folga - 68 - extraAltura) / ROWS);
       coluna = Math.min(coluna, Math.floor((cabe - 72) * 63 / 88) + 6);
     }
     alt = Math.ceil((coluna - 6) * 88 / 63) + 72;
@@ -1096,15 +1104,16 @@ function dimensionar() {
     const rodape = lateral || estado.cabecalhoOculto ? 0 : document.querySelector("footer").offsetHeight;
     const folga = parseFloat(getComputedStyle(document.querySelector("main")).paddingTop) - 8;
     const altura = window.innerHeight - alturaCabecalho() - rodape - 18 - 38 - folga;
-    const linha = Math.max(150, Math.floor((altura - (lateral ? 38 : 47)) / 4));
+    const linha = Math.max(150, Math.floor((altura - extraAltura) / ROWS));
     coluna = Math.min(maxColuna, Math.floor((linha - 8) * 63 / 88) + 8);
     alt = Math.floor((coluna - 8) * 88 / 63) + 8;
   }
+  $("livro").style.setProperty("--cols", COLS);
   $("livro").style.setProperty("--col", coluna + "px");
   $("livro").style.setProperty("--alt", alt + "px");
   /* A capa e a contracapa têm o tamanho de uma folha. */
-  const larguraFolha = 4 * coluna + (telemovel ? 19 : lateral ? 26 : 37);
-  let alturaFolha = 4 * alt + (telemovel ? 33 : lateral ? 38 : 47);
+  const larguraFolha = COLS * coluna + extra;
+  let alturaFolha = ROWS * alt + extraAltura;
   if (telemovel) alturaFolha = Math.min(alturaFolha, Math.max(320, window.innerHeight - alturaCabecalho() - 70));
   $("livro").style.setProperty("--fw", larguraFolha + "px");
   $("livro").style.setProperty("--fh", alturaFolha + "px");
@@ -1520,7 +1529,7 @@ function fecharFormulario() {
 }
 
 /* Ligações aos controlos */
-const brancas = Array.from({ length: 32 }, () => el("div", "branca hidden"));
+const brancas = Array.from({ length: 2 * POR_PAGINA }, () => el("div", "branca hidden"));
 const sepSecretas = separador(SECRETAS), sepPromos = separador(PROMOS), sepExtras = separador(EXTRAS);
 const primeiraSecreta = base.find((b) => b.carta.g === SECRETAS);
 const primeiraPromo = base.find((b) => b.carta.g === PROMOS);
@@ -1996,7 +2005,7 @@ sincronizar();
 <script>
 /* Aviso de nova versão */
 (function(){
-  var BUILD_ID="1798521841";
+  var BUILD_ID="1798521927";
   if(location.protocol==="file:")return;
   var visto=false;
   function ver(){
