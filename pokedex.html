@@ -1821,8 +1821,8 @@ function nomeLigacao(url) {
   return em("cardmarket.com") ? "Ver no Cardmarket" : em("collectholo.com") ? "Ver no CollectHolo" : "Abrir ligação";
 }
 
-/* Ler uma ligação do Cardmarket ou do CollectHolo. A página não descarrega nada:
-   tudo vem do próprio endereço e das cartas já incluídas. */
+/* Ler uma ligação do Cardmarket ou do CollectHolo: aqui só se usa o próprio endereço e as
+   cartas já incluídas. Para as outras, completarCarta procura imagem e preço. */
 const semZeros = (n) => n.replace(/^0+(?=.)/, "");
 const numeroCurto = (c) => semZeros(c.num.split("/")[0]);
 const palavra = (w) => {
@@ -1858,19 +1858,26 @@ function lerLigacao(texto) {
     return {
       url, carta: carta || null, nome: deSlug(pedacos), numero,
       codigo: conhecida ? conhecida.cc : codigo, colecao: conhecida ? conhecida.c : deSlug(partes[i + 1].split("-")),
+      procura: { lingua: "", slug: partes[i + 1], nome: pedacos.join("-"), codigo, numero },
     };
   }
 
   if (em("collectholo.com")) {
-    const fim = partes.length >= 3 && partes[0] === "jp" ? /^(\d+)-(.+)$/.exec(partes[2]) : null;
+    const japonesa = partes[0] === "jp";
+    const resto = japonesa ? partes.slice(1) : partes;
+    if (resto.length !== 2) return desconhecida;
+    const [slug, ultimo] = resto;
+    const fim = /^(\d+)-(.+)$/.exec(ultimo);
     if (!fim) return desconhecida;
-    const [, numero] = fim, slug = partes[1];
+    const [, numero] = fim;
+    /* As cartas incluídas são japonesas: uma ligação inglesa só coincide pelo endereço exato. */
     const carta = CARTAS.find((c) => caminho(c.url) === u.pathname.replace(/\/+$/, "")) ||
-      CARTAS.find((c) => caminho(c.url).split("/")[2] === slug && numeroCurto(c) === semZeros(numero));
-    const conhecida = colecaoPorSlug.get(slug);
+      (japonesa && CARTAS.find((c) => caminho(c.url).split("/")[2] === slug && numeroCurto(c) === semZeros(numero)));
+    const conhecida = japonesa && colecaoPorSlug.get(slug);
     return {
       url, carta: carta || null, nome: deSlug(fim[2].split("-")), numero,
       codigo: conhecida ? conhecida.cc : "", colecao: conhecida ? conhecida.c : deSlug(slug.split("-")),
+      procura: { lingua: japonesa ? "jp" : "en", slug, nome: fim[2], codigo: "", numero },
     };
   }
   return desconhecida;
@@ -1882,6 +1889,137 @@ function palpiteImagem(codigo, numero) {
   return prefixo && numero ? "https://images.collectholo.com/product/" + prefixo + "-" + semZeros(numero) + "/small.webp" : "";
 }
 
+/* Procura de imagem e preço de uma carta que não está incluída. O CollectHolo e o Cardmarket não
+   deixam outra página ler os dados (sem CORS): usa-se a TCGdex, que traz os preços do Cardmarket em euros.
+   Só aceita a carta com o mesmo número; o nome (ou o número da Pokédex) serve de confirmação. */
+const SETS_JP = {"mega-brave":"M1L","venusaur-charizard-blastoise-special-deck-set-ex":"SVG","pok-mon-card-151":"SV2a","inferno-x":"M2","shiny-treasure-ex":"SV4a","ruler-of-the-black-flame":"SV3","vstar-universe":"S12a","vmax-climax":"S8b","aura-seeker":"M7","nihil-zero":"M3","glory-of-team-rocket":"SV10","wild-force":"SV5K","30th-celebration-ja":"M6a","mega-dream-ex":"M2a","super-electric-breaker":"SV8","dark-phantasma":"S10a","dream-league":"SM11b","legendary-clash-set-b-traditional-chinese":"AS6b","clay-burst":"SV2D","battle-partners":"SV9","night-wanderer":"SV6a","hot-air-arena":"SV9a","storm-emeralda":"M6","crimson-haze":"SV5a","mega-symphonia":"M1S","violet-ex":"SV1V","abyss-eye":"M5","mega-starter-set-mega-gengar-ex":"MBG","paradise-dragona":"SV7a","cyber-judge":"SV5M","legendary-clash-set-a-traditional-chinese":"AS6a","mask-of-change":"SV6","battle-region":"S9a","incandescent-arcana":"S11a","ninja-spinner":"M4","triplet-beat":"SV1a","mega-starter-set-eevee-ex":"MEE","terastal-festival-ex":"SV8a","stellar-miracle":"SV7","snow-hazard":"SV2P","future-flash":"SV4M","premium-deck-set-espeon-umbreon":"MF","ancient-roar":"SV4K","scarlet-ex":"SV1S","raging-surf":"SV3a","ex-starter-set-stevens-beldum-metagross-ex":"SVOD","black-bolt":"SV11B","white-flare":"SV11W","mega-starter-set-zoroark-ex":"MEZ","mega-starter-set-mega-diancie-ex":"MBD","ex-starter-set-marnies-morpeko-grimmsnarl-ex":"SVOM","mega-starter-set-meowscarada-ex":"MEM"};
+const chavesNome = (t) => [t.normalize("NFD").replace(/[\u0300-\u036f]/g, ""), t.replace(/[^\x00-\x7f]/g, "")]
+  .map((v) => v.toLowerCase().replace(/[^a-z0-9]/g, ""));
+const mesmoNome = (a, b) => chavesNome(String(a)).some((v) => v && chavesNome(String(b)).includes(v));
+const textoCurto = (v) => (typeof v === "string" ? v.trim().slice(0, 100) : "");
+
+async function procurarCarta(p) {
+  if (!/^\d{1,4}$/.test(p.numero)) return null;
+  const controlo = new AbortController();
+  const limite = setTimeout(() => controlo.abort(), 8000);
+  const pedirJson = async (rota) => {
+    const r = await fetch("https://api.tcgdex.net/v2/" + rota, { signal: controlo.signal, referrerPolicy: "no-referrer", credentials: "omit" });
+    if (r.status === 404) return null;
+    if (!r.ok) throw new Error("rede");
+    return r.json();
+  };
+  /* undefined: a coleção não existe; null: não tem a carta com este número. */
+  const naColecao = async (lingua, id) => {
+    const s = await pedirJson(lingua + "/sets/" + encodeURIComponent(id));
+    if (!s || !Array.isArray(s.cards)) return undefined;
+    const mesmo = (c) => c && semZeros(String(c.localId)) === semZeros(p.numero);
+    const resumo = s.cards.find(mesmo);
+    const c = resumo && await pedirJson(lingua + "/cards/" + encodeURIComponent(resumo.id));
+    return mesmo(c) ? { c, s, lingua } : null;
+  };
+  try {
+    let en = null;
+    if (p.lingua !== "jp") {
+      const lista = await pedirJson("en/sets");
+      const colecao = Array.isArray(lista) && lista.find((s) => s && mesmoNome(s.name, p.slug));
+      if (colecao) en = await naColecao("en", colecao.id);
+      if (en && !mesmoNome(en.c.name, p.nome)) en = null;
+    }
+    /* No Cardmarket, um código diferente do inglês indica a coleção japonesa. */
+    const abreviatura = textoCurto(en && en.s.abbreviation && en.s.abbreviation.official);
+    let codigoJp = "";
+    if (p.lingua === "jp") codigoJp = Object.prototype.hasOwnProperty.call(SETS_JP, p.slug) ? SETS_JP[p.slug] : "";
+    else if (p.lingua === "" && p.codigo && (!en || (abreviatura && abreviatura.toLowerCase() !== p.codigo.toLowerCase()))) codigoJp = p.codigo;
+    let jp = codigoJp ? await naColecao("ja", codigoJp) : undefined;
+    /* Os nomes japoneses não se comparam: no Binder Pokédex confirma-se o número da Pokédex. */
+    if (jp && typeof NOMES !== "undefined" && Array.isArray(jp.c.dexId) && jp.c.dexId.length &&
+      !jp.c.dexId.some((d) => NOMES[d - 1] && chavesNome(p.nome)[0].includes(chavesNome(NOMES[d - 1])[0]))) jp = null;
+    const achado = jp === undefined ? en : jp;
+    if (!achado) return null;
+    const { c, s } = achado;
+    const ingles = achado.lingua === "en";
+    const cm = c.pricing && c.pricing.cardmarket;
+    const valido = (v) => typeof v === "number" && Number.isFinite(v) && v > 0 && v < 1e7;
+    let preco = null, tipoPreco = "";
+    if (cm && cm.unit === "EUR") {
+      if (valido(cm.low)) { preco = cm.low; tipoPreco = "baixo"; }
+      else if (valido(cm.trend)) { preco = cm.trend; tipoPreco = "tendencia"; }
+    }
+    let img = typeof c.image === "string" ? enderecoSeguro(c.image + "/high.webp") : "";
+    if (img && !img.startsWith("https://assets.tcgdex.net/")) img = "";
+    return {
+      nome: ingles ? textoCurto(c.name) : "", colecao: ingles ? textoCurto(s.name) : "",
+      codigo: ingles ? textoCurto(s.abbreviation && s.abbreviation.official) : textoCurto(s.id),
+      numero: textoCurto(c.localId), total: s.cardCount && Number.isInteger(s.cardCount.official) ? s.cardCount.official : 0,
+      raridade: textoCurto(c.rarity), preco, tipoPreco, img,
+    };
+  } finally {
+    clearTimeout(limite);
+  }
+}
+
+/* Cada pedido tem um número: uma resposta atrasada é ignorada. */
+let pedidoAtual = 0;
+const A_PROCURAR = "A procurar imagem e preço...";
+function cancelarProcura() {
+  pedidoAtual++;
+  if ($("cAviso").textContent === A_PROCURAR) $("cAviso").textContent = "";
+}
+
+const imagemCarrega = (url) => new Promise((resolver) => {
+  const img = new Image();
+  const limite = setTimeout(() => resolver(false), 8000);
+  img.referrerPolicy = "no-referrer";
+  img.onload = () => { clearTimeout(limite); resolver(true); };
+  img.onerror = () => { clearTimeout(limite); resolver(false); };
+  img.src = url;
+});
+
+async function completarCarta(procura) {
+  const pedido = ++pedidoAtual, form = formulario;
+  $("cAviso").textContent = A_PROCURAR;
+  let dados = null;
+  try { dados = await procurarCarta(procura); } catch (e) { dados = null; }
+  const provavel = !(dados && dados.img) && form.palpite ? await imagemCarrega(form.palpite) : false;
+  if (pedido !== pedidoAtual || formulario !== form) return;
+  const por = (campo, valor) => {
+    const e = $(campo);
+    if (e && valor) e.value = e.maxLength > 0 ? valor.slice(0, e.maxLength) : valor;
+  };
+  const avisos = [];
+  if (dados) {
+    const n = semZeros(dados.numero);
+    por("cNome", dados.nome);
+    por("cColecao", dados.colecao);
+    por("cCodigo", dados.codigo);
+    /* O Binder Pokédex escreve o número com o total da coleção, como 64/63. */
+    por("cNumero", typeof NOMES !== "undefined" && dados.total ? n + "/" + dados.total : n);
+    const r = dados.raridade.toLowerCase();
+    if (r === "special illustration rare") por("cRaridade", "SIR");
+    else if (r === "illustration rare") por("cRaridade", /^(sv|m)/i.test(dados.codigo) || procura.lingua !== "jp" ? "IR" : "");
+    else if (r !== "none") por("cRaridade", dados.raridade);
+    if (dados.preco !== null) {
+      por("cPreco", precoTexto(dados.preco));
+      avisos.push(dados.tipoPreco === "baixo"
+        ? "Preço da TCGdex: o mais baixo no Cardmarket, em qualquer estado e idioma."
+        : "Preço da TCGdex: tendência do Cardmarket.");
+    }
+    if (dados.img) {
+      por("cImg", dados.img);
+      form.palpite = "";
+      avisos.push("Imagem da TCGdex.");
+    }
+  }
+  const temPreco = Boolean(dados && dados.preco !== null), temImg = Boolean(dados && dados.img) || provavel;
+  if (!temPreco && !temImg) avisos.push("Não foi possível obter automaticamente a imagem e o preço: preencha à mão.");
+  else if (!temPreco) avisos.push("Não foi possível obter automaticamente o preço: preencha à mão.");
+  else if (!temImg) avisos.push("Não foi possível obter automaticamente a imagem: preencha à mão.");
+  if (provavel) avisos.push("A imagem é a provável do CollectHolo: confirme que é a carta certa.");
+  if (!temPreco || !temImg) $("cDetalhes").open = true;
+  $("cAviso").textContent = avisos.join(" ");
+  previa();
+}
+
 const CAMPOS = ["cNome", "cColecao", "cCodigo", "cNumero", "cRaridade", "cPreco", "cImg", "cUrl"];
 const valoresFormulario = () => JSON.stringify(CAMPOS.map((campo) => $(campo).value.trim()));
 const precoTexto = (p) => (p === null ? "" : p.toFixed(2).replace(".", ","));
@@ -1891,6 +2029,7 @@ function preencher(valores) {
 }
 
 function aplicarLigacao(info) {
+  cancelarProcura();
   $("cIr").classList.add("hidden");
   if (info.erro) { $("cAviso").textContent = info.erro; return; }
   const c = info.carta;
@@ -1916,11 +2055,11 @@ function aplicarLigacao(info) {
       cNome: info.nome || (aberta ? aberta.nome : ""), cColecao: info.colecao, cCodigo: info.codigo, cNumero: info.numero,
       cRaridade: "", cPreco: "", cImg: formulario.palpite, cUrl: info.url,
     });
-    $("cAviso").textContent = "Preço e raridade não vêm na ligação: preencha se quiser.";
   }
   for (const e of ["eNome", "ePreco", "eImg", "eUrl"]) $(e).textContent = "";
   $("cDetalhes").open = !$("cNome").value;
   previa();
+  if (!c) completarCarta(info.procura);
 }
 
 /* Abre a bolsa do Pokémon a que a carta reconhecida pertence. */
@@ -2022,6 +2161,7 @@ function previa() {
 
 function abrirFormulario(id) {
   if (!podeEditar()) return;
+  cancelarProcura();
   const m = id && estado.custom.find((x) => x.id === id);
   formulario = { id: id || null, reconhecida: null, instantaneo: "", palpite: "" };
   controlosDialogo("formulario");
@@ -2461,6 +2601,8 @@ $("dAdicionar").onclick = () => abrirFormulario(null);
 $("dForm").addEventListener("submit", guardarFormulario);
 $("cCancelar").onclick = fecharFormulario;
 $("cImg").addEventListener("input", previa);
+/* Um campo alterado à mão anula a procura em curso. */
+for (const campo of CAMPOS) $(campo).addEventListener("input", cancelarProcura);
 const lerFormulario = () => aplicarLigacao(lerLigacao($("cLigacao").value));
 $("cPreencher").onclick = lerFormulario;
 $("dPreencher").onclick = colarNaProcura;
@@ -2908,7 +3050,7 @@ sincronizar();
 <script>
 /* Aviso de nova versão */
 (function(){
-  var BUILD_ID="1798553622";
+  var BUILD_ID="1798553688";
   if(location.protocol==="file:")return;
   var visto=false;
   function ver(){

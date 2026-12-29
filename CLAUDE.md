@@ -26,7 +26,7 @@ O GitHub Pages demora cerca de um minuto. As páginas abertas mostram "Nova vers
 ## Regras do utilizador
 
 - Todo o texto da interface e das respostas em português de Portugal. Sem travessões nem hífenes como pontuação. Sem itálicos.
-- Não desenhar Pokémon, logótipos nem marcas oficiais. As únicas imagens são as fotos das cartas, por ligação direta ao CollectHolo (campo `imagem`), nunca copiadas para o repositório.
+- Não desenhar Pokémon, logótipos nem marcas oficiais. As únicas imagens são as fotos das cartas, por ligação direta ao CollectHolo (campo `imagem`), nunca copiadas para o repositório. Única exceção ao CollectHolo: uma carta acrescentada em "Adicionar carta" pode usar a foto de `assets.tcgdex.net`, também por ligação direta.
 - Usar sempre o endereço exato da foto que o CollectHolo mostra em cada carta, incluindo o sufixo de versão. O endereço simplificado sem sufixo mostra por vezes outra carta.
 - O utilizador prefere que o Sonnet execute e que o modelo principal reveja.
 - Preços: Cardmarket, Near Mint, "a partir de", lidos através do CollectHolo. Indicar a data no rodapé.
@@ -40,6 +40,8 @@ O GitHub Pages demora cerca de um minuto. As páginas abertas mostram "Nova vers
 - Sincronização automática pela API de conteúdos do GitHub: ficheiro `sync/<nome>.json` no ramo `dados`, um por binder. Junção por item, vence a alteração mais recente. A chave de acesso é colada pelo utilizador na página e fica em `localStorage["binder-sync-chave"]`; nunca pedir a chave na conversa, nunca a escrever em ficheiros nem em registos.
 - Modo de leitura: sem chave válida a página mostra o estado do dono e não permite editar. Só edita quem tem a chave.
 - "Adicionar carta" colando a ligação do Cardmarket ou do CollectHolo; "Exportar cópia" e "Importar cópia".
+  Para cartas não incluídas, imagem, preço e raridade vêm da TCGdex (`api.tcgdex.net`, fotos em `assets.tcgdex.net`), porque o CollectHolo e o Cardmarket não permitem leitura a partir de outra página (sem CORS).
+  O preço é o mais baixo do Cardmarket em qualquer estado e idioma (não é o Near Mint). Sem foto na TCGdex, tenta a foto provável do CollectHolo e pede confirmação.
 
 ## Binder Toploaders
 
