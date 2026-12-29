@@ -503,7 +503,7 @@ body.leitura :is(#dEstado, #dTrocar, #dRetirar, #dAdicionar, #dForm, #dColar, #n
 <header id="cabecalho">
   <div class="cimo">
     <h1>Binders</h1>
-    <nav class="troca" aria-label="Escolher binder" style="display:inline-flex;gap:4px;margin-left:8px"><a href="pokedex.html" style="padding:6px 12px;border-radius:8px;text-decoration:none;font-weight:600;border:1px solid #2a2f3a;color:#e8eaf0;background:transparent">Pokédex</a><a href="30-aniversario.html" aria-current="page" style="padding:6px 12px;border-radius:8px;text-decoration:none;font-weight:600;border:1px solid #f2c14e;color:#111;background:#f2c14e">30.º Aniversário</a></nav>
+    <nav class="troca" aria-label="Escolher binder" style="display:inline-flex;flex-wrap:wrap;gap:4px;margin-left:8px"><a href="pokedex.html" style="padding:6px 12px;border-radius:8px;text-decoration:none;font-weight:600;border:1px solid #2a2f3a;color:#e8eaf0;background:transparent">Pokédex</a><a href="30-aniversario.html" aria-current="page" style="padding:6px 12px;border-radius:8px;text-decoration:none;font-weight:600;border:1px solid #f2c14e;color:#111;background:#f2c14e">30.º Aniversário</a><a href="toploaders.html" style="padding:6px 12px;border-radius:8px;text-decoration:none;font-weight:600;border:1px solid #2a2f3a;color:#e8eaf0;background:transparent">Toploaders</a></nav>
     <script>try{localStorage.setItem("binder-ultimo","30-aniversario.html")}catch(e){}</script>
   </div>
   <div class="menuFila">

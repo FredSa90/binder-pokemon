@@ -34,7 +34,8 @@ import subprocess, pathlib
 AQUI=pathlib.Path(__file__).resolve().parent
 RAIZ=AQUI.parent
 BINDERS=(("pokedex/make_binder.py","pokedex/binder_pokedex.html","pokedex.html"),
-         ("pokedex30/make_binder_30.py","pokedex30/binder_30_aniversario.html","30-aniversario.html"))
+         ("pokedex30/make_binder_30.py","pokedex30/binder_30_aniversario.html","30-aniversario.html"),
+         ("toploaders/make_binder_toploaders.py","toploaders/binder_toploaders.html","toploaders.html"))
 for gerador,src,dst in BINDERS:
     subprocess.run([sys.executable,str(AQUI/gerador)],check=True,stdout=subprocess.DEVNULL)
     s=open(AQUI/src,encoding="utf-8").read()

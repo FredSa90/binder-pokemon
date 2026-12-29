@@ -7,12 +7,13 @@
 <title>Binders Pokémon</title>
 <script>
   var destino = "pokedex.html";
-  try { var u = localStorage.getItem("binder-ultimo"); if (u === "30-aniversario.html" || u === "pokedex.html") destino = u; } catch (e) {}
+  try { var u = localStorage.getItem("binder-ultimo"); if (u === "30-aniversario.html" || u === "pokedex.html" || u === "toploaders.html") destino = u; } catch (e) {}
   location.replace(destino);
 </script>
 </head>
 <body>
 <p><a href="pokedex.html">Abrir o Binder Pokédex</a></p>
 <p><a href="30-aniversario.html">Abrir o Binder 30.º Aniversário</a></p>
+<p><a href="toploaders.html">Abrir o Binder Toploaders</a></p>
 </body>
 </html>

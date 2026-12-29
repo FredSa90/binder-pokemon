@@ -9,9 +9,10 @@ Repositório: FredSa90/binder-pokemon. Ramo `main` é o que está publicado. Ram
 |---|---|---|
 | `pokedex.html` (Binder Pokédex, cartas japonesas IR, SIR, CHR, CSR, 1 a 1025) | `fonte/pokedex/make_binder.py` | `fonte/pokedex/cards.json`, `fonte/pokedex/species.csv` |
 | `30-aniversario.html` (30th Celebration e promos com selo 30 anos) | `fonte/pokedex30/make_binder_30.py` | `fonte/pokedex30/cards30.json` |
+| `toploaders.html` (Binder Toploaders, espelho do binder físico, 3x3) | `fonte/toploaders/make_binder_toploaders.py` | `fonte/toploaders/cards_toploaders.json`, `disposicao.json` |
 | `index.html` | escrito à mão | redireciona para o último binder aberto (`localStorage["binder-ultimo"]`) |
 
-Cada gerador escreve um HTML único, sem bibliotecas, com os dados embutidos. Nunca editar `pokedex.html` nem `30-aniversario.html` à mão: alterar o gerador e publicar.
+Cada gerador escreve um HTML único, sem bibliotecas, com os dados embutidos. Nunca editar `pokedex.html`, `30-aniversario.html` nem `toploaders.html` à mão: alterar o gerador e publicar.
 
 ## Publicar
 
@@ -35,10 +36,17 @@ O GitHub Pages demora cerca de um minuto. As páginas abertas mostram "Nova vers
 - Vista Binder em formato de livro (capa só com cartas ao molhe, contracapa, páginas em pares) e vista Grelha.
 - Painel lateral só com estatísticas, gráfico semanal e estado da sincronização; tudo o resto no botão "Menu". Sem scroll no painel a 1440x900, 1920x1080 e 1366x768. Em ecrãs estreitos e web app: cabeçalho em cima com "Ocultar cabeçalho".
 - Seletor de binder no topo (`nav.troca`). Um binder novo tem de ser acrescentado a esse seletor em TODOS os geradores e à lista de destinos válidos em `index.html`.
-- Estado em `localStorage` com chave própria por binder (`binder-pokedex-v1`, `binder-30-v1`). Um binder novo usa uma chave nova.
+- Estado em `localStorage` com chave própria por binder (`binder-pokedex-v1`, `binder-30-v1`, `binder-toploaders-v1`). Um binder novo usa uma chave nova.
 - Sincronização automática pela API de conteúdos do GitHub: ficheiro `sync/<nome>.json` no ramo `dados`, um por binder. Junção por item, vence a alteração mais recente. A chave de acesso é colada pelo utilizador na página e fica em `localStorage["binder-sync-chave"]`; nunca pedir a chave na conversa, nunca a escrever em ficheiros nem em registos.
 - Modo de leitura: sem chave válida a página mostra o estado do dono e não permite editar. Só edita quem tem a chave.
 - "Adicionar carta" colando a ligação do Cardmarket ou do CollectHolo; "Exportar cópia" e "Importar cópia".
+
+## Binder Toploaders
+
+- Disposição fixa: `fonte/toploaders/disposicao.json` diz que carta está em cada página e bolsa (1 a 9, por linhas; `null` é bolsa vazia). O identificador de cada carta é a posição (`tl-pagina-bolsa`), por isso mover uma carta move também a marca.
+- Todas as cartas contam como "Tenho" até o dono as desmarcar. As cartas adicionadas na página ocupam a primeira bolsa vazia.
+- Dados: `python3 fonte/toploaders/juntar.py` junta os `dados_collectholo_*.json` em `cards_toploaders.json` por página e bolsa. Depois publicar. A data dos preços é `DATA_PRECOS` no gerador.
+- Em `cards_toploaders.json`, `pagina` é a página do binder e a ligação da carta está em `ligacao`.
 
 ## Criar um binder novo
 
