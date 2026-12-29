@@ -2,7 +2,11 @@
 <html lang="pt-PT">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0f1115">
+<meta name="apple-mobile-web-app-title" content="Binders">
 <title>Binder 30.º Aniversário</title>
 <style>
 :root { --fundo:#101216; --painel:#191c23; --bolsa:#1e222b; --linha:#343a47; --texto:#eef0f4;
@@ -338,10 +342,68 @@ body.modo-binder.sob .bolsa .titulo { white-space:normal; line-height:12px; heig
   body.modo-binder .sep strong { font-size:9px; padding:4px 2px; border-width:1px; overflow-wrap:anywhere; }
   .rapidos button { font-size:11px; }
 }
+/* Painel lateral (ecras largos) e cabecalho ocultavel */
+#bPainel { font-size:12px; padding:3px 10px; }
+#bMostrar { position:fixed; z-index:30; top:calc(env(safe-area-inset-top) + 6px); right:calc(env(safe-area-inset-right) + 6px);
+  font-size:12px; padding:5px 12px; background:var(--painel); border-color:var(--ouro); box-shadow:0 4px 12px rgba(0,0,0,.5); }
+body.cabecalho-topo header { padding-top:calc(6px + env(safe-area-inset-top)); padding-left:calc(12px + env(safe-area-inset-left));
+  padding-right:calc(12px + env(safe-area-inset-right)); }
+body { padding-bottom:env(safe-area-inset-bottom); }
+body.cabecalho-topo main { padding-left:max(4px, env(safe-area-inset-left)); padding-right:max(4px, env(safe-area-inset-right)); }
+body.sem-cabecalho header, body.sem-cabecalho footer { display:none; }
+body.sem-cabecalho main { padding-top:calc(env(safe-area-inset-top) + 42px); }
+body.lateral { --painel-largura:280px; }
+body.lateral.painel-oculto { --painel-largura:44px; }
+body.lateral main { margin-left:var(--painel-largura); }
+body.lateral header { position:fixed; top:0; bottom:0; left:0; width:var(--painel-largura); overflow-y:auto; overflow-x:hidden;
+  display:flex; flex-wrap:wrap; align-content:flex-start; align-items:center; gap:8px; border-bottom:0; border-right:1px solid var(--linha);
+  padding:10px 10px calc(10px + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left)); }
+body.lateral #topo, body.lateral #topoEsq, body.lateral #topoEsq > .fila { display:contents; }
+body.lateral header > #bPainel { order:0; margin:0 0 0 auto; }
+body.lateral h1 { display:block; order:1; flex:1 1 100%; margin:0; }
+body.lateral nav.troca { order:2; flex:1 1 100%; margin-left:0 !important; }
+body.lateral #modoBinder, body.lateral #modoGrelha { order:3; flex:1 1 40%; }
+body.lateral #paginas { order:4; flex:1 1 100%; justify-content:center; margin:0; }
+body.lateral #paginas .longo { display:none; }
+body.lateral #paginas .curto { display:inline; }
+body.lateral #paginaTexto { flex:1; min-width:0; text-align:center; font-size:12px; }
+body.lateral #paginas label { flex:1 1 100%; justify-content:center; }
+body.lateral #resumo { order:5; flex:1 1 100%; flex-direction:column; flex-wrap:nowrap; align-items:stretch; margin:0; }
+body.lateral .chip { display:flex; justify-content:space-between; gap:8px; border-radius:8px; white-space:normal; }
+body.lateral .chip.hidden { display:none; }
+body.lateral #ajuda { align-self:flex-end; }
+body.lateral #barra { order:6; flex:1 1 100%; margin:0; height:4px; }
+body.lateral #grafico { order:7; flex:1 1 100%; max-width:none; align-self:auto; }
+body.lateral .gCorpo { flex-direction:column; align-items:stretch; gap:4px; }
+body.lateral #graficoSvg { flex:none; width:100%; height:140px; }
+body.lateral #graficoVariacao { width:auto; display:flex; flex-wrap:wrap; gap:0 6px; }
+body.lateral .gTopo h2 { font-size:11px; }
+body.lateral #graficoUm:not(.hidden) { min-height:140px; display:flex; flex-direction:column; justify-content:center; text-align:center; }
+body.lateral .rapidos { order:8; flex:1 1 100%; }
+body.lateral #abrirFiltros { order:9; flex:1 1 100%; }
+body.lateral #filtros { order:10; flex:1 1 100%; max-height:none; overflow:visible; margin:0; }
+body.lateral #filtros input[type=search], body.lateral #filtros input[type=text], body.lateral #filtros select { width:100%; min-width:0; }
+body.lateral #novaCarta { order:11; flex:1 1 100%; }
+body.lateral #copias { order:12; flex:1 1 100%; margin:0; }
+body.lateral header footer { order:13; flex:1 1 100%; padding:6px 0 0; font-size:11px; text-align:left; border-top:1px solid var(--linha); }
+body.lateral.painel-oculto header { padding:8px 4px; justify-content:center; }
+body.lateral.painel-oculto header > :not(#bPainel), body.lateral.painel-oculto #topo > :not(#topoEsq),
+body.lateral.painel-oculto #topoEsq > :not(.fila), body.lateral.painel-oculto #topoEsq > .fila > * { display:none !important; }
+body.lateral.painel-oculto #topo, body.lateral.painel-oculto #topoEsq, body.lateral.painel-oculto #topoEsq > .fila { display:contents !important; }
+body.lateral.painel-oculto header > #bPainel { display:block !important; margin:0; writing-mode:vertical-rl; padding:10px 5px; }
+/* Ao lado do painel, o livro usa margens mais justas para as bolsas ficarem maiores */
+body.lateral.modo-binder main { padding:8px 4px 2px; }
+body.lateral.modo-binder .folha { padding:6px 6px 18px; }
+body.lateral.modo-binder .grelha { gap:4px; }
+body.lateral.modo-binder.dupla #lombada { width:22px; }
+body.lateral.modo-binder.dupla #lombada span { width:32px; }
+body.lateral.modo-binder .seta { width:16px; margin:0; font-size:18px; border-radius:8px; }
+body.lateral #geracoesLivro button, body.lateral #geracoesLivro button[aria-current="true"] { width:24px; }
 </style>
 </head>
 <body>
 <header id="cabecalho">
+  <button type="button" id="bPainel">Ocultar painel</button>
   <div id="topo">
   <div id="topoEsq">
   <div class="fila">
@@ -365,7 +427,7 @@ body.modo-binder.sob .bolsa .titulo { white-space:normal; line-height:12px; heig
     <button type="button" id="novaCarta">Adicionar carta</button>
   </div>
   <div id="resumo" aria-live="polite">
-    <span class="chip">Tenho <b id="rTenho">0</b> de <span id="rTotal">206</span></span>
+    <span class="chip">Tenho <span><b id="rTenho">0</b> de <span id="rTotal">206</span></span></span>
     <span class="chip">Faltam <b id="rFaltam">0</b></span>
     <span class="chip">Valor das que tenho: <b id="rValor"></b></span>
     <span class="chip">Custo das que faltam: <b id="rCusto"></b></span>
@@ -402,7 +464,7 @@ body.modo-binder.sob .bolsa .titulo { white-space:normal; line-height:12px; heig
       <button type="button" id="limpar">Limpar filtros</button>
     </div>
     <div class="fila geracoes" id="geracoes"></div>
-    <div class="fila">
+    <div class="fila" id="copias">
       <button type="button" id="exportar">Exportar cópia</button>
       <button type="button" id="importar">Importar cópia</button>
       <input type="file" id="ficheiro" class="hidden" accept=".json,application/json">
@@ -410,6 +472,7 @@ body.modo-binder.sob .bolsa .titulo { white-space:normal; line-height:12px; heig
     </div>
   </div>
 </header>
+<button type="button" id="bMostrar" class="hidden">Mostrar cabeçalho</button>
 <main>
   <div id="livro">
     <button type="button" class="seta" id="setaAnterior" aria-label="Página anterior" title="Página anterior">‹</button>
@@ -558,7 +621,7 @@ function limparEstado(dados) {
   limpo.historico = (Array.isArray(dados.historico) ? dados.historico : [])
     .filter((h) => h && /^\d{4}-\d{2}-\d{2}$/.test(h.date) && Number.isFinite(h.value) && h.value >= 0)
     .map((h) => ({ date: h.date, value: h.value }));
-  if (typeof dados.graficoFechado === "boolean") limpo.graficoFechado = dados.graficoFechado;
+  for (const k of ["graficoFechado", "painelOculto", "cabecalhoOculto"]) if (typeof dados[k] === "boolean") limpo[k] = dados[k];
   const vistos = new Set();
   for (const bruta of Array.isArray(dados.custom) ? dados.custom : []) {
     const m = limparPersonalizada(bruta);
@@ -885,7 +948,53 @@ function irPagina(n) {
 }
 
 /* Calcula o tamanho das bolsas para o livro caber na janela. */
+/* Painel lateral em ecrãs largos; cabeçalho no topo nos estreitos e na aplicação instalada. */
+const modoInstalado = window.matchMedia("(display-mode: standalone)");
+const usaLateral = () => window.innerWidth >= 1100 && !modoInstalado.matches && navigator.standalone !== true;
+const alturaCabecalho = () => (usaLateral() || estado.cabecalhoOculto ? 0 : $("cabecalho").offsetHeight);
+
+function aplicarEsquema() {
+  const lateral = usaLateral(), corpo = document.body, cabecalho = $("cabecalho"), rodape = document.querySelector("footer");
+  const recolhido = lateral && Boolean(estado.painelOculto), semCabecalho = !lateral && Boolean(estado.cabecalhoOculto);
+  corpo.classList.toggle("lateral", lateral);
+  corpo.classList.toggle("cabecalho-topo", !lateral);
+  corpo.classList.toggle("painel-oculto", recolhido);
+  corpo.classList.toggle("sem-cabecalho", semCabecalho);
+  if (lateral && rodape.parentElement !== cabecalho) {
+    cabecalho.append($("copias"), rodape);
+  } else if (!lateral && rodape.parentElement === cabecalho) {
+    $("filtros").append($("copias"));
+    document.querySelector("main").after(rodape);
+  }
+  /* No topo, o botão fica na primeira linha; no painel, por cima de tudo. */
+  const casa = lateral ? cabecalho : document.querySelector("#topoEsq > .fila");
+  if ($("bPainel").parentElement !== casa) { if (lateral) casa.prepend($("bPainel")); else casa.append($("bPainel")); }
+  const texto = !lateral ? "Ocultar cabeçalho" : recolhido ? "Mostrar painel" : "Ocultar painel";
+  if ($("bPainel").textContent !== texto) $("bPainel").textContent = texto;
+  $("bPainel").setAttribute("aria-expanded", String(!recolhido));
+  $("bMostrar").classList.toggle("hidden", !semCabecalho);
+}
+
+function redispor() {
+  dimensionar();
+  paginar();
+  desenharGrafico();
+  dimensionar();
+}
+
+function alternarPainel() {
+  if (usaLateral()) estado.painelOculto = !estado.painelOculto;
+  else estado.cabecalhoOculto = !estado.cabecalhoOculto;
+  gravar();
+  redispor();
+  $(!usaLateral() && estado.cabecalhoOculto ? "bMostrar" : "bPainel").focus({ preventScroll: true });
+}
+$("bPainel").onclick = alternarPainel;
+$("bMostrar").onclick = alternarPainel;
+modoInstalado.addEventListener("change", redispor);
+
 function dimensionar() {
+  aplicarEsquema();
   const binder = emBinder(), corpo = document.body;
   const telemovel = window.innerWidth < 700;
   dupla = binder && window.innerWidth >= 1100;
@@ -898,28 +1007,37 @@ function dimensionar() {
   if (!binder) return;
 
   const folhas = dupla ? 2 : 1;
-  const lombada = telemovel ? 12 : dupla ? 32 : 24;
+  const lateral = usaLateral();
+  const lombada = telemovel ? 12 : lateral ? 22 : dupla ? 32 : 24;
   /* Margens, contorno e folgas de cada folha. */
-  const extra = telemovel ? 10 + 9 : 22 + 15;
+  const extra = telemovel ? 10 + 9 : lateral ? 14 + 12 : 22 + 15;
   /* Setas e separadores de geração ao lado das folhas. */
-  const lados = telemovel ? 18 : 2 * 40 + 36;
+  const lados = telemovel ? 18 : lateral ? 2 * 16 + 24 : 2 * 40 + 36;
   const largura = document.querySelector("main").clientWidth - (telemovel ? 8 : 16) - lados;
   const maxColuna = Math.floor((largura - lombada - folhas * extra) / (4 * folhas));
   let coluna = maxColuna, alt;
   if (telemovel) {
+    /* Sem cabeçalho, a folha e a barra de baixo têm de caber no ecrã. */
+    if (estado.cabecalhoOculto) {
+      const folga = parseFloat(getComputedStyle(document.querySelector("main")).paddingTop) + parseFloat(getComputedStyle(document.body).paddingBottom);
+      const cabe = Math.floor((window.innerHeight - folga - 68 - 33) / 4);
+      coluna = Math.min(coluna, Math.floor((cabe - 72) * 63 / 88) + 6);
+    }
     alt = Math.ceil((coluna - 6) * 88 / 63) + 72;
   } else {
-    const altura = window.innerHeight - $("cabecalho").offsetHeight - document.querySelector("footer").offsetHeight - 18 - 38;
-    const linha = Math.max(150, Math.floor((altura - 47) / 4));
+    const rodape = lateral || estado.cabecalhoOculto ? 0 : document.querySelector("footer").offsetHeight;
+    const folga = parseFloat(getComputedStyle(document.querySelector("main")).paddingTop) - 8;
+    const altura = window.innerHeight - alturaCabecalho() - rodape - 18 - 38 - folga;
+    const linha = Math.max(150, Math.floor((altura - (lateral ? 38 : 47)) / 4));
     coluna = Math.min(maxColuna, Math.floor((linha - 8) * 63 / 88) + 8);
     alt = Math.floor((coluna - 8) * 88 / 63) + 8;
   }
   $("livro").style.setProperty("--col", coluna + "px");
   $("livro").style.setProperty("--alt", alt + "px");
   /* A capa e a contracapa têm o tamanho de uma folha. */
-  const larguraFolha = 4 * coluna + (telemovel ? 19 : 37);
-  let alturaFolha = 4 * alt + (telemovel ? 33 : 47);
-  if (telemovel) alturaFolha = Math.min(alturaFolha, Math.max(320, window.innerHeight - $("cabecalho").offsetHeight - 70));
+  const larguraFolha = 4 * coluna + (telemovel ? 19 : lateral ? 26 : 37);
+  let alturaFolha = 4 * alt + (telemovel ? 33 : lateral ? 38 : 47);
+  if (telemovel) alturaFolha = Math.min(alturaFolha, Math.max(320, window.innerHeight - alturaCabecalho() - 70));
   $("livro").style.setProperty("--fw", larguraFolha + "px");
   $("livro").style.setProperty("--fh", alturaFolha + "px");
 }
@@ -999,7 +1117,7 @@ function desenharGrafico() {
     el("div", "", euros(Math.abs(diferenca)) + " (" + percentagem + ")"),
     el("div", "sub", "desde " + diaMes(primeiro.date)));
 
-  const quadro = $("graficoSvg"), largura = Math.max(160, quadro.clientWidth), altura = 62;
+  const quadro = $("graficoSvg"), largura = Math.max(160, quadro.clientWidth), altura = quadro.clientHeight || 62;
   const esquerda = 40, direita = 52, cima = 6, baixo = 14;
   const valores = pontos.map((p) => p.value);
   const minimo = Math.min(...valores), maximo = Math.max(...valores);
@@ -1341,7 +1459,7 @@ SECCOES.forEach((s, i) => {
     $("filtros").classList.remove("aberto");
     $("abrirFiltros").setAttribute("aria-expanded", "false");
     if (emBinder()) { irPagina(paginaDaSeccao(i)); return; }
-    window.scrollTo(0, alvo.ui.raiz.getBoundingClientRect().top + window.scrollY - $("cabecalho").offsetHeight - 8);
+    window.scrollTo(0, alvo.ui.raiz.getBoundingClientRect().top + window.scrollY - alturaCabecalho() - 8);
   };
   $("geracoes").append(botao);
 });
