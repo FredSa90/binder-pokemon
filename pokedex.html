@@ -467,8 +467,8 @@ body.lateral #sincChave { width:100%; }
       <h2 id="sincTitulo">Sincronização</h2>
       <p class="sincLinha"><span id="sincPonto" aria-hidden="true"></span><span id="sincTexto" role="status">A sincronizar</span></p>
       <button type="button" id="sincAgora">Sincronizar agora</button>
-      <details id="sincDetalhes">
-        <summary>Chave de acesso</summary>
+      <details id="sincDetalhes" open>
+        <summary>Chave de acesso (colar aqui)</summary>
         <label>Chave de acesso do GitHub<input type="password" id="sincChave" maxlength="255" autocomplete="off" spellcheck="false"></label>
         <div class="sincBotoes"><button type="button" id="sincGuardar">Guardar chave</button><button type="button" id="sincRemover">Remover chave</button></div>
         <p id="sincGuardada"></p>
@@ -2350,7 +2350,7 @@ sincronizar();
 <script>
 /* Aviso de nova versão */
 (function(){
-  var BUILD_ID="1798520781";
+  var BUILD_ID="1798521259";
   if(location.protocol==="file:")return;
   var visto=false;
   function ver(){
