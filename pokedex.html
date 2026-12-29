@@ -442,8 +442,8 @@ body.lateral main { margin-left:var(--painel-largura); }
 body.lateral header { position:fixed; top:0; bottom:0; left:0; width:var(--painel-largura); overflow:hidden; display:flex; flex-direction:column;
   gap:8px; border-bottom:0; border-right:1px solid var(--linha); padding:10px 10px calc(8px + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left)); }
 body.lateral header > * { flex:none; }
-body.lateral nav.troca { margin-left:0 !important; }
-body.lateral nav.troca a { padding:4px 8px !important; font-size:12px; }
+body.lateral nav.troca { margin-left:0 !important; display:grid !important; grid-template-columns:1fr 1fr; width:100%; }
+body.lateral nav.troca a { padding:3px 4px !important; font-size:11.5px; text-align:center; white-space:nowrap; }
 body.lateral #bMenu { flex:1 1 100%; }
 body.lateral #resumo { display:block; margin:0; }
 body.lateral .linha { height:22px; border-bottom:1px solid rgba(255,255,255,.08); }
@@ -494,7 +494,7 @@ body.leitura :is(#dEstado, #dTrocar, #dRetirar, #dAdicionar, #dForm, #dColar, #n
 <header id="cabecalho">
   <div class="cimo">
     <h1>Binders</h1>
-    <nav class="troca" aria-label="Escolher binder" style="display:inline-flex;flex-wrap:wrap;gap:4px;margin-left:8px"><a href="pokedex.html" aria-current="page" style="padding:6px 12px;border-radius:8px;text-decoration:none;font-weight:600;border:1px solid #f2c14e;color:#111;background:#f2c14e">Pokédex</a><a href="30-aniversario.html" style="padding:6px 12px;border-radius:8px;text-decoration:none;font-weight:600;border:1px solid #2a2f3a;color:#e8eaf0;background:transparent">30.º Aniversário</a><a href="toploaders.html" style="padding:6px 12px;border-radius:8px;text-decoration:none;font-weight:600;border:1px solid #2a2f3a;color:#e8eaf0;background:transparent">Toploaders</a></nav>
+    <nav class="troca" aria-label="Escolher binder" style="display:inline-flex;flex-wrap:wrap;gap:4px;margin-left:8px"><a href="pokedex.html" aria-current="page" style="padding:6px 12px;border-radius:8px;text-decoration:none;font-weight:600;border:1px solid #f2c14e;color:#111;background:#f2c14e">Pokédex</a><a href="30-aniversario.html" style="padding:6px 12px;border-radius:8px;text-decoration:none;font-weight:600;border:1px solid #2a2f3a;color:#e8eaf0;background:transparent">30.º Aniversário</a><a href="toploaders.html" style="padding:6px 12px;border-radius:8px;text-decoration:none;font-weight:600;border:1px solid #2a2f3a;color:#e8eaf0;background:transparent">Toploaders</a><a href="bulk-2.html" style="padding:6px 12px;border-radius:8px;text-decoration:none;font-weight:600;border:1px solid #2a2f3a;color:#e8eaf0;background:transparent">Bulk 2.0</a></nav>
     <script>try{localStorage.setItem("binder-ultimo","pokedex.html")}catch(e){}</script>
   </div>
   <div class="menuFila">
@@ -3050,7 +3050,7 @@ sincronizar();
 <script>
 /* Aviso de nova versão */
 (function(){
-  var BUILD_ID="1798553688";
+  var BUILD_ID="1798554288";
   if(location.protocol==="file:")return;
   var visto=false;
   function ver(){

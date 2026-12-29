@@ -1,0 +1,1200 @@
+[
+ {
+  "id": "evolutions/9-charmander",
+  "pagina_fisica": 2,
+  "linha": 1,
+  "coluna": 1,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "hidden-fates/7-charmander",
+  "pagina_fisica": 2,
+  "linha": 1,
+  "coluna": 2,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "vivid-voltage/23-charmander",
+  "pagina_fisica": 2,
+  "linha": 1,
+  "coluna": 3,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "pokemon-go/8-charmander",
+  "pagina_fisica": 2,
+  "linha": 1,
+  "coluna": 4,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "obsidian-flames/26-charmander",
+  "pagina_fisica": 2,
+  "linha": 2,
+  "coluna": 1,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "151/4-charmander",
+  "pagina_fisica": 2,
+  "linha": 2,
+  "coluna": 2,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "phantasmal-flames/11-charmander",
+  "pagina_fisica": 2,
+  "linha": 2,
+  "coluna": 3,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "ascended-heroes/20-charmander",
+  "pagina_fisica": 2,
+  "linha": 2,
+  "coluna": 4,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "base/24-charmeleon",
+  "pagina_fisica": 3,
+  "linha": 1,
+  "coluna": 1,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "evolutions/10-charmeleon",
+  "pagina_fisica": 3,
+  "linha": 1,
+  "coluna": 2,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "burning-shadows/19-charmeleon",
+  "pagina_fisica": 3,
+  "linha": 1,
+  "coluna": 3,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "vivid-voltage/24-charmeleon",
+  "pagina_fisica": 3,
+  "linha": 1,
+  "coluna": 4,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "pokemon-go/9-charmeleon",
+  "pagina_fisica": 3,
+  "linha": 2,
+  "coluna": 1,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "obsidian-flames/27-charmeleon",
+  "pagina_fisica": 3,
+  "linha": 2,
+  "coluna": 2,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "151/5-charmeleon",
+  "pagina_fisica": 3,
+  "linha": 2,
+  "coluna": 3,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "paldean-fates/8-charmeleon",
+  "pagina_fisica": 3,
+  "linha": 2,
+  "coluna": 4,
+  "acabamento": "Reverse holo"
+ },
+ {
+  "id": "jp/inferno-x/12-charmeleon",
+  "pagina_fisica": 3,
+  "linha": 3,
+  "coluna": 1,
+  "acabamento": "A confirmar"
+ },
+ {
+  "id": "mega-evolution-black-star-promos/79-charmeleon",
+  "pagina_fisica": 3,
+  "linha": 3,
+  "coluna": 2,
+  "acabamento": "A confirmar"
+ },
+ {
+  "id": "ascended-heroes/21-charmeleon",
+  "pagina_fisica": 3,
+  "linha": 3,
+  "coluna": 3,
+  "acabamento": "Reverse holo"
+ },
+ {
+  "id": "primal-clash/20-vulpix",
+  "pagina_fisica": 4,
+  "linha": 1,
+  "coluna": 1,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "evolutions/14-vulpix",
+  "pagina_fisica": 4,
+  "linha": 1,
+  "coluna": 2,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "team-up/15-vulpix",
+  "pagina_fisica": 4,
+  "linha": 1,
+  "coluna": 3,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "silver-tempest/17-vulpix",
+  "pagina_fisica": 4,
+  "linha": 1,
+  "coluna": 4,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "obsidian-flames/28-vulpix",
+  "pagina_fisica": 4,
+  "linha": 2,
+  "coluna": 1,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "151/37-vulpix",
+  "pagina_fisica": 4,
+  "linha": 2,
+  "coluna": 2,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "twilight-masquerade/26-vulpix",
+  "pagina_fisica": 4,
+  "linha": 2,
+  "coluna": 3,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "surging-sparks/16-vulpix",
+  "pagina_fisica": 4,
+  "linha": 2,
+  "coluna": 4,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "mega-evolution/19-vulpix",
+  "pagina_fisica": 4,
+  "linha": 3,
+  "coluna": 1,
+  "acabamento": "A confirmar"
+ },
+ {
+  "id": "chaos-rising/8-vulpix",
+  "pagina_fisica": 4,
+  "linha": 3,
+  "coluna": 2,
+  "acabamento": "Reverse holo"
+ },
+ {
+  "id": "30th-celebration/9-vulpix",
+  "pagina_fisica": 4,
+  "linha": 3,
+  "coluna": 3,
+  "acabamento": "A confirmar"
+ },
+ {
+  "id": "silver-tempest/18-ninetales",
+  "pagina_fisica": 5,
+  "linha": 1,
+  "coluna": 1,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "obsidian-flames/29-ninetales",
+  "pagina_fisica": 5,
+  "linha": 1,
+  "coluna": 2,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "twilight-masquerade/27-ninetales",
+  "pagina_fisica": 5,
+  "linha": 1,
+  "coluna": 3,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "surging-sparks/17-ninetales",
+  "pagina_fisica": 5,
+  "linha": 1,
+  "coluna": 4,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "mega-evolution/20-ninetales",
+  "pagina_fisica": 5,
+  "linha": 2,
+  "coluna": 1,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "chaos-rising/9-ninetales",
+  "pagina_fisica": 5,
+  "linha": 2,
+  "coluna": 2,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "30th-celebration/10-ninetales",
+  "pagina_fisica": 5,
+  "linha": 2,
+  "coluna": 3,
+  "acabamento": "A confirmar"
+ },
+ {
+  "id": "evolutions/17-growlithe",
+  "pagina_fisica": 6,
+  "linha": 1,
+  "coluna": 1,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "sun-moon/21-growlithe",
+  "pagina_fisica": 6,
+  "linha": 1,
+  "coluna": 2,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "unbroken-bonds/21-growlithe",
+  "pagina_fisica": 6,
+  "linha": 1,
+  "coluna": 3,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "fusion-strike/32-growlithe",
+  "pagina_fisica": 6,
+  "linha": 1,
+  "coluna": 4,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "silver-tempest/19-growlithe",
+  "pagina_fisica": 6,
+  "linha": 2,
+  "coluna": 1,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "silver-tempest/19-growlithe",
+  "pagina_fisica": 6,
+  "linha": 2,
+  "coluna": 1,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "scarlet-violet/30-growlithe",
+  "pagina_fisica": 6,
+  "linha": 2,
+  "coluna": 2,
+  "acabamento": "Reverse holo"
+ },
+ {
+  "id": "scarlet-violet/31-growlithe",
+  "pagina_fisica": 6,
+  "linha": 2,
+  "coluna": 3,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "151/58-growlithe",
+  "pagina_fisica": 6,
+  "linha": 2,
+  "coluna": 4,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "destined-rivals/27-growlithe",
+  "pagina_fisica": 6,
+  "linha": 3,
+  "coluna": 1,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "151/59-arcanine",
+  "pagina_fisica": 7,
+  "linha": 1,
+  "coluna": 1,
+  "acabamento": "A confirmar"
+ },
+ {
+  "id": "destined-rivals/28-arcanine",
+  "pagina_fisica": 7,
+  "linha": 1,
+  "coluna": 2,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "champions-path/7-victini",
+  "pagina_fisica": 8,
+  "linha": 1,
+  "coluna": 1,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "fusion-strike/36-victini",
+  "pagina_fisica": 8,
+  "linha": 1,
+  "coluna": 2,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "silver-tempest/23-victini",
+  "pagina_fisica": 8,
+  "linha": 1,
+  "coluna": 3,
+  "acabamento": "A confirmar"
+ },
+ {
+  "id": "temporal-forces/30-victini",
+  "pagina_fisica": 8,
+  "linha": 1,
+  "coluna": 4,
+  "acabamento": "Reverse holo"
+ },
+ {
+  "id": "black-bolt/12-victini",
+  "pagina_fisica": 8,
+  "linha": 2,
+  "coluna": 1,
+  "acabamento": "A confirmar"
+ },
+ {
+  "id": "obsidian-flames/30-entei",
+  "pagina_fisica": 9,
+  "linha": 1,
+  "coluna": 1,
+  "acabamento": "A confirmar"
+ },
+ {
+  "id": "ascended-heroes/25-entei",
+  "pagina_fisica": 9,
+  "linha": 1,
+  "coluna": 2,
+  "acabamento": "Reverse holo"
+ },
+ {
+  "id": "151/146-moltres",
+  "pagina_fisica": 10,
+  "linha": 1,
+  "coluna": 1,
+  "acabamento": "A confirmar"
+ },
+ {
+  "id": "phantasmal-flames/14-moltres",
+  "pagina_fisica": 10,
+  "linha": 1,
+  "coluna": 2,
+  "acabamento": "A confirmar"
+ },
+ {
+  "id": "30th-celebration/11-moltres",
+  "pagina_fisica": 10,
+  "linha": 1,
+  "coluna": 3,
+  "acabamento": "A confirmar"
+ },
+ {
+  "id": "surging-sparks/19-ho-oh",
+  "pagina_fisica": 11,
+  "linha": 1,
+  "coluna": 1,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "chaos-rising/10-ho-oh",
+  "pagina_fisica": 11,
+  "linha": 1,
+  "coluna": 2,
+  "acabamento": "A confirmar"
+ },
+ {
+  "id": "30th-celebration/12-ho-oh",
+  "pagina_fisica": 11,
+  "linha": 1,
+  "coluna": 3,
+  "acabamento": "A confirmar"
+ },
+ {
+  "id": "lost-origin/65-haunter",
+  "pagina_fisica": 17,
+  "linha": 1,
+  "coluna": 1,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "151/93-haunter",
+  "pagina_fisica": 17,
+  "linha": 1,
+  "coluna": 2,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "temporal-forces/103-haunter",
+  "pagina_fisica": 17,
+  "linha": 1,
+  "coluna": 3,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "paldean-fates/56-haunter",
+  "pagina_fisica": 17,
+  "linha": 1,
+  "coluna": 4,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "paldean-fates/56-haunter",
+  "pagina_fisica": 17,
+  "linha": 2,
+  "coluna": 1,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "perfect-order/49-haunter",
+  "pagina_fisica": 17,
+  "linha": 2,
+  "coluna": 2,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "ascended-heroes/124-haunter",
+  "pagina_fisica": 17,
+  "linha": 2,
+  "coluna": 3,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "paldean-fates/57-gengar",
+  "pagina_fisica": 18,
+  "linha": 1,
+  "coluna": 1,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "perfect-order/50-gengar",
+  "pagina_fisica": 18,
+  "linha": 1,
+  "coluna": 2,
+  "acabamento": "A confirmar"
+ },
+ {
+  "id": "brilliant-stars/56-mewtwo",
+  "pagina_fisica": 19,
+  "linha": 1,
+  "coluna": 1,
+  "acabamento": "A confirmar"
+ },
+ {
+  "id": "stellar-crown/59-mewtwo",
+  "pagina_fisica": 19,
+  "linha": 1,
+  "coluna": 2,
+  "acabamento": "Reverse holo"
+ },
+ {
+  "id": "battle-styles/54-galarian-slowpoke",
+  "pagina_fisica": 20,
+  "linha": 1,
+  "coluna": 1,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "chilling-reign/54-galarian-slowpoke",
+  "pagina_fisica": 20,
+  "linha": 1,
+  "coluna": 2,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "pokemon-go/19-slowpoke",
+  "pagina_fisica": 20,
+  "linha": 1,
+  "coluna": 3,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "paldea-evolved/85-slowpoke",
+  "pagina_fisica": 20,
+  "linha": 1,
+  "coluna": 4,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "151/79-slowpoke",
+  "pagina_fisica": 20,
+  "linha": 2,
+  "coluna": 1,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "prismatic-evolutions/18-slowpoke",
+  "pagina_fisica": 20,
+  "linha": 2,
+  "coluna": 2,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "pitch-black/29-slowpoke",
+  "pagina_fisica": 20,
+  "linha": 2,
+  "coluna": 3,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "30th-celebration/16-slowpoke",
+  "pagina_fisica": 20,
+  "linha": 2,
+  "coluna": 4,
+  "acabamento": "A confirmar"
+ },
+ {
+  "id": "pokemon-go/20-slowbro",
+  "pagina_fisica": 21,
+  "linha": 1,
+  "coluna": 1,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "151/80-slowbro",
+  "pagina_fisica": 21,
+  "linha": 1,
+  "coluna": 2,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "pitch-black/30-slowbro",
+  "pagina_fisica": 21,
+  "linha": 1,
+  "coluna": 3,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "crystal-guardians/63-squirtle",
+  "pagina_fisica": 22,
+  "linha": 1,
+  "coluna": 1,
+  "acabamento": "A confirmar"
+ },
+ {
+  "id": "pokemon-go/15-squirtle",
+  "pagina_fisica": 22,
+  "linha": 1,
+  "coluna": 2,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "151/7-squirtle",
+  "pagina_fisica": 22,
+  "linha": 1,
+  "coluna": 3,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "secret-wonders/75-wartortle",
+  "pagina_fisica": 23,
+  "linha": 1,
+  "coluna": 1,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "pokemon-go/16-wartortle",
+  "pagina_fisica": 23,
+  "linha": 1,
+  "coluna": 2,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "pokemon-go/16-wartortle",
+  "pagina_fisica": 23,
+  "linha": 1,
+  "coluna": 2,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "151/8-wartortle",
+  "pagina_fisica": 23,
+  "linha": 1,
+  "coluna": 3,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "hidden-fates/11-psyduck",
+  "pagina_fisica": 24,
+  "linha": 1,
+  "coluna": 1,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "astral-radiance/28-psyduck",
+  "pagina_fisica": 24,
+  "linha": 1,
+  "coluna": 2,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "151/54-psyduck",
+  "pagina_fisica": 24,
+  "linha": 1,
+  "coluna": 3,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "151/54-psyduck",
+  "pagina_fisica": 24,
+  "linha": 1,
+  "coluna": 3,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "call-of-legends/61-magikarp",
+  "pagina_fisica": 25,
+  "linha": 1,
+  "coluna": 1,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "evolutions/33-magikarp",
+  "pagina_fisica": 25,
+  "linha": 1,
+  "coluna": 2,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "pokemon-go/21-magikarp",
+  "pagina_fisica": 25,
+  "linha": 1,
+  "coluna": 3,
+  "acabamento": "Reverse holo"
+ },
+ {
+  "id": "scarlet-violet/44-magikarp",
+  "pagina_fisica": 25,
+  "linha": 1,
+  "coluna": 4,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "paldea-evolved/42-magikarp",
+  "pagina_fisica": 25,
+  "linha": 2,
+  "coluna": 1,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "151/129-magikarp",
+  "pagina_fisica": 25,
+  "linha": 2,
+  "coluna": 2,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "pokemon-go/23-lapras",
+  "pagina_fisica": 26,
+  "linha": 1,
+  "coluna": 1,
+  "acabamento": "A confirmar"
+ },
+ {
+  "id": "obsidian-flames/45-lapras",
+  "pagina_fisica": 26,
+  "linha": 1,
+  "coluna": 2,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "151/131-lapras",
+  "pagina_fisica": 26,
+  "linha": 1,
+  "coluna": 3,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "stellar-crown/31-lapras",
+  "pagina_fisica": 26,
+  "linha": 1,
+  "coluna": 4,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "paldean-fates/16-lapras",
+  "pagina_fisica": 26,
+  "linha": 2,
+  "coluna": 1,
+  "acabamento": "Reverse holo"
+ },
+ {
+  "id": "30th-celebration/17-lapras",
+  "pagina_fisica": 26,
+  "linha": 2,
+  "coluna": 2,
+  "acabamento": "A confirmar"
+ },
+ {
+  "id": "pokemon-go/24-articuno",
+  "pagina_fisica": 27,
+  "linha": 1,
+  "coluna": 1,
+  "acabamento": "A confirmar"
+ },
+ {
+  "id": "journey-together/32-articuno",
+  "pagina_fisica": 27,
+  "linha": 1,
+  "coluna": 2,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "30th-celebration/18-articuno",
+  "pagina_fisica": 27,
+  "linha": 1,
+  "coluna": 3,
+  "acabamento": "A confirmar"
+ },
+ {
+  "id": "phantasmal-flames/26-suicune",
+  "pagina_fisica": 28,
+  "linha": 1,
+  "coluna": 1,
+  "acabamento": "A confirmar"
+ },
+ {
+  "id": "prismatic-evolutions/24-suicune",
+  "pagina_fisica": 28,
+  "linha": 1,
+  "coluna": 2,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "pokemon-go/1-bulbasaur",
+  "pagina_fisica": 30,
+  "linha": 1,
+  "coluna": 1,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "151/1-bulbasaur",
+  "pagina_fisica": 30,
+  "linha": 1,
+  "coluna": 2,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "mega-evolution/1-bulbasaur",
+  "pagina_fisica": 30,
+  "linha": 1,
+  "coluna": 3,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "jp/mega-brave/1-bulbasaur",
+  "pagina_fisica": 30,
+  "linha": 1,
+  "coluna": 4,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "pokemon-go/2-ivysaur",
+  "pagina_fisica": 31,
+  "linha": 1,
+  "coluna": 1,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "151/2-ivysaur",
+  "pagina_fisica": 31,
+  "linha": 1,
+  "coluna": 2,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "mega-evolution/2-ivysaur",
+  "pagina_fisica": 31,
+  "linha": 1,
+  "coluna": 3,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "jp/mega-brave/2-ivysaur",
+  "pagina_fisica": 31,
+  "linha": 1,
+  "coluna": 4,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "silver-tempest/49-pikachu",
+  "pagina_fisica": 32,
+  "linha": 1,
+  "coluna": 1,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "paldea-evolved/62-pikachu",
+  "pagina_fisica": 32,
+  "linha": 1,
+  "coluna": 2,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "151/25-pikachu",
+  "pagina_fisica": 32,
+  "linha": 1,
+  "coluna": 3,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "ascended-heroes/55-pikachu",
+  "pagina_fisica": 32,
+  "linha": 1,
+  "coluna": 4,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "fates-collide/41-larvitar",
+  "pagina_fisica": 36,
+  "linha": 1,
+  "coluna": 1,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "fates-collide/40-larvitar",
+  "pagina_fisica": 36,
+  "linha": 1,
+  "coluna": 2,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "celestial-storm/74-larvitar",
+  "pagina_fisica": 36,
+  "linha": 1,
+  "coluna": 3,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "team-up/79-larvitar",
+  "pagina_fisica": 36,
+  "linha": 1,
+  "coluna": 4,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "pokemon-go/37-larvitar",
+  "pagina_fisica": 36,
+  "linha": 2,
+  "coluna": 1,
+  "acabamento": "Normal",
+  "nota": "Carta em português"
+ },
+ {
+  "id": "obsidian-flames/105-larvitar",
+  "pagina_fisica": 36,
+  "linha": 2,
+  "coluna": 2,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "paldea-evolved/110-larvitar",
+  "pagina_fisica": 36,
+  "linha": 2,
+  "coluna": 3,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "journey-together/80-larvitar",
+  "pagina_fisica": 36,
+  "linha": 2,
+  "coluna": 4,
+  "acabamento": "Reverse holo"
+ },
+ {
+  "id": "destined-rivals/94-team-rockets-larvitar",
+  "pagina_fisica": 36,
+  "linha": 3,
+  "coluna": 1,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "prismatic-evolutions/47-larvitar",
+  "pagina_fisica": 36,
+  "linha": 3,
+  "coluna": 2,
+  "acabamento": "Reverse holo"
+ },
+ {
+  "id": "prismatic-evolutions/47-larvitar",
+  "pagina_fisica": 36,
+  "linha": 3,
+  "coluna": 2,
+  "acabamento": "Reverse holo"
+ },
+ {
+  "id": "paradox-rift/175-snorlax-doll",
+  "pagina_fisica": 37,
+  "linha": 1,
+  "coluna": 1,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "surging-sparks/144-snorlax",
+  "pagina_fisica": 37,
+  "linha": 1,
+  "coluna": 2,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "twilight-masquerade/136-snorlax",
+  "pagina_fisica": 37,
+  "linha": 1,
+  "coluna": 3,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "perfect-order/63-snorlax",
+  "pagina_fisica": 37,
+  "linha": 1,
+  "coluna": 4,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "shining-fates/52-eevee",
+  "pagina_fisica": 38,
+  "linha": 1,
+  "coluna": 1,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "pokemon-go/54-eevee",
+  "pagina_fisica": 38,
+  "linha": 1,
+  "coluna": 2,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "151/133-eevee",
+  "pagina_fisica": 38,
+  "linha": 1,
+  "coluna": 3,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "twilight-masquerade/135-eevee",
+  "pagina_fisica": 38,
+  "linha": 1,
+  "coluna": 4,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "shrouded-fable/50-eevee",
+  "pagina_fisica": 38,
+  "linha": 2,
+  "coluna": 1,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "stellar-crown/113-eevee",
+  "pagina_fisica": 38,
+  "linha": 2,
+  "coluna": 2,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "obsidian-flames/166-eevee",
+  "pagina_fisica": 38,
+  "linha": 2,
+  "coluna": 3,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "prismatic-evolutions/74-eevee",
+  "pagina_fisica": 38,
+  "linha": 2,
+  "coluna": 4,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "30th-celebration/117-eevee",
+  "pagina_fisica": 38,
+  "linha": 3,
+  "coluna": 1,
+  "acabamento": "A confirmar"
+ },
+ {
+  "id": "obsidian-flames/86-espeon",
+  "pagina_fisica": 39,
+  "linha": 1,
+  "coluna": 1,
+  "acabamento": "A confirmar"
+ },
+ {
+  "id": "obsidian-flames/86-espeon",
+  "pagina_fisica": 39,
+  "linha": 1,
+  "coluna": 1,
+  "acabamento": "A confirmar"
+ },
+ {
+  "id": "30th-celebration/69-espeon",
+  "pagina_fisica": 39,
+  "linha": 1,
+  "coluna": 2,
+  "acabamento": "A confirmar"
+ },
+ {
+  "id": "obsidian-flames/130-umbreon",
+  "pagina_fisica": 40,
+  "linha": 1,
+  "coluna": 1,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "steam-siege/52-mankey",
+  "pagina_fisica": 46,
+  "linha": 1,
+  "coluna": 1,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "crimson-invasion/50-mankey",
+  "pagina_fisica": 46,
+  "linha": 1,
+  "coluna": 2,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "team-up/71-mankey",
+  "pagina_fisica": 46,
+  "linha": 1,
+  "coluna": 3,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "fusion-strike/133-mankey",
+  "pagina_fisica": 46,
+  "linha": 1,
+  "coluna": 4,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "battle-styles/66-mankey",
+  "pagina_fisica": 46,
+  "linha": 2,
+  "coluna": 1,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "battle-styles/66-mankey",
+  "pagina_fisica": 46,
+  "linha": 2,
+  "coluna": 1,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "scarlet-violet/107-mankey",
+  "pagina_fisica": 46,
+  "linha": 2,
+  "coluna": 2,
+  "acabamento": "Reverse holo"
+ },
+ {
+  "id": "paldea-evolved/106-mankey",
+  "pagina_fisica": 46,
+  "linha": 2,
+  "coluna": 3,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "paldea-evolved/106-mankey",
+  "pagina_fisica": 46,
+  "linha": 2,
+  "coluna": 3,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "151/56-mankey",
+  "pagina_fisica": 46,
+  "linha": 2,
+  "coluna": 4,
+  "acabamento": "Reverse holo"
+ },
+ {
+  "id": "pitch-black/42-mankey",
+  "pagina_fisica": 46,
+  "linha": 3,
+  "coluna": 1,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "jp/abyss-eye/40-mankey",
+  "pagina_fisica": 46,
+  "linha": 3,
+  "coluna": 2,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "destined-rivals/90-mankey",
+  "pagina_fisica": 46,
+  "linha": 3,
+  "coluna": 3,
+  "acabamento": "Reverse holo"
+ },
+ {
+  "id": "paldea-evolved/107-primeape",
+  "pagina_fisica": 47,
+  "linha": 1,
+  "coluna": 1,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "scarlet-violet/108-primeape",
+  "pagina_fisica": 47,
+  "linha": 1,
+  "coluna": 2,
+  "acabamento": "Reverse holo"
+ },
+ {
+  "id": "destined-rivals/91-primeape",
+  "pagina_fisica": 47,
+  "linha": 1,
+  "coluna": 3,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "pitch-black/43-primeape",
+  "pagina_fisica": 47,
+  "linha": 1,
+  "coluna": 4,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "pitch-black/43-primeape",
+  "pagina_fisica": 47,
+  "linha": 2,
+  "coluna": 1,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "jp/abyss-eye/41-primeape",
+  "pagina_fisica": 47,
+  "linha": 2,
+  "coluna": 2,
+  "acabamento": "Normal"
+ }
+]

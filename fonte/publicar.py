@@ -1,6 +1,6 @@
 """Gera os binders e copia-os para a raiz do repositório com o aviso de nova versão.
 Uso: python3 fonte/publicar.py ; depois git add, commit e push para main."""
-import time,sys,shutil
+import os,time,sys,shutil
 build=str(int(time.time()))
 snip='''<script>
 /* Aviso de nova versão */
@@ -35,8 +35,13 @@ AQUI=pathlib.Path(__file__).resolve().parent
 RAIZ=AQUI.parent
 BINDERS=(("pokedex/make_binder.py","pokedex/binder_pokedex.html","pokedex.html"),
          ("pokedex30/make_binder_30.py","pokedex30/binder_30_aniversario.html","30-aniversario.html"),
-         ("toploaders/make_binder_toploaders.py","toploaders/binder_toploaders.html","toploaders.html"))
+         ("toploaders/make_binder_toploaders.py","toploaders/binder_toploaders.html","toploaders.html"),
+         ("bulk2/make_binder_bulk2.py","bulk2/binder_bulk2.html","bulk-2.html"))
 for gerador,src,dst in BINDERS:
+    # Sem o catálogo, o Bulk 2.0 fica de fora e os outros binders publicam-se na mesma.
+    if dst=="bulk-2.html" and not (os.environ.get("BULK2_DADOS") or all((AQUI/"bulk2"/(n+"_bulk2.json")).is_file() for n in ("cards","tenho","paginas"))):
+        print("aviso: bulk-2.html não gerado, faltam dados em fonte/bulk2")
+        continue
     subprocess.run([sys.executable,str(AQUI/gerador)],check=True,stdout=subprocess.DEVNULL)
     s=open(AQUI/src,encoding="utf-8").read()
     assert s.count("</body>")==1, src
