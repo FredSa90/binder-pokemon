@@ -524,6 +524,21 @@ body.modo-binder.sob .arte .semImagem.texto small { font-size:8px; }
 body.modo-binder .branca { border:1px solid rgba(255,255,255,.16); box-shadow:inset 0 2px 8px rgba(0,0,0,.35); }
 body.modo-binder #geracoesLivro { display:none; }
 .amostra.a-vazia { background:rgba(255,255,255,.03); border:1px solid rgba(255,255,255,.3); }
+/* Bolsas vazias com "+" (só para o dono), lugar da carta e ordem das páginas */
+body.modo-binder .branca { position:relative; }
+.mais { position:absolute; inset:0; width:100%; background:transparent; border:0; border-radius:10px; color:var(--suave);
+  font-size:28px; font-weight:300; opacity:.4; }
+.mais:hover, .mais:focus-visible { opacity:1; color:var(--ouro); }
+.lugar { display:flex; flex-wrap:wrap; gap:8px 14px; }
+#dForm .lugar label { flex:1 1 130px; }
+.lugar .erro { flex:1 1 100%; margin:0; }
+.listaPaginas { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:6px; }
+.listaPaginas li { display:flex; align-items:center; gap:6px; border-bottom:1px solid var(--linha); padding-bottom:6px; }
+.listaPaginas .nomePagina { flex:1; min-width:0; }
+.listaPaginas small { display:block; color:var(--suave); overflow-wrap:anywhere; }
+.listaPaginas button { flex:none; min-height:36px; min-width:36px; }
+.vooNota { margin:0 0 8px; font-size:12px; color:var(--suave); }
+body.leitura :is(#mAcrescentar, #mRemover, #mOrdenar, .mais) { display:none !important; }
 </style>
 </head>
 <body>
@@ -562,6 +577,9 @@ body.modo-binder #geracoesLivro { display:none; }
   <button type="button" data-voo="vista" aria-expanded="false">Vista</button>
   <button type="button" id="abrirFiltros" data-voo="filtros" aria-expanded="false">Filtros</button>
   <button type="button" id="novaCarta">Adicionar carta</button>
+  <button type="button" id="mAcrescentar">Acrescentar página</button>
+  <button type="button" id="mRemover" data-voo="remover" aria-expanded="false">Remover página</button>
+  <button type="button" id="mOrdenar" data-voo="ordenar" aria-expanded="false">Ordenar páginas</button>
   <button type="button" data-voo="copias" aria-expanded="false">Cópias</button>
   <button type="button" id="menuSinc" data-voo="sinc" aria-expanded="false">Sincronização</button>
   <button type="button" data-voo="precos" aria-expanded="false">Sobre os preços</button>
@@ -584,6 +602,13 @@ body.modo-binder #geracoesLivro { display:none; }
       <button type="button" id="limpar">Limpar filtros</button>
     </div>
   </div>
+  </div>
+  <div data-parte="remover" class="hidden">
+    <p class="vooNota">Só é possível remover páginas vazias.</p>
+    <ul class="listaPaginas" id="listaRemover"></ul>
+  </div>
+  <div data-parte="ordenar" class="hidden">
+    <ul class="listaPaginas" id="listaOrdenar"></ul>
   </div>
   <div data-parte="copias" class="hidden">
     <div class="fila" id="copias">
@@ -680,6 +705,11 @@ body.modo-binder #geracoesLivro { display:none; }
         <p id="cAviso" role="status"></p>
         <button type="button" id="cIr" class="hidden"></button>
       </div>
+      <div class="lugar">
+        <label>Página<select id="cPagina"></select></label>
+        <label>Bolsa<select id="cBolsa"></select></label>
+        <p class="erro" id="eLugar" role="alert"></p>
+      </div>
       <details id="cDetalhes" open>
       <summary>Ver e corrigir os dados</summary>
       <div id="cCampos">
@@ -711,7 +741,7 @@ const SYNC = { owner: "FredSa90", repo: "binder-pokemon", branch: "dados", path:
 function limparMods(mod) {
   const limpo = {};
   if (mod && typeof mod === "object") {
-    for (const [k, t] of Object.entries(mod)) if (/^[opxch]:/.test(k) && Number.isFinite(t) && t > 0) limpo[k] = t;
+    for (const [k, t] of Object.entries(mod)) if (/^[opxchd]:/.test(k) && Number.isFinite(t) && t > 0) limpo[k] = t;
   }
   return limpo;
 }
@@ -768,6 +798,19 @@ const paraCarta = (m) => ({
 
 /* Estado guardado no navegador. Sem acesso ao armazenamento, a página continua a funcionar. */
 const idsBase = new Set(CARTAS.map((c) => c.id));
+/* Disposição guardada: ordem das páginas (identificadores estáveis: "p" as do ficheiro, "n" as novas,
+   "a" as abertas sozinhas) e lugar das cartas adicionadas, como [página, bolsa]. */
+function limparDisp(d) {
+  if (!d || typeof d !== "object" || !Array.isArray(d.ordem)) return null;
+  const ordem = [...new Set(d.ordem.filter((p) => typeof p === "string" && /^[pna]\d+$/.test(p)))].slice(0, 500);
+  if (!ordem.length) return null;
+  const pos = {}, dados = d.pos && typeof d.pos === "object" ? d.pos : {};
+  for (const k of Object.keys(dados).sort()) {
+    const v = dados[k];
+    if (/^u\d+$/.test(k) && Array.isArray(v) && ordem.includes(v[0]) && Number.isInteger(v[1]) && v[1] >= 1 && v[1] <= POR_PAGINA) pos[k] = [v[0], v[1]];
+  }
+  return { ordem, pos };
+}
 function limparEstado(dados) {
   const objeto = (o) => o && typeof o === "object" && !Array.isArray(o);
   if (!objeto(dados) || dados.binder !== CHAVE || !objeto(dados.owned)) return null;
@@ -787,6 +830,8 @@ function limparEstado(dados) {
   }
   const maior = Math.max(0, ...limpo.custom.map((m) => Number(m.id.slice(1))));
   limpo.mod = limparMods(dados.mod);
+  const disp = limparDisp(dados.disp);
+  if (disp) limpo.disp = disp;
   limpo.seq = Math.max(maior + 1, Number.isInteger(dados.seq) ? dados.seq : 1);
   for (const [k, v] of Object.entries(dados.owned)) if (v === true && (idsBase.has(k) || vistos.has(k))) limpo.owned[k] = true;
   return limpo;
@@ -815,7 +860,7 @@ function temChave() {
 const calcularModo = () => (location.protocol !== "http:" && location.protocol !== "https:") || (temChave() && !chaveRecusada && !chavePorValidar);
 let modoEdicao = calcularModo();
 const podeEditar = () => modoEdicao;
-const SINCRONIZADOS = ["owned", "pick", "extras", "custom", "mod", "seq", "historico", "posse"];
+const SINCRONIZADOS = ["owned", "pick", "extras", "custom", "mod", "seq", "historico", "posse", "disp"];
 const preferencias = () => Object.fromEntries(Object.entries(estado).filter(([k]) => !SINCRONIZADOS.includes(k)));
 /* Cópia local tal como estava: um visitante não lhe altera as marcas. */
 let guardado = null;
@@ -987,7 +1032,7 @@ function rotulo(v) {
   return (dir ? "Páginas " + esq + " e " + dir : "Página " + esq) + " de " + total;
 }
 
-/* As cartas adicionadas ficam numa secção final, "Extras". */
+/* As cartas adicionadas pertencem ao grupo "Extras". */
 function aplicarPersonalizadas() {
   for (const b of extras) { porChave.delete(b.chave); b.ui.raiz.remove(); }
   extras = estado.custom.map((m) => ({ chave: m.id, carta: paraCarta(m) }));
@@ -996,20 +1041,115 @@ function aplicarPersonalizadas() {
   montarSequencia();
 }
 
-/* A sequência tem 9 lugares por página; null é uma bolsa vazia. As cartas adicionadas
-   ocupam as primeiras bolsas vazias e, sem nenhuma livre, abrem páginas novas. */
+/* Identificadores das páginas pela ordem atual. */
+let paginasIds = [];
+/* A sequência tem 9 lugares por página; null é uma bolsa vazia. Sem disposição guardada vale a do
+   ficheiro. As cartas adicionadas sem lugar guardado, ou com o lugar já ocupado, vão para as
+   primeiras bolsas vazias e, sem nenhuma livre, abrem páginas novas. */
 function montarSequencia() {
-  sequencia = Array(PAGINAS * POR_PAGINA).fill(null);
-  for (const b of base) sequencia[(b.carta.pg - 1) * POR_PAGINA + b.carta.bo - 1] = b;
-  let livre = 0;
+  const d = estado.disp;
+  const ordem = d ? d.ordem.slice() : Array.from({ length: PAGINAS }, (_, i) => "p" + (i + 1));
+  for (const b of base) if (!ordem.includes("p" + b.carta.pg)) ordem.push("p" + b.carta.pg);
+  sequencia = Array(ordem.length * POR_PAGINA).fill(null);
+  const lugar = (pagina, bolsa) => ordem.indexOf(pagina) * POR_PAGINA + bolsa - 1;
+  for (const b of base) sequencia[lugar("p" + b.carta.pg, b.carta.bo)] = b;
+  const soltas = [];
   for (const b of extras) {
-    while (sequencia[livre]) livre++;
+    const p = d && d.pos[b.chave];
+    const i = p && ordem.includes(p[0]) ? lugar(p[0], p[1]) : -1;
+    if (i >= 0 && !sequencia[i]) sequencia[i] = b; else soltas.push(b);
+  }
+  let livre = 0, automatica = 1;
+  for (const b of soltas) {
+    while (livre < sequencia.length && sequencia[livre]) livre++;
+    if (livre === sequencia.length) {
+      while (ordem.includes("a" + automatica)) automatica++;
+      ordem.push("a" + automatica);
+      sequencia.push(...Array(POR_PAGINA).fill(null));
+    }
     sequencia[livre] = b;
   }
-  while (sequencia.length % POR_PAGINA) sequencia.push(null);
-  for (let i = 0; i < sequencia.length; i++) if (sequencia[i] === undefined) sequencia[i] = null;
+  paginasIds = ordem;
   ordemAlterada = true;
 }
+
+/* A disposição que está no ecrã, pronta a alterar. */
+function copiaDisposicao() {
+  const pos = {};
+  for (const b of extras) {
+    const i = sequencia.indexOf(b);
+    if (i >= 0) pos[b.chave] = [paginasIds[Math.floor(i / POR_PAGINA)], i % POR_PAGINA + 1];
+  }
+  return { ordem: paginasIds.slice(), pos };
+}
+const novaPaginaId = () => "n" + (Date.now() * 1000 + Math.floor(Math.random() * 1000));
+const cartasDaPagina = (i) => sequencia.slice(i * POR_PAGINA, (i + 1) * POR_PAGINA).filter(Boolean);
+function mudarDisposicao(alterar) {
+  if (!podeEditar()) return;
+  const d = copiaDisposicao();
+  alterar(d);
+  estado.disp = limparDisp(d);
+  montarSequencia();
+  gravar();
+  aplicar();
+}
+function resumoPagina(i) {
+  const cartas = cartasDaPagina(i);
+  if (!cartas.length) return "Vazia";
+  const nomes = cartas.slice(0, 3).map((b) => b.carta.n).join(", ");
+  return cartas.length > 3 ? nomes + " e mais " + (cartas.length - 3) : nomes;
+}
+function linhaPagina(i, botoes) {
+  const li = el("li"), nome = el("div", "nomePagina", "Página " + (i + 1));
+  nome.append(el("small", "", resumoPagina(i)));
+  li.append(nome, ...botoes);
+  return li;
+}
+function botaoPagina(texto, descricao, acao) {
+  const e = el("button", "", texto);
+  e.type = "button";
+  e.setAttribute("aria-label", descricao);
+  e.onclick = acao;
+  return e;
+}
+function acrescentarPagina() {
+  if (!podeEditar()) return;
+  fecharMenu();
+  $("limpar").onclick();
+  mudarDisposicao((d) => d.ordem.push(novaPaginaId()));
+  irPagina(totalPaginas());
+  $("aviso").textContent = "Página " + paginasIds.length + " acrescentada no fim.";
+}
+function listarRemover() {
+  const vazias = paginasIds.map((_, i) => i).filter((i) => !cartasDaPagina(i).length);
+  $("listaRemover").replaceChildren(...vazias.map((i) => linhaPagina(i, [botaoPagina("Remover", "Remover a página " + (i + 1), () => {
+    const id = paginasIds[i];
+    mudarDisposicao((d) => { d.ordem = d.ordem.filter((p) => p !== id); });
+    listarRemover();
+    posicionar();
+  })])));
+  if (!vazias.length) $("listaRemover").append(el("li", "", "Não há páginas vazias."));
+}
+function moverPagina(i, sentido) {
+  const j = i + sentido;
+  if (j < 0 || j >= paginasIds.length) return;
+  mudarDisposicao((d) => { [d.ordem[i], d.ordem[j]] = [d.ordem[j], d.ordem[i]]; });
+  listarOrdenar();
+  /* O foco acompanha a página que se moveu. */
+  const botoes = $("listaOrdenar").children[j].querySelectorAll("button");
+  const alvo = botoes[sentido < 0 ? 0 : 1];
+  (alvo.disabled ? botoes[sentido < 0 ? 1 : 0] : alvo).focus();
+}
+function listarOrdenar() {
+  $("listaOrdenar").replaceChildren(...paginasIds.map((_, i) => {
+    const subir = botaoPagina("▲", "Subir a página " + (i + 1), () => moverPagina(i, -1));
+    const descer = botaoPagina("▼", "Descer a página " + (i + 1), () => moverPagina(i, 1));
+    subir.disabled = i === 0;
+    descer.disabled = i === paginasIds.length - 1;
+    return linhaPagina(i, [subir, descer]);
+  }));
+}
+
 /* Cartas pela ordem das bolsas. */
 const doBinder = () => sequencia.filter(Boolean);
 function posicao(b) {
@@ -1052,8 +1192,23 @@ function aplicar() {
 function montarFolha(pagina, primeiraBranca) {
   const folha = lista().slice((pagina - 1) * POR_PAGINA, pagina * POR_PAGINA);
   let b = primeiraBranca;
-  while (folha.length < POR_PAGINA) folha.push(null);
-  return folha.map((x) => (x ? x.ui.raiz : brancas[b++]));
+  return Array.from({ length: POR_PAGINA }, (_, i) => {
+    if (folha[i]) return folha[i].ui.raiz;
+    const vazia = brancas[b++];
+    /* Com filtros os espaços do fim não são bolsas do binder. */
+    if (!filtrosAtivos && podeEditar()) vazia.append(botaoMais(pagina, i + 1));
+    return vazia;
+  });
+}
+function botaoMais(pagina, bolsa) {
+  const e = el("button", "mais", "+");
+  e.type = "button";
+  e.dataset.acao = "mais";
+  e.dataset.pagina = paginasIds[pagina - 1];
+  e.dataset.bolsa = bolsa;
+  e.title = "Adicionar carta nesta bolsa";
+  e.setAttribute("aria-label", "Adicionar carta na página " + pagina + ", bolsa " + bolsa);
+  return e;
 }
 
 function animar(sentido) {
@@ -1073,6 +1228,7 @@ function paginar() {
   if (binder && estado.pagina > total) { estado.pagina = total; gravar(); }
 
   const v = vistaAtualDoEstado();
+  for (const e of brancas) e.replaceChildren();
   const { esq, dir } = binder ? paginasDaVista(v) : { esq: null, dir: null };
   const folhaEsq = !binder ? filtradas.map((b) => b.ui.raiz) : esq ? montarFolha(esq, 0) : [];
   const folhaDir = dir ? montarFolha(dir, POR_PAGINA) : [];
@@ -1398,10 +1554,12 @@ function cartaDoMonte(c, i) {
 }
 /* Só mexe no que mudou. */
 function atualizarPilha() {
-  base.forEach((b, i) => {
+  const cartas = todas();
+  for (const [chave, m] of monte) if (!cartas.some((b) => b.chave === chave && b.carta.img === m.img && b.carta.n === m.nome)) { m.d.remove(); monte.delete(chave); }
+  cartas.forEach((b, i) => {
     let m = monte.get(b.chave);
     if (!m) {
-      m = cartaDoMonte(b.carta, i);
+      m = { ...cartaDoMonte(b.carta, i), img: b.carta.img, nome: b.carta.n };
       monte.set(b.chave, m);
       $("pilha").append(m.d);
     }
@@ -1461,7 +1619,7 @@ function gerir(c) {
     return e;
   };
   const normal = () => {
-    caixa.replaceChildren(botao("Editar", () => abrirFormulario(c.id)), botao("Remover", () => {
+    caixa.replaceChildren(botao("Editar", () => abrirFormulario(c.id)), botao("Mover", () => { abrirFormulario(c.id); $("cPagina").focus(); }), botao("Remover", () => {
       caixa.replaceChildren(el("span", "", "Remover esta carta?"), botao("Confirmar", () => remover(c.id)), botao("Cancelar", normal));
       caixa.querySelector("button").focus();
     }));
@@ -1472,6 +1630,8 @@ function gerir(c) {
 
 function remover(id) {
   if (!podeEditar()) return;
+  /* As outras cartas adicionadas ficam onde estão. */
+  if (extras.some((b) => b.chave !== id && !(estado.disp && estado.disp.pos[b.chave]))) estado.disp = limparDisp(copiaDisposicao());
   estado.custom = estado.custom.filter((x) => x.id !== id);
   delete estado.owned[id];
   $("dialogo").close();
@@ -1598,12 +1758,18 @@ function irParaBolsa(c) {
 
 function aplicarLigacao(info) {
   if (info.erro) { $("cAviso").textContent = info.erro; return; }
-  if (info.carta && !formulario.id) { irParaBolsa(info.carta); return; }
   const c = info.carta;
+  const repetida = c && !formulario.id ? porChave.get(c.id) : null;
+  $("cIr").classList.toggle("hidden", !repetida);
+  if (repetida) {
+    $("cIr").textContent = "Ver a que já está no binder";
+    $("cIr").onclick = () => irParaBolsa(c);
+  }
   formulario.palpite = c ? "" : palpiteImagem(info.codigo, info.numero);
   preencher(c ? { cNome: c.n, cColecao: c.c, cCodigo: c.cc, cNumero: c.num, cPreco: precoTexto(c.p), cImg: c.img, cUrl: info.url }
     : { cNome: info.nome, cColecao: info.colecao, cCodigo: info.codigo, cNumero: info.numero, cPreco: "", cImg: formulario.palpite, cUrl: info.url });
-  $("cAviso").textContent = c ? "Carta reconhecida: dados preenchidos automaticamente." : "O preço não vem na ligação: preencha se quiser.";
+  $("cAviso").textContent = repetida ? "Esta carta já está no binder (" + posicao(repetida) + "). Ao guardar, acrescenta outra."
+    : c ? "Carta reconhecida: dados preenchidos automaticamente." : "O preço não vem na ligação: preencha se quiser.";
   for (const e of ["eNome", "ePreco", "eImg", "eUrl"]) $(e).textContent = "";
   $("cDetalhes").open = !$("cNome").value || !$("cPreco").value;
   previa();
@@ -1630,11 +1796,39 @@ function previa() {
   caixa.replaceChildren(img);
 }
 
-function abrirFormulario(id) {
+/* Bolsas livres de uma página, contando a da própria carta que se está a mover. */
+const bolsasLivres = (i, propria) => Array.from({ length: POR_PAGINA }, (_, k) => k + 1)
+  .filter((n) => { const b = sequencia[i * POR_PAGINA + n - 1]; return !b || b.chave === propria; });
+function lugarDe(chave) {
+  const i = sequencia.findIndex((b) => b && b.chave === chave);
+  return i < 0 ? null : { pagina: paginasIds[Math.floor(i / POR_PAGINA)], bolsa: i % POR_PAGINA + 1 };
+}
+function preencherBolsas(bolsa) {
+  const id = $("cPagina").value;
+  const livres = bolsasLivres(id === "nova" ? paginasIds.length : paginasIds.indexOf(id), formulario && formulario.id);
+  $("cBolsa").replaceChildren(...livres.map((n) => new Option("Bolsa " + n, n)));
+  if (livres.includes(bolsa)) $("cBolsa").value = bolsa;
+}
+function preencherLugares(escolhido) {
+  const propria = formulario.id;
+  const opcoes = paginasIds.map((id, i) => [id, i]).filter(([, i]) => bolsasLivres(i, propria).length)
+    .map(([id, i]) => new Option("Página " + (i + 1), id));
+  if (!opcoes.length) opcoes.push(new Option("Página nova, no fim", "nova"));
+  $("cPagina").replaceChildren(...opcoes);
+  /* Por omissão, a primeira bolsa vazia. */
+  if (escolhido && opcoes.some((o) => o.value === escolhido.pagina)) $("cPagina").value = escolhido.pagina;
+  preencherBolsas(escolhido && escolhido.bolsa);
+}
+
+function abrirFormulario(id, onde) {
   if (!podeEditar()) return;
+  if (!id) aberta = null;
   const m = id && estado.custom.find((x) => x.id === id);
   formulario = { id: id || null, palpite: "" };
   controlosDialogo("formulario");
+  preencherLugares(id ? lugarDe(id) : onde);
+  $("eLugar").textContent = "";
+  $("cIr").classList.add("hidden");
   $("dTitulo").textContent = m ? "Editar carta" : "Adicionar carta";
   preencher({
     cNome: m ? m.nome : "", cColecao: m ? m.colecao : "", cCodigo: m ? m.codigo : "", cNumero: m ? m.numero : "",
@@ -1667,10 +1861,26 @@ function guardarFormulario(ev) {
   }
 
   const antiga = formulario.id && estado.custom.find((x) => x.id === formulario.id);
+  let pagina = $("cPagina").value;
+  const bolsa = Number($("cBolsa").value);
+  const livre = pagina === "nova" || (paginasIds.includes(pagina) && bolsasLivres(paginasIds.indexOf(pagina), formulario.id).includes(bolsa));
+  if (!livre) {
+    preencherLugares();
+    $("eLugar").textContent = "Essa bolsa já não está livre. Escolha outra.";
+    return;
+  }
   const m = limparPersonalizada({
     id: antiga ? antiga.id : novoId(), nome: valor("cNome"), colecao: valor("cColecao"), codigo: valor("cCodigo"),
     numero: valor("cNumero"), preco: preco ? Number(preco.replace(",", ".")) : null, img: valor("cImg"), url: valor("cUrl"),
   });
+  const anterior = antiga && lugarDe(antiga.id);
+  /* A disposição só muda (e ganha nova data) quando a carta é nova ou muda de bolsa. */
+  if (!anterior || anterior.pagina !== pagina || anterior.bolsa !== bolsa) {
+    const d = copiaDisposicao();
+    if (pagina === "nova") { pagina = novaPaginaId(); d.ordem.push(pagina); }
+    d.pos[m.id] = [pagina, bolsa];
+    estado.disp = limparDisp(d);
+  }
   if (antiga) estado.custom[estado.custom.indexOf(antiga)] = m;
   else { estado.seq++; estado.custom.push(m); estado.owned[m.id] = true; }
   formulario = null;
@@ -1678,6 +1888,7 @@ function guardarFormulario(ev) {
   gravar();
   aplicar();
   aberta = porChave.get(m.id);
+  if (!filtrosAtivos) irPagina(paginaDe(aberta));
   desenharDialogo();
   $("dFechar").focus();
 }
@@ -1826,6 +2037,7 @@ $("limpar").onclick = () => {
 document.querySelector("main").addEventListener("click", (ev) => {
   const botao = ev.target.closest("button[data-acao]");
   if (!botao) return;
+  if (botao.dataset.acao === "mais") { abrirFormulario(null, { pagina: botao.dataset.pagina, bolsa: Number(botao.dataset.bolsa) }); return; }
   const b = porChave.get(botao.closest(".bolsa").dataset.chave);
   if (botao.dataset.acao === "estado") { alternar(b); return; }
   aberta = b;
@@ -1835,6 +2047,10 @@ document.querySelector("main").addEventListener("click", (ev) => {
 $("dEstado").onclick = () => alternar(aberta);
 $("menuLimpar").onclick = () => $("limpar").onclick();
 $("novaCarta").onclick = () => { fecharMenu(); abrirFormulario(null); };
+$("cPagina").addEventListener("change", () => preencherBolsas());
+$("mAcrescentar").onclick = acrescentarPagina;
+$("mRemover").onclick = () => { abrirVoo($("mRemover")); listarRemover(); posicionar(); };
+$("mOrdenar").onclick = () => { abrirVoo($("mOrdenar")); listarOrdenar(); posicionar(); };
 $("dForm").addEventListener("submit", guardarFormulario);
 $("cCancelar").onclick = fecharFormulario;
 $("cImg").addEventListener("input", previa);
@@ -1902,10 +2118,12 @@ function elementos(e) {
   for (const [k, v] of Object.entries(e.extras || {})) itens.set("x:" + k, { card: v.card, owned: v.owned });
   for (const m of e.custom) itens.set("c:" + m.id, m);
   for (const h of e.historico) itens.set("h:" + semanaIso(h.date), { date: h.date, value: h.value });
+  /* A disposição vai inteira: vence a alteração mais recente. */
+  if (e.disp) itens.set("d:disp", e.disp);
   return itens;
 }
 /* Forma de comparar dois valores. Num ponto do gráfico só conta o valor. */
-const assinar = (chave, v) => JSON.stringify(chave.startsWith("h:") && v ? [v.value, v.sem] : v);
+const assinar = (chave, v) => JSON.stringify(chave.startsWith("h:") && v ? [v.value, v.sem] : chave.startsWith("d:") && v ? limparDisp(v) : v);
 const assinaturas = (e) => new Map([...elementos(e)].map(([k, v]) => [k, assinar(k, v)]));
 
 /* Cartas criadas antes da sincronização tinham ids "u1", "u2", iguais em aparelhos diferentes.
@@ -2032,7 +2250,7 @@ function juntar(remoto) {
   const final = new Map(), horas = {};
   let mudaLocal = false, enviar = false;
   for (const k of new Set([...locais.keys(), ...Object.keys(mods), ...Object.keys(remoto)])) {
-    if (!/^[opxch]:/.test(k)) continue;
+    if (!/^[opxchd]:/.test(k)) continue;
     const temLocal = locais.has(k) || Boolean(mods[k]);
     const aqui = temLocal ? { t: mods[k] || 0, v: locais.has(k) ? locais.get(k) : null } : null;
     const r = remoto[k];
@@ -2059,6 +2277,7 @@ function adotar({ final, horas, mudaLocal }) {
   estado.mod = mods;
   if (!mudaLocal) { gravar(); return; }
   const novo = { ...estado, owned: {}, custom: [], historico: [], mod: horas };
+  delete novo.disp;
   if (estado.pick) Object.assign(novo, { pick: {}, extras: {} });
   for (const k of [...final.keys()].sort()) {
     const tipo = k[0], id = k.slice(2), v = final.get(k);
@@ -2067,6 +2286,7 @@ function adotar({ final, horas, mudaLocal }) {
     else if (tipo === "x" && novo.extras) novo.extras[id] = v;
     else if (tipo === "c") novo.custom.push(v);
     else if (tipo === "h") novo.historico.push(v);
+    else if (tipo === "d") novo.disp = v;
   }
   const limpo = limparEstado(novo);
   if (!limpo) return;
@@ -2096,6 +2316,7 @@ function estadoDeLeitura(itens) {
       else if (tipo === "x" && novo.extras) novo.extras[id] = v;
       else if (tipo === "c") novo.custom.push(v);
       else if (tipo === "h") novo.historico.push(v);
+      else if (tipo === "d") novo.disp = v;
     }
   }
   return limparEstado(novo);
@@ -2120,10 +2341,11 @@ function pintarModo() {
   $("seloLeitura").classList.toggle("hidden", !leitura);
   $("sincExplica").classList.toggle("hidden", !leitura);
   $("menuSinc").textContent = leitura ? "Editar (dono)" : "Sincronização";
-  for (const id of ["dEstado", "dTrocar", "dRetirar", "dAdicionar", "novaCarta", "importar", "repor", "reporSim"]) if ($(id)) $(id).disabled = leitura;
+  for (const id of ["dEstado", "dTrocar", "dRetirar", "dAdicionar", "novaCarta", "mAcrescentar", "mRemover", "mOrdenar", "importar", "repor", "reporSim"]) if ($(id)) $(id).disabled = leitura;
   for (const e of document.querySelectorAll(".bolsa.livre")) e.dataset.carta = "";
 }
 function fecharJanela() {
+  if (itemAberto && ["mRemover", "mOrdenar"].includes(itemAberto.id)) fecharVoo();
   if ($("dialogo").open) $("dialogo").close();
   aberta = null;
   formulario = null;

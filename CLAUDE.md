@@ -43,8 +43,9 @@ O GitHub Pages demora cerca de um minuto. As páginas abertas mostram "Nova vers
 
 ## Binder Toploaders
 
-- Disposição fixa: `fonte/toploaders/disposicao.json` diz que carta está em cada página e bolsa (1 a 9, por linhas; `null` é bolsa vazia). O identificador de cada carta é a posição (`tl-pagina-bolsa`), por isso mover uma carta move também a marca.
-- Todas as cartas contam como "Tenho" até o dono as desmarcar. As cartas adicionadas na página ocupam a primeira bolsa vazia.
+- Disposição fixa: `fonte/toploaders/disposicao.json` diz que carta está em cada página e bolsa (1 a 9, por linhas; `null` é bolsa vazia). O identificador de cada carta é a posição (`tl-pagina-bolsa`), e é um rótulo estável de origem: mudar a carta de bolsa em `disposicao.json` muda o identificador e a marca não a acompanha. A posição que se vê vem da disposição guardada no estado.
+- Todas as cartas contam como "Tenho" até o dono as desmarcar. O dono adiciona cartas pelo "+" de cada bolsa vazia ou pelo Menu (escolhe página e bolsa), e pode movê-las e removê-las.
+- Páginas: o Menu tem "Acrescentar página", "Remover página" (só vazias) e "Ordenar páginas". A disposição (`estado.disp`: `ordem` com identificadores de página `p1`... do ficheiro, `n...` novas, `a...` automáticas, e `pos` das cartas adicionadas) fica em `localStorage` e em `sync/toploaders.json` (item `d:disp`); vence inteira a alteração mais recente, as marcas juntam por item. Sem `disp` vale o ficheiro. Uma página nova em `disposicao.json` com cartas aparece no fim.
 - Dados: `python3 fonte/toploaders/juntar.py` junta os `dados_collectholo_*.json` em `cards_toploaders.json` por página e bolsa. Depois publicar. A data dos preços é `DATA_PRECOS` no gerador.
 - Em `cards_toploaders.json`, `pagina` é a página do binder e a ligação da carta está em `ligacao`.
 
