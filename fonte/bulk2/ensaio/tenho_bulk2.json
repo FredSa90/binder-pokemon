@@ -1,0 +1,317 @@
+[
+ {
+  "id": "/dragon-frontiers/1-charmander",
+  "pagina_fisica": 2,
+  "linha": 1,
+  "coluna": 1,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "/surging-sparks/2-charmander",
+  "pagina_fisica": 2,
+  "linha": 1,
+  "coluna": 2,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "/vivid-voltage/3-charmander",
+  "pagina_fisica": 2,
+  "linha": 1,
+  "coluna": 3,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "/expedition/4-charmander",
+  "pagina_fisica": 2,
+  "linha": 1,
+  "coluna": 4,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "/151/5-charmander",
+  "pagina_fisica": 2,
+  "linha": 2,
+  "coluna": 1,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "/hidden-fates/6-charmander",
+  "pagina_fisica": 2,
+  "linha": 2,
+  "coluna": 2,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "/jungle/7-charmander",
+  "pagina_fisica": 2,
+  "linha": 2,
+  "coluna": 3,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "/obsidian-flames/8-charmander",
+  "pagina_fisica": 2,
+  "linha": 2,
+  "coluna": 4,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "/xy-evolutions/9-charmander",
+  "pagina_fisica": 2,
+  "linha": 3,
+  "coluna": 1,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "/base-set/10-charmander",
+  "pagina_fisica": 2,
+  "linha": 3,
+  "coluna": 2,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "/pokemon-go/11-charmander",
+  "pagina_fisica": 2,
+  "linha": 3,
+  "coluna": 3,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "/dragon-frontiers/12-charmander",
+  "pagina_fisica": 2,
+  "linha": 3,
+  "coluna": 4,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "/surging-sparks/13-charmander",
+  "pagina_fisica": 2,
+  "linha": 1,
+  "coluna": 1,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "/vivid-voltage/14-charmander",
+  "pagina_fisica": 2,
+  "linha": 1,
+  "coluna": 2,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "/expedition/15-charmander",
+  "pagina_fisica": 2,
+  "linha": 1,
+  "coluna": 3,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "/dragon-frontiers/1-charmeleon",
+  "pagina_fisica": 3,
+  "linha": 1,
+  "coluna": 1,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "/surging-sparks/2-charmeleon",
+  "pagina_fisica": 3,
+  "linha": 1,
+  "coluna": 2,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "/vivid-voltage/3-charmeleon",
+  "pagina_fisica": 3,
+  "linha": 1,
+  "coluna": 3,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "/expedition/4-charmeleon",
+  "pagina_fisica": 3,
+  "linha": 1,
+  "coluna": 4,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "/151/5-charmeleon",
+  "pagina_fisica": 3,
+  "linha": 2,
+  "coluna": 1,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "/hidden-fates/6-charmeleon",
+  "pagina_fisica": 3,
+  "linha": 2,
+  "coluna": 2,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "/jungle/7-charmeleon",
+  "pagina_fisica": 3,
+  "linha": 2,
+  "coluna": 3,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "/obsidian-flames/8-charmeleon",
+  "pagina_fisica": 3,
+  "linha": 2,
+  "coluna": 4,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "/xy-evolutions/9-charmeleon",
+  "pagina_fisica": 3,
+  "linha": 3,
+  "coluna": 1,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "/base-set/10-charmeleon",
+  "pagina_fisica": 3,
+  "linha": 3,
+  "coluna": 2,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "/pokemon-go/11-charmeleon",
+  "pagina_fisica": 3,
+  "linha": 3,
+  "coluna": 3,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "/dragon-frontiers/1-vulpix",
+  "pagina_fisica": 4,
+  "linha": 1,
+  "coluna": 1,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "/surging-sparks/2-vulpix",
+  "pagina_fisica": 4,
+  "linha": 1,
+  "coluna": 2,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "/vivid-voltage/3-vulpix",
+  "pagina_fisica": 4,
+  "linha": 1,
+  "coluna": 3,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "/expedition/4-vulpix",
+  "pagina_fisica": 4,
+  "linha": 1,
+  "coluna": 4,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "/151/5-vulpix",
+  "pagina_fisica": 4,
+  "linha": 2,
+  "coluna": 1,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "/hidden-fates/6-vulpix",
+  "pagina_fisica": 4,
+  "linha": 2,
+  "coluna": 2,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "/jungle/7-vulpix",
+  "pagina_fisica": 4,
+  "linha": 2,
+  "coluna": 3,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "/obsidian-flames/8-vulpix",
+  "pagina_fisica": 4,
+  "linha": 2,
+  "coluna": 4,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "/xy-evolutions/9-vulpix",
+  "pagina_fisica": 4,
+  "linha": 3,
+  "coluna": 1,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "/base-set/10-vulpix",
+  "pagina_fisica": 4,
+  "linha": 3,
+  "coluna": 2,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "/pokemon-go/11-vulpix",
+  "pagina_fisica": 4,
+  "linha": 3,
+  "coluna": 3,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "/dragon-frontiers/1-growlithe",
+  "pagina_fisica": 6,
+  "linha": 1,
+  "coluna": 1,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "/surging-sparks/2-growlithe",
+  "pagina_fisica": 6,
+  "linha": 1,
+  "coluna": 2,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "/vivid-voltage/3-growlithe",
+  "pagina_fisica": 6,
+  "linha": 1,
+  "coluna": 3,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "/dragon-frontiers/1-pikachu",
+  "pagina_fisica": 7,
+  "linha": 1,
+  "coluna": 1,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "/surging-sparks/2-pikachu",
+  "pagina_fisica": 7,
+  "linha": 1,
+  "coluna": 2,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "/vivid-voltage/3-pikachu",
+  "pagina_fisica": 7,
+  "linha": 1,
+  "coluna": 3,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "/expedition/4-pikachu",
+  "pagina_fisica": 7,
+  "linha": 1,
+  "coluna": 4,
+  "acabamento": "Normal"
+ },
+ {
+  "id": "/dragon-frontiers/1-charmander",
+  "pagina_fisica": 2,
+  "linha": 1,
+  "coluna": 2,
+  "acabamento": "Normal"
+ }
+]

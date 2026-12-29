@@ -422,8 +422,8 @@ body.lateral main { margin-left:var(--painel-largura); }
 body.lateral header { position:fixed; top:0; bottom:0; left:0; width:var(--painel-largura); overflow:hidden; display:flex; flex-direction:column;
   gap:8px; border-bottom:0; border-right:1px solid var(--linha); padding:10px 10px calc(8px + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left)); }
 body.lateral header > * { flex:none; }
-body.lateral nav.troca { margin-left:0 !important; }
-body.lateral nav.troca a { padding:4px 8px !important; font-size:12px; }
+body.lateral nav.troca { margin-left:0 !important; display:grid !important; grid-template-columns:1fr 1fr; width:100%; }
+body.lateral nav.troca a { padding:3px 4px !important; font-size:11.5px; text-align:center; white-space:nowrap; }
 body.lateral #bMenu { flex:1 1 100%; }
 body.lateral #resumo { display:block; margin:0; }
 body.lateral .linha { height:22px; border-bottom:1px solid rgba(255,255,255,.08); }
@@ -503,7 +503,7 @@ body.leitura :is(#mAcrescentar, #mRemover, #mOrdenar, .mais) { display:none !imp
 <header id="cabecalho">
   <div class="cimo">
     <h1>Binders</h1>
-    <nav class="troca" aria-label="Escolher binder" style="display:inline-flex;flex-wrap:wrap;gap:4px;margin-left:8px"><a href="pokedex.html" style="padding:6px 12px;border-radius:8px;text-decoration:none;font-weight:600;border:1px solid #2a2f3a;color:#e8eaf0;background:transparent">Pokédex</a><a href="30-aniversario.html" style="padding:6px 12px;border-radius:8px;text-decoration:none;font-weight:600;border:1px solid #2a2f3a;color:#e8eaf0;background:transparent">30.º Aniversário</a><a href="toploaders.html" aria-current="page" style="padding:6px 12px;border-radius:8px;text-decoration:none;font-weight:600;border:1px solid #f2c14e;color:#111;background:#f2c14e">Toploaders</a></nav>
+    <nav class="troca" aria-label="Escolher binder" style="display:inline-flex;flex-wrap:wrap;gap:4px;margin-left:8px"><a href="pokedex.html" style="padding:6px 12px;border-radius:8px;text-decoration:none;font-weight:600;border:1px solid #2a2f3a;color:#e8eaf0;background:transparent">Pokédex</a><a href="30-aniversario.html" style="padding:6px 12px;border-radius:8px;text-decoration:none;font-weight:600;border:1px solid #2a2f3a;color:#e8eaf0;background:transparent">30.º Aniversário</a><a href="toploaders.html" aria-current="page" style="padding:6px 12px;border-radius:8px;text-decoration:none;font-weight:600;border:1px solid #f2c14e;color:#111;background:#f2c14e">Toploaders</a><a href="bulk-2.html" style="padding:6px 12px;border-radius:8px;text-decoration:none;font-weight:600;border:1px solid #2a2f3a;color:#e8eaf0;background:transparent">Bulk 2.0</a></nav>
     <script>try{localStorage.setItem("binder-ultimo","toploaders.html")}catch(e){}</script>
   </div>
   <div class="menuFila">
@@ -691,7 +691,7 @@ body.leitura :is(#mAcrescentar, #mRemover, #mOrdenar, .mais) { display:none !imp
 "use strict";
 const CARTAS = [{"id":"tl-1-4","s":"Toploaders","g":"Página 1","n":"Raikou","c":"30th Celebration Classic Collection","cc":"","num":"50/185","p":9.0,"r":"Classic Collection","img":"https://images.collectholo.com/product/cards/cel30cc-50--transparent-20261127-ebbea1cc479bae82/small.webp","url":"https://www.collectholo.com/30th-celebration-classic-collection/50-raikou","pg":1,"bo":4,"lg":"EN","ref":"Amazing Rare, 110 HP, Amazing Shot, com selo 30 anos (30th Celebration)"},{"id":"tl-1-5","s":"Toploaders","g":"Página 1","n":"Shining Celebi","c":"30th Celebration Classic Collection","cc":"","num":"106/105","p":17.22,"r":"Classic Collection","img":"https://images.collectholo.com/product/cards/cel30cc-106-nde--transparent-20261127-202d32a0959fa860/small.webp","url":"https://www.collectholo.com/30th-celebration-classic-collection/106-shining-celebi","pg":1,"bo":5,"lg":"EN","ref":"50 HP, com selo 30 anos (30th Celebration)"},{"id":"tl-1-6","s":"Toploaders","g":"Página 1","n":"Dark Tyranitar","c":"30th Celebration Classic Collection","cc":"","num":"19/109","p":4.5,"r":"Classic Collection","img":"https://images.collectholo.com/product/cards/cel30cc-19--transparent-20261127-9e041e1109c630ed/small.webp","url":"https://www.collectholo.com/30th-celebration-classic-collection/19-dark-tyranitar","pg":1,"bo":6,"lg":"EN","ref":"120 HP, com selo 30 anos (30th Celebration)"},{"id":"tl-2-1","s":"Toploaders","g":"Página 2","n":"Flareon ex","c":"Prismatic Evolutions","cc":"","num":"14/131","p":3.0,"r":"Double Rare","img":"https://images.collectholo.com/product/cards/sv8pt5-14/small.webp","url":"https://www.collectholo.com/prismatic-evolutions/14-flareon-ex","pg":2,"bo":1,"lg":"EN","ref":"Prismatic Evolutions, SIR, 146/131"},{"id":"tl-2-2","s":"Toploaders","g":"Página 2","n":"Jolteon ex","c":"Prismatic Evolutions","cc":"","num":"30/131","p":2.6,"r":"Double Rare","img":"https://images.collectholo.com/product/cards/sv8pt5-30/small.webp","url":"https://www.collectholo.com/prismatic-evolutions/30-jolteon-ex","pg":2,"bo":2,"lg":"EN","ref":"Prismatic Evolutions, SIR, 153/131"},{"id":"tl-2-3","s":"Toploaders","g":"Página 2","n":"Vaporeon ex","c":"Prismatic Evolutions","cc":"","num":"23/131","p":2.0,"r":"Double Rare","img":"https://images.collectholo.com/product/cards/sv8pt5-23/small.webp","url":"https://www.collectholo.com/prismatic-evolutions/23-vaporeon-ex","pg":2,"bo":3,"lg":"EN","ref":"Prismatic Evolutions, SIR, 149/131"},{"id":"tl-2-4","s":"Toploaders","g":"Página 2","n":"Umbreon ex","c":"Prismatic Evolutions","cc":"","num":"60/131","p":5.0,"r":"Double Rare","img":"https://images.collectholo.com/product/cards/sv8pt5-60/small.webp","url":"https://www.collectholo.com/prismatic-evolutions/60-umbreon-ex","pg":2,"bo":4,"lg":"EN","ref":"Prismatic Evolutions, SIR, 161/131"},{"id":"tl-2-6","s":"Toploaders","g":"Página 2","n":"Espeon ex","c":"Prismatic Evolutions","cc":"","num":"34/131","p":3.0,"r":"Double Rare","img":"https://images.collectholo.com/product/cards/sv8pt5-34/small.webp","url":"https://www.collectholo.com/prismatic-evolutions/34-espeon-ex","pg":2,"bo":6,"lg":"EN","ref":"Prismatic Evolutions, SIR, 155/131"},{"id":"tl-2-7","s":"Toploaders","g":"Página 2","n":"Leafeon ex","c":"Prismatic Evolutions","cc":"","num":"6/131","p":3.2,"r":"Double Rare","img":"https://images.collectholo.com/product/cards/sv8pt5-6/small.webp","url":"https://www.collectholo.com/prismatic-evolutions/6-leafeon-ex","pg":2,"bo":7,"lg":"EN","ref":"Prismatic Evolutions, SIR, 144/131"},{"id":"tl-2-8","s":"Toploaders","g":"Página 2","n":"Sylveon ex","c":"Prismatic Evolutions","cc":"","num":"41/131","p":1.98,"r":"Double Rare","img":"https://images.collectholo.com/product/cards/sv8pt5-41/small.webp","url":"https://www.collectholo.com/prismatic-evolutions/41-sylveon-ex","pg":2,"bo":8,"lg":"EN","ref":"Prismatic Evolutions, SIR, 156/131"},{"id":"tl-2-9","s":"Toploaders","g":"Página 2","n":"Glaceon ex","c":"Prismatic Evolutions","cc":"","num":"26/131","p":1.4,"r":"Double Rare","img":"https://images.collectholo.com/product/cards/sv8pt5-26/small.webp","url":"https://www.collectholo.com/prismatic-evolutions/26-glaceon-ex","pg":2,"bo":9,"lg":"EN","ref":"Prismatic Evolutions, SIR, 150/131"},{"id":"tl-3-5","s":"Toploaders","g":"Página 3","n":"Umbreon V","c":"VMAX Climax","cc":"","num":"100/184","p":1.49,"r":"Double Rare","img":"https://images.collectholo.com/product/cards-jp/swsh8b_ja-100/small.webp","url":"https://www.collectholo.com/jp/vmax-climax/100-umbreon-v","pg":3,"bo":5,"lg":"JP","ref":"s8b VMAX Climax, 100/184 RR"},{"id":"tl-4-1","s":"Toploaders","g":"Página 4","n":"Charizard V","c":"Brilliant Stars","cc":"","num":"17/172","p":2.5,"r":"Holo V","img":"https://images.collectholo.com/product/cards/swsh9-17/small.webp","url":"https://www.collectholo.com/brilliant-stars/17-charizard-v","pg":4,"bo":1,"lg":"EN","ref":"Brilliant Stars 017/172, Incinerate e Heat Blast"},{"id":"tl-4-2","s":"Toploaders","g":"Página 4","n":"Charizard V","c":"SWSH Black Star Promos","cc":"","num":"SWSH050/307","p":12.0,"r":"Promo","img":"https://images.collectholo.com/product/cards/swshp-SWSH050/small.webp","url":"https://www.collectholo.com/swsh-black-star-promos/SWSH050-charizard-v","pg":4,"bo":2,"lg":"EN","ref":"Promo SWSH050, fundo rosa, Claw Slash e Fire Spin"},{"id":"tl-4-4","s":"Toploaders","g":"Página 4","n":"Charizard","c":"VMAX Climax","cc":"","num":"187/184","p":14.17,"r":"Character Rare","img":"https://images.collectholo.com/product/cards-jp/swsh8b_ja-187/small.webp","url":"https://www.collectholo.com/jp/vmax-climax/187-charizard","pg":4,"bo":4,"lg":"JP","ref":"s8b VMAX Climax 187/184 CHR, com o Leon na ilustração"},{"id":"tl-4-5","s":"Toploaders","g":"Página 4","n":"Lance's Charizard V","c":"SWSH Black Star Promos","cc":"","num":"SWSH133/307","p":9.95,"r":"Promo","img":"https://images.collectholo.com/product/cards/swshp-SWSH133/small.webp","url":"https://www.collectholo.com/swsh-black-star-promos/SWSH133-lances-charizard-v","pg":4,"bo":5,"lg":"EN","ref":"Promo SWSH133, selo 25 anos (Celebrations)"},{"id":"tl-4-7","s":"Toploaders","g":"Página 4","n":"Charizard VSTAR","c":"Star Birth","cc":"","num":"015/100","p":2.0,"r":"Triple Rare","img":"https://images.collectholo.com/product/cards-jp/swsh9_ja-15/small.webp","url":"https://www.collectholo.com/jp/star-birth/15-charizard-vstar","pg":4,"bo":7,"lg":"JP","ref":"s9 Star Birth, RRR, 280 HP"},{"id":"tl-5-1","s":"Toploaders","g":"Página 5","n":"Charizard ex","c":"Scarlet & Violet Black Star Promos","cc":"","num":"161/102","p":2.5,"r":"Promo","img":"https://images.collectholo.com/product/cards/svp-161/small.webp","url":"https://www.collectholo.com/scarlet-violet-black-star-promos/161-charizard-ex","pg":5,"bo":1,"lg":"EN","ref":"Promo SVP (parece 161), Brave Wing e Explosive Vortex"},{"id":"tl-5-2","s":"Toploaders","g":"Página 5","n":"Charizard ex","c":"151","cc":"","num":"6/165","p":6.99,"r":"Double Rare","img":"https://images.collectholo.com/product/cards/sv3pt5-6/small.webp","url":"https://www.collectholo.com/151/6-charizard-ex","pg":5,"bo":2,"lg":"EN","ref":"151 (MEW) 006/165"},{"id":"tl-5-5","s":"Toploaders","g":"Página 5","n":"Charizard ex","c":"Obsidian Flames","cc":"","num":"223/197","p":70.0,"r":"Special Illustration Rare","img":"https://images.collectholo.com/product/cards/sv3-223/small.webp","url":"https://www.collectholo.com/obsidian-flames/223-charizard-ex","pg":5,"bo":5,"lg":"EN","ref":"Obsidian Flames 223/197 SIR, Tera"},{"id":"tl-5-7","s":"Toploaders","g":"Página 5","n":"Charizard GX","c":"Hidden Fates","cc":"","num":"9/68","p":8.59,"r":"Holo GX","img":"https://images.collectholo.com/product/cards/sm115-9/small.webp","url":"https://www.collectholo.com/hidden-fates/9-charizard-gx","pg":5,"bo":7,"lg":"EN","ref":"Hidden Fates 9/68"},{"id":"tl-5-8","s":"Toploaders","g":"Página 5","n":"Charizard GX","c":"SM Black Star Promos","cc":"","num":"SM211/248","p":7.31,"r":"Promo","img":"https://images.collectholo.com/product/cards/smp-SM211/small.webp","url":"https://www.collectholo.com/sm-black-star-promos/SM211-charizard-gx","pg":5,"bo":8,"lg":"EN","ref":"Promo SM211"},{"id":"tl-6-2","s":"Toploaders","g":"Página 6","n":"Charizard","c":"Pokémon GO","cc":"","num":"10/78","p":1.5,"r":"Rare Holo","img":"https://images.collectholo.com/product/cards/pgo-10/small.webp","url":"https://www.collectholo.com/pokemon-go/10-charizard","pg":6,"bo":2,"lg":"EN","ref":"Pokémon GO 010/078, Burn Brightly"},{"id":"tl-6-3","s":"Toploaders","g":"Página 6","n":"Charizard","c":"Pokémon GO","cc":"","num":"010/071","p":2.0,"r":"Rare","img":"https://images.collectholo.com/product/cards-jp/swsh10b_ja-10/small.webp","url":"https://www.collectholo.com/jp/pok-mon-go/10-charizard","pg":6,"bo":3,"lg":"JP","ref":"s10b Pokémon GO 010/071 R"},{"id":"tl-6-4","s":"Toploaders","g":"Página 6","n":"Charizard","c":"McDonald's Collection 2024","cc":"","num":"1/15","p":1.2,"r":"","img":"https://images.collectholo.com/product/cards/mcd24-1--c20261221-8d2a8be8c76a0b8b/small.webp","url":"https://www.collectholo.com/mcdonalds-collection-2024/1-charizard","pg":6,"bo":4,"lg":"EN","ref":"McDonald's 2024 (M24) 001/015, Battle Sense"},{"id":"tl-6-5","s":"Toploaders","g":"Página 6","n":"Charizard","c":"Vivid Voltage","cc":"","num":"25/185","p":1.0,"r":"Rare","img":"https://images.collectholo.com/product/cards/swsh4-25/small.webp","url":"https://www.collectholo.com/vivid-voltage/25-charizard","pg":6,"bo":5,"lg":"EN","ref":"Vivid Voltage 025/185, Battle Sense"},{"id":"tl-6-7","s":"Toploaders","g":"Página 6","n":"Charizard ex","c":"Ruler of the Black Flame","cc":"","num":"066/108","p":0.8,"r":"Double Rare","img":"https://images.collectholo.com/product/cards-jp/sv3_ja-66/small.webp","url":"https://www.collectholo.com/jp/ruler-of-the-black-flame/66-charizard-ex","pg":6,"bo":7,"lg":"JP","ref":"Tera Dark, RR, provavelmente sv3 Ruler of the Black Flame 066/108. Número tapado na foto"},{"id":"tl-6-8","s":"Toploaders","g":"Página 6","n":"Charizard ex","c":"Terastal Charizard ex Battle Master Deck","cc":"","num":"006/021","p":3.5,"r":"","img":"https://images.collectholo.com/product/cards-jp/svjl_ja-6--c20261204-6d039775ebe6b21c/small.webp","url":"https://www.collectholo.com/jp/terastal-charizard-ex-battle-master-deck/6-charizard-ex","pg":6,"bo":8,"lg":"JP","ref":"Tera Dark, 006/021 (deck, código começa por sv). Arte com fundo estrelado"},{"id":"tl-6-9","s":"Toploaders","g":"Página 6","n":"Charizard ex","c":"Shiny Treasure ex","cc":"","num":"115/190","p":0.6,"r":"Double Rare","img":"https://images.collectholo.com/product/cards-jp/sv4a_ja-115/small.webp","url":"https://www.collectholo.com/jp/shiny-treasure-ex/115-charizard-ex","pg":6,"bo":9,"lg":"JP","ref":"sv4a Shiny Treasure ex 115/190 RR"},{"id":"tl-7-1","s":"Toploaders","g":"Página 7","n":"Mega Charizard Y ex","c":"Mega Evolution Black Star Promos","cc":"","num":"30","p":3.0,"r":"Promo","img":"https://images.collectholo.com/product/cards/mep-30/small.png","url":"https://www.collectholo.com/mega-evolution-black-star-promos/30-mega-charizard-y-ex","pg":7,"bo":1,"lg":"EN","ref":"Promo MEP (parece 010)"},{"id":"tl-7-2","s":"Toploaders","g":"Página 7","n":"Mega Charizard Y ex","c":"Ascended Heroes","cc":"","num":"22/217","p":3.9,"r":"Double Rare","img":"https://images.collectholo.com/product/cards/me2pt5-22/small.webp","url":"https://www.collectholo.com/ascended-heroes/22-mega-charizard-y-ex","pg":7,"bo":2,"lg":"EN","ref":"Ascended Heroes (ASC) 022/217"},{"id":"tl-7-4","s":"Toploaders","g":"Página 7","n":"Mega Charizard X ex","c":"Phantasmal Flames","cc":"","num":"13/94","p":2.0,"r":"Double Rare","img":"https://images.collectholo.com/product/cards/me2-13/small.webp","url":"https://www.collectholo.com/phantasmal-flames/13-mega-charizard-x-ex","pg":7,"bo":4,"lg":"EN","ref":"Phantasmal Flames (PFL) 013/094"},{"id":"tl-7-5","s":"Toploaders","g":"Página 7","n":"Mega Charizard X ex","c":"Mega Evolution Black Star Promos","cc":"","num":"29","p":2.95,"r":"Promo","img":"https://images.collectholo.com/product/cards/mep-29/small.png","url":"https://www.collectholo.com/mega-evolution-black-star-promos/29-mega-charizard-x-ex","pg":7,"bo":5,"lg":"EN","ref":"Promo MEP (parece 029)"},{"id":"tl-7-7","s":"Toploaders","g":"Página 7","n":"Charizard ex","c":"Obsidian Flames","cc":"","num":"125/197","p":2.0,"r":"Double Rare","img":"https://images.collectholo.com/product/cards/sv3-125/small.webp","url":"https://www.collectholo.com/obsidian-flames/125-charizard-ex","pg":7,"bo":7,"lg":"EN","ref":"Obsidian Flames 125/197, Tera Dark"},{"id":"tl-7-8","s":"Toploaders","g":"Página 7","n":"Charizard ex","c":"Scarlet & Violet Black Star Promos","cc":"","num":"196/102","p":2.49,"r":"Promo","img":"https://images.collectholo.com/product/cards/svp-196/small.png","url":"https://www.collectholo.com/scarlet-violet-black-star-promos/196-charizard-ex","pg":7,"bo":8,"lg":"EN","ref":"Promo SVP (parece 196 ou 056), Tera Dark, fundo estrelado"},{"id":"tl-7-9","s":"Toploaders","g":"Página 7","n":"Charizard ex","c":"Paldean Fates","cc":"","num":"54/91","p":2.49,"r":"Double Rare","img":"https://images.collectholo.com/product/cards/sv4pt5-54/small.webp","url":"https://www.collectholo.com/paldean-fates/54-charizard-ex","pg":7,"bo":9,"lg":"EN","ref":"Paldean Fates 054/091"},{"id":"tl-8-1","s":"Toploaders","g":"Página 8","n":"Dragonite","c":"Silver Tempest","cc":"","num":"131/195","p":0.19,"r":"Rare Holo","img":"https://images.collectholo.com/product/cards/swsh12-131/small.webp","url":"https://www.collectholo.com/silver-tempest/131-dragonite","pg":8,"bo":1,"lg":"EN","ref":"Silver Tempest 131/195, Dragon Claw e Energy Hurricane"},{"id":"tl-8-3","s":"Toploaders","g":"Página 8","n":"Dragonite","c":"Unified Minds","cc":"","num":"151/236","p":7.99,"r":"Rare","img":"https://images.collectholo.com/product/cards/sm11-151/small.webp","url":"https://www.collectholo.com/unified-minds/151-dragonite","pg":8,"bo":3,"lg":"EN","ref":"Unified Minds 151/236 (número por confirmar), Hurricane Charge"},{"id":"tl-8-4","s":"Toploaders","g":"Página 8","n":"Dragonite","c":"Pokémon Card 151","cc":"","num":"149/165","p":0.02,"r":"Rare","img":"https://images.collectholo.com/product/cards-jp/sv2a_ja-149/small.webp","url":"https://www.collectholo.com/jp/pok-mon-card-151/149-dragonite","pg":8,"bo":4,"lg":"JP","ref":"sv2a Pokémon Card 151, 149/165"},{"id":"tl-8-5","s":"Toploaders","g":"Página 8","n":"Mega Dragonite ex","c":"MEGA Dream ex","cc":"","num":"232/193","p":7.29,"r":"","img":"https://images.collectholo.com/product/cards-jp/m2a_ja-232/small.webp","url":"https://www.collectholo.com/jp/mega-dream-ex/232-mega-dragonite-ex","pg":8,"bo":5,"lg":"JP","ref":"m2a 232/193 MA, arte RYUNO GLIDE"},{"id":"tl-8-6","s":"Toploaders","g":"Página 8","n":"Dragonite V","c":"Pokémon GO","cc":"","num":"049/071","p":0.95,"r":"Double Rare","img":"https://images.collectholo.com/product/cards-jp/swsh10b_ja-49/small.webp","url":"https://www.collectholo.com/jp/pok-mon-go/49-dragonite-v","pg":8,"bo":6,"lg":"JP","ref":"s10b Pokémon GO 049/071 RR"},{"id":"tl-8-7","s":"Toploaders","g":"Página 8","n":"Dragonite ex","c":"Obsidian Flames","cc":"","num":"159/197","p":1.0,"r":"Double Rare","img":"https://images.collectholo.com/product/cards/sv3-159/small.webp","url":"https://www.collectholo.com/obsidian-flames/159-dragonite-ex","pg":8,"bo":7,"lg":"EN","ref":"Obsidian Flames 159/197, Tera"},{"id":"tl-8-8","s":"Toploaders","g":"Página 8","n":"Dragonite","c":"151","cc":"","num":"149/165","p":0.1,"r":"Rare","img":"https://images.collectholo.com/product/cards/sv3pt5-149/small.webp","url":"https://www.collectholo.com/151/149-dragonite","pg":8,"bo":8,"lg":"EN","ref":"151 (MEW) 149/165, Jet Cruise"},{"id":"tl-9-1","s":"Toploaders","g":"Página 9","n":"Dragonite VSTAR","c":"Pokémon GO","cc":"","num":"50/78","p":1.0,"r":"Holo VSTAR","img":"https://images.collectholo.com/product/cards/pgo-50/large.webp","url":"https://www.collectholo.com/pokemon-go/50-dragonite-vstar","pg":9,"bo":1,"lg":"EN","ref":"Pokémon GO 050/078"},{"id":"tl-9-2","s":"Toploaders","g":"Página 9","n":"Dragonite VSTAR","c":"SWSH Black Star Promos","cc":"","num":"SWSH236","p":3.0,"r":"Promo","img":"https://images.collectholo.com/product/cards/swshp-SWSH236/large.webp","url":"https://www.collectholo.com/swsh-black-star-promos/SWSH236-dragonite-vstar","pg":9,"bo":2,"lg":"EN","ref":"Promo SWSH236, selo Pokémon GO"},{"id":"tl-9-4","s":"Toploaders","g":"Página 9","n":"Dragonite V","c":"SWSH Black Star Promos","cc":"","num":"SWSH154","p":2.35,"r":"Promo","img":"https://images.collectholo.com/product/cards/swshp-SWSH154/large.webp","url":"https://www.collectholo.com/swsh-black-star-promos/SWSH154-dragonite-v","pg":9,"bo":4,"lg":"EN","ref":"Promo SWSH154, Shred e Dragon Gale"},{"id":"tl-9-5","s":"Toploaders","g":"Página 9","n":"Dragonite V","c":"SWSH Black Star Promos","cc":"","num":"SWSH235","p":5.8,"r":"Promo","img":"https://images.collectholo.com/product/cards/swshp-SWSH235/large.webp","url":"https://www.collectholo.com/swsh-black-star-promos/SWSH235-dragonite-v","pg":9,"bo":5,"lg":"EN","ref":"Promo SWSH235, selo Pokémon GO"},{"id":"tl-9-6","s":"Toploaders","g":"Página 9","n":"Dragonite V","c":"Pokémon GO","cc":"","num":"49/78","p":1.0,"r":"Holo V","img":"https://images.collectholo.com/product/cards/pgo-49/large.webp","url":"https://www.collectholo.com/pokemon-go/49-dragonite-v","pg":9,"bo":6,"lg":"EN","ref":"Pokémon GO 049/078"},{"id":"tl-9-7","s":"Toploaders","g":"Página 9","n":"Dragonite EX","c":"Evolutions","cc":"","num":"72/108","p":7.95,"r":"Holo EX","img":"https://images.collectholo.com/product/cards/xy12-72/large.webp","url":"https://www.collectholo.com/evolutions/72-dragonite-ex","pg":9,"bo":7,"lg":"EN","ref":"XY Evolutions 72/108, Pull Up"},{"id":"tl-9-9","s":"Toploaders","g":"Página 9","n":"Dragonite V","c":"Pokémon GO","cc":"","num":"76/78","p":8.99,"r":"Ultra Rare","img":"https://images.collectholo.com/product/cards/pgo-76/large.webp","url":"https://www.collectholo.com/pokemon-go/76-dragonite-v","pg":9,"bo":9,"lg":"EN","ref":"Pokémon GO 076/078, arte alternativa"},{"id":"tl-10-3","s":"Toploaders","g":"Página 10","n":"Miriam","c":"Scarlet & Violet","cc":"","num":"251/198","p":14.93,"r":"Special Illustration Rare","img":"https://images.collectholo.com/product/cards/sv1-251/large.webp","url":"https://www.collectholo.com/scarlet-violet/251-miriam","pg":10,"bo":3,"lg":"EN","ref":"Scarlet & Violet (SVI) 251/198"},{"id":"tl-10-5","s":"Toploaders","g":"Página 10","n":"Wally's Compassion","c":"Mega Evolution","cc":"","num":"186/132","p":15.73,"r":"Special Illustration Rare","img":"https://images.collectholo.com/product/cards/me1-186/large.webp","url":"https://www.collectholo.com/mega-evolution/186-wallys-compassion","pg":10,"bo":5,"lg":"EN","ref":"Mega Evolution (MEG) 186/132"},{"id":"tl-10-7","s":"Toploaders","g":"Página 10","n":"Drayton","c":"Surging Sparks","cc":"","num":"232/191","p":0.9,"r":"Ultra Rare","img":"https://images.collectholo.com/product/cards/sv8-232/large.webp","url":"https://www.collectholo.com/surging-sparks/232-drayton","pg":10,"bo":7,"lg":"EN","ref":"Surging Sparks (SSP) 232/191"},{"id":"tl-10-9","s":"Toploaders","g":"Página 10","n":"Arven","c":"Scarlet & Violet","cc":"","num":"235/198","p":2.29,"r":"Ultra Rare","img":"https://images.collectholo.com/product/cards/sv1-235/large.webp","url":"https://www.collectholo.com/scarlet-violet/235-arven","pg":10,"bo":9,"lg":"EN","ref":"Scarlet & Violet (SVI) 235/198"},{"id":"tl-11-2","s":"Toploaders","g":"Página 11","n":"Pikachu ex","c":"30th Celebration","cc":"","num":"53/128","p":0.39,"r":"Double Rare","img":"https://images.collectholo.com/product/cards/cel30-53--c20261221-395d632dc39c5b5c/large.webp","url":"https://www.collectholo.com/30th-celebration/53-pikachu-ex","pg":11,"bo":2,"lg":"EN","ref":"30th Celebration (30C) 053/128, selo 30 anos, Pika-Pika Parade"},{"id":"tl-11-4","s":"Toploaders","g":"Página 11","n":"Surfing Pikachu VMAX","c":"Celebrations","cc":"","num":"9/25","p":3.25,"r":"Holo VMAX","img":"https://images.collectholo.com/product/cards/cel25-9/large.webp","url":"https://www.collectholo.com/celebrations/9-surfing-pikachu-vmax","pg":11,"bo":4,"lg":"EN","ref":"Celebrations 009/025"},{"id":"tl-11-5","s":"Toploaders","g":"Página 11","n":"Pikachu ex","c":"Ascended Heroes","cc":"","num":"57/217","p":3.0,"r":"Double Rare","img":"https://images.collectholo.com/product/cards/me2pt5-57/large.webp","url":"https://www.collectholo.com/ascended-heroes/57-pikachu-ex","pg":11,"bo":5,"lg":"EN","ref":"Ascended Heroes (ASC) 057/217, Tera, Topaz Bolt"},{"id":"tl-11-6","s":"Toploaders","g":"Página 11","n":"Surfing Pikachu V","c":"Celebrations","cc":"","num":"8/25","p":1.2,"r":"Holo V","img":"https://images.collectholo.com/product/cards/cel25-8/large.webp","url":"https://www.collectholo.com/celebrations/8-surfing-pikachu-v","pg":11,"bo":6,"lg":"EN","ref":"Celebrations 008/025"},{"id":"tl-11-8","s":"Toploaders","g":"Página 11","n":"Pikachu V","c":"SWSH Black Star Promos","cc":"","num":"SWSH198","p":2.2,"r":"Promo","img":"https://images.collectholo.com/product/cards/swshp-SWSH198/large.webp","url":"https://www.collectholo.com/swsh-black-star-promos/SWSH198-pikachu-v","pg":11,"bo":8,"lg":"EN","ref":"Promo SWSH198, Lightning Blast"},{"id":"tl-12-1","s":"Toploaders","g":"Página 12","n":"Gengar ex","c":"30th Celebration","cc":"","num":"90/128","p":0.25,"r":"Double Rare","img":"https://images.collectholo.com/product/cards/cel30-90--c20261221-9d7de1b04d65727a/large.webp","url":"https://www.collectholo.com/30th-celebration/90-gengar-ex","pg":12,"bo":1,"lg":"EN","ref":"30th Celebration (30C) 090/128, selo 30 anos"},{"id":"tl-12-5","s":"Toploaders","g":"Página 12","n":"Mega Gengar ex","c":"Phantasmal Flames","cc":"","num":"56/94","p":0.9,"r":"Double Rare","img":"https://images.collectholo.com/product/cards/me2-56/large.webp","url":"https://www.collectholo.com/phantasmal-flames/56-mega-gengar-ex","pg":12,"bo":5,"lg":"EN","ref":"Phantasmal Flames (PFL) 056/094"},{"id":"tl-13-1","s":"Toploaders","g":"Página 13","n":"Maractus","c":"Battle Partners","cc":"","num":"101/100","p":0.4,"r":"Illustration Rare","img":"https://images.collectholo.com/product/cards-jp/sv9_ja-101/large.webp","url":"https://www.collectholo.com/jp/battle-partners/101-maractus","pg":13,"bo":1,"lg":"JP","ref":"sv9 101/100 AR"},{"id":"tl-13-3","s":"Toploaders","g":"Página 13","n":"Skwovet","c":"Violet ex","cc":"","num":"090/078","p":0.99,"r":"Illustration Rare","img":"https://images.collectholo.com/product/cards-jp/sv1v_ja-90/large.webp","url":"https://www.collectholo.com/jp/violet-ex/90-skwovet","pg":13,"bo":3,"lg":"JP","ref":"sv1V 090/078 AR"},{"id":"tl-13-5","s":"Toploaders","g":"Página 13","n":"Timburr","c":"Mask of Change","cc":"","num":"109/101","p":1.0,"r":"Illustration Rare","img":"https://images.collectholo.com/product/cards-jp/sv6_ja-109/large.webp","url":"https://www.collectholo.com/jp/mask-of-change/109-timburr","pg":13,"bo":5,"lg":"JP","ref":"sv6 109/101 AR"},{"id":"tl-13-7","s":"Toploaders","g":"Página 13","n":"Mega Lopunny ex","c":"Inferno X","cc":"","num":"100/080","p":0.99,"r":"Super Rare","img":"https://images.collectholo.com/product/cards-jp/m2_ja-100/large.webp","url":"https://www.collectholo.com/jp/inferno-x/100-mega-lopunny-ex","pg":13,"bo":7,"lg":"JP","ref":"m2 100/080 SR"},{"id":"tl-14-4","s":"Toploaders","g":"Página 14","n":"Team Rocket's Raticate","c":"Glory of Team Rocket","cc":"","num":"108/098","p":1.0,"r":"Illustration Rare","img":"https://images.collectholo.com/product/cards-jp/sv10_ja-108/large.webp","url":"https://www.collectholo.com/jp/glory-of-team-rocket/108-team-rockets-raticate","pg":14,"bo":4,"lg":"JP","ref":"sv10 108/098 AR"},{"id":"tl-14-5","s":"Toploaders","g":"Página 14","n":"Team Rocket's Giovanni","c":"Glory of Team Rocket","cc":"","num":"121/098","p":3.75,"r":"Super Rare","img":"https://images.collectholo.com/product/cards-jp/sv10_ja-121/large.webp","url":"https://www.collectholo.com/jp/glory-of-team-rocket/121-team-rockets-giovanni","pg":14,"bo":5,"lg":"JP","ref":"sv10 121/098 SR"},{"id":"tl-14-6","s":"Toploaders","g":"Página 14","n":"Team Rocket's Dugtrio","c":"MEGA Dream ex","cc":"","num":"206/193","p":0.95,"r":"Illustration Rare","img":"https://images.collectholo.com/product/cards-jp/m2a_ja-206/large.webp","url":"https://www.collectholo.com/jp/mega-dream-ex/206-team-rockets-dugtrio","pg":14,"bo":6,"lg":"JP","ref":"m2a 208/193 AR"},{"id":"tl-15-2","s":"Toploaders","g":"Página 15","n":"Wigglytuff ex","c":"Paldean Fates","cc":"","num":"222/91","p":1.4,"r":"Shiny Ultra Rare","img":"https://images.collectholo.com/product/cards/sv4pt5-222/large.webp","url":"https://www.collectholo.com/paldean-fates/222-wigglytuff-ex","pg":15,"bo":2,"lg":"EN","ref":"Paldean Fates 222/091, shiny"},{"id":"tl-16-2","s":"Toploaders","g":"Página 16","n":"Forretress ex","c":"Paldea Evolved","cc":"","num":"230/193","p":0.7,"r":"Ultra Rare","img":"https://images.collectholo.com/product/cards/sv2-230/large.webp","url":"https://www.collectholo.com/paldea-evolved/230-forretress-ex","pg":16,"bo":2,"lg":"EN","ref":"Paldea Evolved (PAL) 230/193, Tera"},{"id":"tl-16-4","s":"Toploaders","g":"Página 16","n":"Magcargo ex","c":"Twilight Masquerade","cc":"","num":"191/167","p":0.95,"r":"Ultra Rare","img":"https://images.collectholo.com/product/cards/sv6-191/large.webp","url":"https://www.collectholo.com/twilight-masquerade/191-magcargo-ex","pg":16,"bo":4,"lg":"EN","ref":"Twilight Masquerade (TWM) 191/167, Tera"},{"id":"tl-16-8","s":"Toploaders","g":"Página 16","n":"Wugtrio ex","c":"Temporal Forces","cc":"","num":"190/162","p":0.8,"r":"Ultra Rare","img":"https://images.collectholo.com/product/cards/sv5-190/large.webp","url":"https://www.collectholo.com/temporal-forces/190-wugtrio-ex","pg":16,"bo":8,"lg":"EN","ref":"Temporal Forces (TEF) 190/162, Tera"},{"id":"tl-17-2","s":"Toploaders","g":"Página 17","n":"Galvantula ex","c":"Stellar Crown","cc":"","num":"159/142","p":0.98,"r":"Ultra Rare","img":"https://images.collectholo.com/product/cards/sv7-159/large.webp","url":"https://www.collectholo.com/stellar-crown/159-galvantula-ex","pg":17,"bo":2,"lg":"EN","ref":"Stellar Crown (SCR) 159/142, Tera Stellar"},{"id":"tl-17-4","s":"Toploaders","g":"Página 17","n":"Palossand ex","c":"Surging Sparks","cc":"","num":"221/191","p":1.0,"r":"Ultra Rare","img":"https://images.collectholo.com/product/cards/sv8-221/large.webp","url":"https://www.collectholo.com/surging-sparks/221-palossand-ex","pg":17,"bo":4,"lg":"EN","ref":"Surging Sparks (SSP) 221/191"},{"id":"tl-17-6","s":"Toploaders","g":"Página 17","n":"Flygon ex","c":"Surging Sparks","cc":"","num":"222/191","p":1.93,"r":"Ultra Rare","img":"https://images.collectholo.com/product/cards/sv8-222/large.webp","url":"https://www.collectholo.com/surging-sparks/222-flygon-ex","pg":17,"bo":6,"lg":"EN","ref":"Surging Sparks (SSP) 222/191"},{"id":"tl-17-8","s":"Toploaders","g":"Página 17","n":"Tatsugiri ex","c":"Surging Sparks","cc":"","num":"226/191","p":1.25,"r":"Ultra Rare","img":"https://images.collectholo.com/product/cards/sv8-226/large.webp","url":"https://www.collectholo.com/surging-sparks/226-tatsugiri-ex","pg":17,"bo":8,"lg":"EN","ref":"Surging Sparks (SSP) 226/191"},{"id":"tl-18-2","s":"Toploaders","g":"Página 18","n":"Gyarados","c":"Paldea Evolved","cc":"","num":"43/193","p":0.02,"r":"Rare","img":"https://images.collectholo.com/product/cards/sv2-43/large.webp","url":"https://www.collectholo.com/paldea-evolved/43-gyarados","pg":18,"bo":2,"lg":"EN","ref":"Paldea Evolved (PAL) 043/193"},{"id":"tl-18-4","s":"Toploaders","g":"Página 18","n":"Gyarados","c":"151","cc":"","num":"130/165","p":0.02,"r":"Rare","img":"https://images.collectholo.com/product/cards/sv3pt5-130--c20261221-7da2306e57718dba/large.webp","url":"https://www.collectholo.com/151/130-gyarados","pg":18,"bo":4,"lg":"EN","ref":"151 (MEW) 130/165"},{"id":"tl-18-5","s":"Toploaders","g":"Página 18","n":"Gyarados ex","c":"Scarlet & Violet","cc":"","num":"45/198","p":0.65,"r":"Double Rare","img":"https://images.collectholo.com/product/cards/sv1-45/large.webp","url":"https://www.collectholo.com/scarlet-violet/45-gyarados-ex","pg":18,"bo":5,"lg":"EN","ref":"Scarlet & Violet (SVI) 045/198, Tera"},{"id":"tl-18-6","s":"Toploaders","g":"Página 18","n":"Misty's Gyarados","c":"Destined Rivals","cc":"","num":"49/182","p":0.02,"r":"Rare","img":"https://images.collectholo.com/product/cards/sv10-49/large.webp","url":"https://www.collectholo.com/destined-rivals/49-mistys-gyarados","pg":18,"bo":6,"lg":"EN","ref":"Destined Rivals (DRI) 049/182"},{"id":"tl-18-8","s":"Toploaders","g":"Página 18","n":"Gyarados","c":"Pokémon GO","cc":"","num":"22/78","p":0.05,"r":"Rare Holo","img":"https://images.collectholo.com/product/cards/pgo-22/large.webp","url":"https://www.collectholo.com/pokemon-go/22-gyarados","pg":18,"bo":8,"lg":"EN","ref":"Pokémon GO 022/078"},{"id":"tl-19-2","s":"Toploaders","g":"Página 19","n":"Tyranitar ex","c":"Obsidian Flames","cc":"","num":"66/197","p":0.7,"r":"Double Rare","img":"https://images.collectholo.com/product/cards/sv3-66/large.webp","url":"https://www.collectholo.com/obsidian-flames/66-tyranitar-ex","pg":19,"bo":2,"lg":"EN","ref":"Obsidian Flames (OBF) 066/197, Tera"},{"id":"tl-19-4","s":"Toploaders","g":"Página 19","n":"Alolan Exeggutor ex","c":"Surging Sparks","cc":"","num":"133/191","p":0.33,"r":"Double Rare","img":"https://images.collectholo.com/product/cards/sv8-133/large.webp","url":"https://www.collectholo.com/surging-sparks/133-alolan-exeggutor-ex","pg":19,"bo":4,"lg":"EN","ref":"Surging Sparks (SSP) 133/191, Tera"},{"id":"tl-19-6","s":"Toploaders","g":"Página 19","n":"Slowking ex","c":"Paldea Evolved","cc":"","num":"86/193","p":0.48,"r":"Double Rare","img":"https://images.collectholo.com/product/cards/sv2-86/large.webp","url":"https://www.collectholo.com/paldea-evolved/86-slowking-ex","pg":19,"bo":6,"lg":"EN","ref":"Paldea Evolved (PAL) 086/193, Tera"}];
 /* Código de coleção (em minúsculas) para a pasta das imagens no CollectHolo. */
-const IMAGENS = {};
+const IMAGENS = {"m1l":"cards-jp/m1l_ja","svg":"cards-jp/svg_ja","sv2a":"cards-jp/sv2a_ja","m2":"cards-jp/m2_ja","sv4a":"cards-jp/sv4a_ja","sv3":"cards-jp/sv3_ja","s12a":"cards-jp/swsh12a_ja","s8b":"cards-jp/swsh8b_ja","m7":"cards-jp/m7_ja","m3":"cards-jp/m3_ja","sv10":"cards-jp/sv10_ja","sv5k":"cards-jp/sv5k_ja","m6a":"cards-jp/cel30_ja","m2a":"cards-jp/m2a_ja","sv8":"cards-jp/sv8_ja","s10a":"cards-jp/swsh10a_ja","sm11b":"cards-jp/sm11b_ja","sv2d":"cards-jp/sv2d_ja","sv9":"cards-jp/sv9_ja","sv6a":"cards-jp/sv6a_ja","sv9a":"cards-jp/sv9a_ja","m6":"cards-jp/m6_ja","sv5a":"cards-jp/sv5a_ja","m1s":"cards-jp/m1s_ja","sv1v":"cards-jp/sv1v_ja","m5":"cards-jp/m5_ja","mbg":"cards-jp/mbg_ja","sv7a":"cards-jp/sv7a_ja","sv5m":"cards-jp/sv5m_ja","sv6":"cards-jp/sv6_ja","s9a":"cards-jp/swsh9a_ja","s11a":"cards-jp/swsh11a_ja","m4":"cards-jp/m4_ja","sv1a":"cards-jp/sv1a_ja","mee":"cards-jp/mee_ja","sv8a":"cards-jp/sv8a_ja","sv7":"cards-jp/sv7_ja","sv2p":"cards-jp/sv2p_ja","sv4m":"cards-jp/sv4m_ja","mf":"cards-jp/m6apd_ja","sv4k":"cards-jp/sv4k_ja","sv1s":"cards-jp/sv1s_ja","sv3a":"cards-jp/sv3a_ja","svod":"cards-jp/svod_ja","sv11b":"cards-jp/sv11b_ja","sv11w":"cards-jp/sv11w_ja","mez":"cards-jp/mez_ja","mbd":"cards-jp/mbd_ja","svom":"cards-jp/svom_ja","mem":"cards-jp/mem_ja"};
 const CHAVE = "binder-toploaders-v1";
 /* Ficheiro deste binder no ramo "dados" do repositório. */
 const SYNC = { owner: "FredSa90", repo: "binder-pokemon", branch: "dados", path: "sync/toploaders.json" };
@@ -1637,8 +1637,8 @@ function nomeLigacao(url) {
   return em("cardmarket.com") ? "Ver no Cardmarket" : em("collectholo.com") ? "Ver no CollectHolo" : "Abrir ligação";
 }
 
-/* Ler uma ligação do Cardmarket ou do CollectHolo. A página não descarrega nada:
-   tudo vem do próprio endereço e das cartas já incluídas. */
+/* Ler uma ligação do Cardmarket ou do CollectHolo: aqui só se usa o próprio endereço e as
+   cartas já incluídas. Para as outras, completarCarta procura imagem e preço. */
 const palavra = (w) => {
   const m = w.toLowerCase();
   if (m === "ex") return "ex";
@@ -1672,6 +1672,7 @@ function lerLigacao(texto) {
     return {
       url, carta: carta || null, nome: deSlug(pedacos), numero,
       codigo: conhecida ? conhecida.cc : codigo, colecao: conhecida ? conhecida.c : deSlug(partes[i + 1].split("-")),
+      procura: { lingua: "", slug: partes[i + 1], nome: pedacos.join("-"), codigo, numero },
     };
   }
 
@@ -1687,7 +1688,9 @@ function lerLigacao(texto) {
     const conhecida = partes[0] !== "jp" && colecaoPorSlug.get(slug);
     return {
       url, carta: carta || null, nome: deSlug((fim ? fim[2] : ultimo).split("-")), numero,
-      codigo: conhecida ? conhecida.cc : "", colecao: conhecida ? conhecida.c : deSlug(slug.split("-")),
+      codigo: conhecida ? conhecida.cc : partes[0] === "jp" && Object.prototype.hasOwnProperty.call(SETS_JP, slug) ? SETS_JP[slug] : "",
+      colecao: conhecida ? conhecida.c : deSlug(slug.split("-")),
+      procura: { lingua: partes[0] === "jp" ? "jp" : "en", slug, nome: fim ? fim[2] : ultimo, codigo: "", numero },
     };
   }
   return desconhecida;
@@ -1697,6 +1700,137 @@ function lerLigacao(texto) {
 function palpiteImagem(codigo, numero) {
   const prefixo = IMAGENS[codigo.toLowerCase()];
   return prefixo && numero ? "https://images.collectholo.com/product/" + prefixo + "-" + semZeros(numero) + "/small.webp" : "";
+}
+
+/* Procura de imagem e preço de uma carta que não está incluída. O CollectHolo e o Cardmarket não
+   deixam outra página ler os dados (sem CORS): usa-se a TCGdex, que traz os preços do Cardmarket em euros.
+   Só aceita a carta com o mesmo número; o nome (ou o número da Pokédex) serve de confirmação. */
+const SETS_JP = {"mega-brave":"M1L","venusaur-charizard-blastoise-special-deck-set-ex":"SVG","pok-mon-card-151":"SV2a","inferno-x":"M2","shiny-treasure-ex":"SV4a","ruler-of-the-black-flame":"SV3","vstar-universe":"S12a","vmax-climax":"S8b","aura-seeker":"M7","nihil-zero":"M3","glory-of-team-rocket":"SV10","wild-force":"SV5K","30th-celebration-ja":"M6a","mega-dream-ex":"M2a","super-electric-breaker":"SV8","dark-phantasma":"S10a","dream-league":"SM11b","legendary-clash-set-b-traditional-chinese":"AS6b","clay-burst":"SV2D","battle-partners":"SV9","night-wanderer":"SV6a","hot-air-arena":"SV9a","storm-emeralda":"M6","crimson-haze":"SV5a","mega-symphonia":"M1S","violet-ex":"SV1V","abyss-eye":"M5","mega-starter-set-mega-gengar-ex":"MBG","paradise-dragona":"SV7a","cyber-judge":"SV5M","legendary-clash-set-a-traditional-chinese":"AS6a","mask-of-change":"SV6","battle-region":"S9a","incandescent-arcana":"S11a","ninja-spinner":"M4","triplet-beat":"SV1a","mega-starter-set-eevee-ex":"MEE","terastal-festival-ex":"SV8a","stellar-miracle":"SV7","snow-hazard":"SV2P","future-flash":"SV4M","premium-deck-set-espeon-umbreon":"MF","ancient-roar":"SV4K","scarlet-ex":"SV1S","raging-surf":"SV3a","ex-starter-set-stevens-beldum-metagross-ex":"SVOD","black-bolt":"SV11B","white-flare":"SV11W","mega-starter-set-zoroark-ex":"MEZ","mega-starter-set-mega-diancie-ex":"MBD","ex-starter-set-marnies-morpeko-grimmsnarl-ex":"SVOM","mega-starter-set-meowscarada-ex":"MEM"};
+const chavesNome = (t) => [t.normalize("NFD").replace(/[\u0300-\u036f]/g, ""), t.replace(/[^\x00-\x7f]/g, "")]
+  .map((v) => v.toLowerCase().replace(/[^a-z0-9]/g, ""));
+const mesmoNome = (a, b) => chavesNome(String(a)).some((v) => v && chavesNome(String(b)).includes(v));
+const textoCurto = (v) => (typeof v === "string" ? v.trim().slice(0, 100) : "");
+
+async function procurarCarta(p) {
+  if (!/^\d{1,4}$/.test(p.numero)) return null;
+  const controlo = new AbortController();
+  const limite = setTimeout(() => controlo.abort(), 8000);
+  const pedirJson = async (rota) => {
+    const r = await fetch("https://api.tcgdex.net/v2/" + rota, { signal: controlo.signal, referrerPolicy: "no-referrer", credentials: "omit" });
+    if (r.status === 404) return null;
+    if (!r.ok) throw new Error("rede");
+    return r.json();
+  };
+  /* undefined: a coleção não existe; null: não tem a carta com este número. */
+  const naColecao = async (lingua, id) => {
+    const s = await pedirJson(lingua + "/sets/" + encodeURIComponent(id));
+    if (!s || !Array.isArray(s.cards)) return undefined;
+    const mesmo = (c) => c && semZeros(String(c.localId)) === semZeros(p.numero);
+    const resumo = s.cards.find(mesmo);
+    const c = resumo && await pedirJson(lingua + "/cards/" + encodeURIComponent(resumo.id));
+    return mesmo(c) ? { c, s, lingua } : null;
+  };
+  try {
+    let en = null;
+    if (p.lingua !== "jp") {
+      const lista = await pedirJson("en/sets");
+      const colecao = Array.isArray(lista) && lista.find((s) => s && mesmoNome(s.name, p.slug));
+      if (colecao) en = await naColecao("en", colecao.id);
+      if (en && !mesmoNome(en.c.name, p.nome)) en = null;
+    }
+    /* No Cardmarket, um código diferente do inglês indica a coleção japonesa. */
+    const abreviatura = textoCurto(en && en.s.abbreviation && en.s.abbreviation.official);
+    let codigoJp = "";
+    if (p.lingua === "jp") codigoJp = Object.prototype.hasOwnProperty.call(SETS_JP, p.slug) ? SETS_JP[p.slug] : "";
+    else if (p.lingua === "" && p.codigo && (!en || (abreviatura && abreviatura.toLowerCase() !== p.codigo.toLowerCase()))) codigoJp = p.codigo;
+    let jp = codigoJp ? await naColecao("ja", codigoJp) : undefined;
+    /* Os nomes japoneses não se comparam: no Binder Pokédex confirma-se o número da Pokédex. */
+    if (jp && typeof NOMES !== "undefined" && Array.isArray(jp.c.dexId) && jp.c.dexId.length &&
+      !jp.c.dexId.some((d) => NOMES[d - 1] && chavesNome(p.nome)[0].includes(chavesNome(NOMES[d - 1])[0]))) jp = null;
+    const achado = jp === undefined ? en : jp;
+    if (!achado) return null;
+    const { c, s } = achado;
+    const ingles = achado.lingua === "en";
+    const cm = c.pricing && c.pricing.cardmarket;
+    const valido = (v) => typeof v === "number" && Number.isFinite(v) && v > 0 && v < 1e7;
+    let preco = null, tipoPreco = "";
+    if (cm && cm.unit === "EUR") {
+      if (valido(cm.low)) { preco = cm.low; tipoPreco = "baixo"; }
+      else if (valido(cm.trend)) { preco = cm.trend; tipoPreco = "tendencia"; }
+    }
+    let img = typeof c.image === "string" ? enderecoSeguro(c.image + "/high.webp") : "";
+    if (img && !img.startsWith("https://assets.tcgdex.net/")) img = "";
+    return {
+      nome: ingles ? textoCurto(c.name) : "", colecao: ingles ? textoCurto(s.name) : "",
+      codigo: ingles ? textoCurto(s.abbreviation && s.abbreviation.official) : textoCurto(s.id),
+      numero: textoCurto(c.localId), total: s.cardCount && Number.isInteger(s.cardCount.official) ? s.cardCount.official : 0,
+      raridade: textoCurto(c.rarity), preco, tipoPreco, img,
+    };
+  } finally {
+    clearTimeout(limite);
+  }
+}
+
+/* Cada pedido tem um número: uma resposta atrasada é ignorada. */
+let pedidoAtual = 0;
+const A_PROCURAR = "A procurar imagem e preço...";
+function cancelarProcura() {
+  pedidoAtual++;
+  if ($("cAviso").textContent === A_PROCURAR) $("cAviso").textContent = "";
+}
+
+const imagemCarrega = (url) => new Promise((resolver) => {
+  const img = new Image();
+  const limite = setTimeout(() => resolver(false), 8000);
+  img.referrerPolicy = "no-referrer";
+  img.onload = () => { clearTimeout(limite); resolver(true); };
+  img.onerror = () => { clearTimeout(limite); resolver(false); };
+  img.src = url;
+});
+
+async function completarCarta(procura) {
+  const pedido = ++pedidoAtual, form = formulario;
+  $("cAviso").textContent = A_PROCURAR;
+  let dados = null;
+  try { dados = await procurarCarta(procura); } catch (e) { dados = null; }
+  const provavel = !(dados && dados.img) && form.palpite ? await imagemCarrega(form.palpite) : false;
+  if (pedido !== pedidoAtual || formulario !== form) return;
+  const por = (campo, valor) => {
+    const e = $(campo);
+    if (e && valor) e.value = e.maxLength > 0 ? valor.slice(0, e.maxLength) : valor;
+  };
+  const avisos = [];
+  if (dados) {
+    const n = semZeros(dados.numero);
+    por("cNome", dados.nome);
+    por("cColecao", dados.colecao);
+    por("cCodigo", dados.codigo);
+    /* O Binder Pokédex escreve o número com o total da coleção, como 64/63. */
+    por("cNumero", typeof NOMES !== "undefined" && dados.total ? n + "/" + dados.total : n);
+    const r = dados.raridade.toLowerCase();
+    if (r === "special illustration rare") por("cRaridade", "SIR");
+    else if (r === "illustration rare") por("cRaridade", /^(sv|m)/i.test(dados.codigo) || procura.lingua !== "jp" ? "IR" : "");
+    else if (r !== "none") por("cRaridade", dados.raridade);
+    if (dados.preco !== null) {
+      por("cPreco", precoTexto(dados.preco));
+      avisos.push(dados.tipoPreco === "baixo"
+        ? "Preço da TCGdex: o mais baixo no Cardmarket, em qualquer estado e idioma."
+        : "Preço da TCGdex: tendência do Cardmarket.");
+    }
+    if (dados.img) {
+      por("cImg", dados.img);
+      form.palpite = "";
+      avisos.push("Imagem da TCGdex.");
+    }
+  }
+  const temPreco = Boolean(dados && dados.preco !== null), temImg = Boolean(dados && dados.img) || provavel;
+  if (!temPreco && !temImg) avisos.push("Não foi possível obter automaticamente a imagem e o preço: preencha à mão.");
+  else if (!temPreco) avisos.push("Não foi possível obter automaticamente o preço: preencha à mão.");
+  else if (!temImg) avisos.push("Não foi possível obter automaticamente a imagem: preencha à mão.");
+  if (provavel) avisos.push("A imagem é a provável do CollectHolo: confirme que é a carta certa.");
+  if (!temPreco || !temImg) $("cDetalhes").open = true;
+  $("cAviso").textContent = avisos.join(" ");
+  previa();
 }
 
 const CAMPOS = ["cNome", "cColecao", "cCodigo", "cNumero", "cPreco", "cImg", "cUrl"];
@@ -1715,6 +1849,7 @@ function irParaBolsa(c) {
 }
 
 function aplicarLigacao(info) {
+  cancelarProcura();
   if (info.erro) { $("cAviso").textContent = info.erro; return; }
   const c = info.carta;
   const repetida = c && !formulario.id ? porChave.get(c.id) : null;
@@ -1727,10 +1862,11 @@ function aplicarLigacao(info) {
   preencher(c ? { cNome: c.n, cColecao: c.c, cCodigo: c.cc, cNumero: c.num, cPreco: precoTexto(c.p), cImg: c.img, cUrl: info.url }
     : { cNome: info.nome, cColecao: info.colecao, cCodigo: info.codigo, cNumero: info.numero, cPreco: "", cImg: formulario.palpite, cUrl: info.url });
   $("cAviso").textContent = repetida ? "Esta carta já está no binder (" + posicao(repetida) + "). Ao guardar, acrescenta outra."
-    : c ? "Carta reconhecida: dados preenchidos automaticamente." : "O preço não vem na ligação: preencha se quiser.";
+    : c ? "Carta reconhecida: dados preenchidos automaticamente." : "";
   for (const e of ["eNome", "ePreco", "eImg", "eUrl"]) $(e).textContent = "";
   $("cDetalhes").open = !$("cNome").value || !$("cPreco").value;
   previa();
+  if (!c) completarCarta(info.procura);
 }
 
 function previa() {
@@ -1781,6 +1917,7 @@ function preencherLugares(escolhido) {
 function abrirFormulario(id, onde) {
   if (!podeEditar()) return;
   if (!id) aberta = null;
+  cancelarProcura();
   const m = id && estado.custom.find((x) => x.id === id);
   formulario = { id: id || null, palpite: "" };
   controlosDialogo("formulario");
@@ -2012,6 +2149,8 @@ $("mOrdenar").onclick = () => { abrirVoo($("mOrdenar")); listarOrdenar(); posici
 $("dForm").addEventListener("submit", guardarFormulario);
 $("cCancelar").onclick = fecharFormulario;
 $("cImg").addEventListener("input", previa);
+/* Um campo alterado à mão anula a procura em curso. */
+for (const campo of CAMPOS) $(campo).addEventListener("input", cancelarProcura);
 const lerFormulario = () => aplicarLigacao(lerLigacao($("cLigacao").value));
 $("cPreencher").onclick = lerFormulario;
 $("cLigacao").addEventListener("paste", () => setTimeout(lerFormulario, 0));
@@ -2467,7 +2606,7 @@ sincronizar();
 <script>
 /* Aviso de nova versão */
 (function(){
-  var BUILD_ID="1798554361";
+  var BUILD_ID="1798554395";
   if(location.protocol==="file:")return;
   var visto=false;
   function ver(){

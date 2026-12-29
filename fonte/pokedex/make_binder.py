@@ -46,6 +46,15 @@ for c in cartas:
 imagens = {codigo: contagem.most_common(1)[0][0] for codigo, contagem in prefixos.items()}
 
 
+# Coleções japonesas do CollectHolo (parte do endereço e código), tiradas dos dados dos dois binders.
+sets_jp = {}
+for ficheiro in (PASTA.parent / "pokedex" / "cards.json", PASTA.parent / "pokedex30" / "cards30.json"):
+    for c in json.loads(ficheiro.read_text(encoding="utf-8")):
+        achado = re.search(r"collectholo\.com/jp/([^/]+)/", c["pagina"])
+        if achado:
+            sets_jp.setdefault(achado.group(1), c["colecao_codigo"])
+
+
 def compacto(valor):
     return json.dumps(valor, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
 
@@ -494,8 +503,8 @@ body.lateral main { margin-left:var(--painel-largura); }
 body.lateral header { position:fixed; top:0; bottom:0; left:0; width:var(--painel-largura); overflow:hidden; display:flex; flex-direction:column;
   gap:8px; border-bottom:0; border-right:1px solid var(--linha); padding:10px 10px calc(8px + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left)); }
 body.lateral header > * { flex:none; }
-body.lateral nav.troca { margin-left:0 !important; }
-body.lateral nav.troca a { padding:4px 8px !important; font-size:12px; }
+body.lateral nav.troca { margin-left:0 !important; display:grid !important; grid-template-columns:1fr 1fr; width:100%; }
+body.lateral nav.troca a { padding:3px 4px !important; font-size:11.5px; text-align:center; white-space:nowrap; }
 body.lateral #bMenu { flex:1 1 100%; }
 body.lateral #resumo { display:block; margin:0; }
 body.lateral .linha { height:22px; border-bottom:1px solid rgba(255,255,255,.08); }
@@ -546,7 +555,7 @@ body.leitura :is(#dEstado, #dTrocar, #dRetirar, #dAdicionar, #dForm, #dColar, #n
 <header id="cabecalho">
   <div class="cimo">
     <h1>Binders</h1>
-    <nav class="troca" aria-label="Escolher binder" style="display:inline-flex;flex-wrap:wrap;gap:4px;margin-left:8px"><a href="pokedex.html" aria-current="page" style="padding:6px 12px;border-radius:8px;text-decoration:none;font-weight:600;border:1px solid #f2c14e;color:#111;background:#f2c14e">Pokédex</a><a href="30-aniversario.html" style="padding:6px 12px;border-radius:8px;text-decoration:none;font-weight:600;border:1px solid #2a2f3a;color:#e8eaf0;background:transparent">30.º Aniversário</a><a href="toploaders.html" style="padding:6px 12px;border-radius:8px;text-decoration:none;font-weight:600;border:1px solid #2a2f3a;color:#e8eaf0;background:transparent">Toploaders</a></nav>
+    <nav class="troca" aria-label="Escolher binder" style="display:inline-flex;flex-wrap:wrap;gap:4px;margin-left:8px"><a href="pokedex.html" aria-current="page" style="padding:6px 12px;border-radius:8px;text-decoration:none;font-weight:600;border:1px solid #f2c14e;color:#111;background:#f2c14e">Pokédex</a><a href="30-aniversario.html" style="padding:6px 12px;border-radius:8px;text-decoration:none;font-weight:600;border:1px solid #2a2f3a;color:#e8eaf0;background:transparent">30.º Aniversário</a><a href="toploaders.html" style="padding:6px 12px;border-radius:8px;text-decoration:none;font-weight:600;border:1px solid #2a2f3a;color:#e8eaf0;background:transparent">Toploaders</a><a href="bulk-2.html" style="padding:6px 12px;border-radius:8px;text-decoration:none;font-weight:600;border:1px solid #2a2f3a;color:#e8eaf0;background:transparent">Bulk 2.0</a></nav>
     <script>try{localStorage.setItem("binder-ultimo","pokedex.html")}catch(e){}</script>
   </div>
   <div class="menuFila">
@@ -1873,8 +1882,8 @@ function nomeLigacao(url) {
   return em("cardmarket.com") ? "Ver no Cardmarket" : em("collectholo.com") ? "Ver no CollectHolo" : "Abrir ligação";
 }
 
-/* Ler uma ligação do Cardmarket ou do CollectHolo. A página não descarrega nada:
-   tudo vem do próprio endereço e das cartas já incluídas. */
+/* Ler uma ligação do Cardmarket ou do CollectHolo: aqui só se usa o próprio endereço e as
+   cartas já incluídas. Para as outras, completarCarta procura imagem e preço. */
 const semZeros = (n) => n.replace(/^0+(?=.)/, "");
 const numeroCurto = (c) => semZeros(c.num.split("/")[0]);
 const palavra = (w) => {
@@ -1910,19 +1919,26 @@ function lerLigacao(texto) {
     return {
       url, carta: carta || null, nome: deSlug(pedacos), numero,
       codigo: conhecida ? conhecida.cc : codigo, colecao: conhecida ? conhecida.c : deSlug(partes[i + 1].split("-")),
+      procura: { lingua: "", slug: partes[i + 1], nome: pedacos.join("-"), codigo, numero },
     };
   }
 
   if (em("collectholo.com")) {
-    const fim = partes.length >= 3 && partes[0] === "jp" ? /^(\d+)-(.+)$/.exec(partes[2]) : null;
+    const japonesa = partes[0] === "jp";
+    const resto = japonesa ? partes.slice(1) : partes;
+    if (resto.length !== 2) return desconhecida;
+    const [slug, ultimo] = resto;
+    const fim = /^(\d+)-(.+)$/.exec(ultimo);
     if (!fim) return desconhecida;
-    const [, numero] = fim, slug = partes[1];
+    const [, numero] = fim;
+    /* As cartas incluídas são japonesas: uma ligação inglesa só coincide pelo endereço exato. */
     const carta = CARTAS.find((c) => caminho(c.url) === u.pathname.replace(/\/+$/, "")) ||
-      CARTAS.find((c) => caminho(c.url).split("/")[2] === slug && numeroCurto(c) === semZeros(numero));
-    const conhecida = colecaoPorSlug.get(slug);
+      (japonesa && CARTAS.find((c) => caminho(c.url).split("/")[2] === slug && numeroCurto(c) === semZeros(numero)));
+    const conhecida = japonesa && colecaoPorSlug.get(slug);
     return {
       url, carta: carta || null, nome: deSlug(fim[2].split("-")), numero,
       codigo: conhecida ? conhecida.cc : "", colecao: conhecida ? conhecida.c : deSlug(slug.split("-")),
+      procura: { lingua: japonesa ? "jp" : "en", slug, nome: fim[2], codigo: "", numero },
     };
   }
   return desconhecida;
@@ -1934,6 +1950,137 @@ function palpiteImagem(codigo, numero) {
   return prefixo && numero ? "https://images.collectholo.com/product/" + prefixo + "-" + semZeros(numero) + "/small.webp" : "";
 }
 
+/* Procura de imagem e preço de uma carta que não está incluída. O CollectHolo e o Cardmarket não
+   deixam outra página ler os dados (sem CORS): usa-se a TCGdex, que traz os preços do Cardmarket em euros.
+   Só aceita a carta com o mesmo número; o nome (ou o número da Pokédex) serve de confirmação. */
+const SETS_JP = __SETSJP__;
+const chavesNome = (t) => [t.normalize("NFD").replace(/[\u0300-\u036f]/g, ""), t.replace(/[^\x00-\x7f]/g, "")]
+  .map((v) => v.toLowerCase().replace(/[^a-z0-9]/g, ""));
+const mesmoNome = (a, b) => chavesNome(String(a)).some((v) => v && chavesNome(String(b)).includes(v));
+const textoCurto = (v) => (typeof v === "string" ? v.trim().slice(0, 100) : "");
+
+async function procurarCarta(p) {
+  if (!/^\d{1,4}$/.test(p.numero)) return null;
+  const controlo = new AbortController();
+  const limite = setTimeout(() => controlo.abort(), 8000);
+  const pedirJson = async (rota) => {
+    const r = await fetch("https://api.tcgdex.net/v2/" + rota, { signal: controlo.signal, referrerPolicy: "no-referrer", credentials: "omit" });
+    if (r.status === 404) return null;
+    if (!r.ok) throw new Error("rede");
+    return r.json();
+  };
+  /* undefined: a coleção não existe; null: não tem a carta com este número. */
+  const naColecao = async (lingua, id) => {
+    const s = await pedirJson(lingua + "/sets/" + encodeURIComponent(id));
+    if (!s || !Array.isArray(s.cards)) return undefined;
+    const mesmo = (c) => c && semZeros(String(c.localId)) === semZeros(p.numero);
+    const resumo = s.cards.find(mesmo);
+    const c = resumo && await pedirJson(lingua + "/cards/" + encodeURIComponent(resumo.id));
+    return mesmo(c) ? { c, s, lingua } : null;
+  };
+  try {
+    let en = null;
+    if (p.lingua !== "jp") {
+      const lista = await pedirJson("en/sets");
+      const colecao = Array.isArray(lista) && lista.find((s) => s && mesmoNome(s.name, p.slug));
+      if (colecao) en = await naColecao("en", colecao.id);
+      if (en && !mesmoNome(en.c.name, p.nome)) en = null;
+    }
+    /* No Cardmarket, um código diferente do inglês indica a coleção japonesa. */
+    const abreviatura = textoCurto(en && en.s.abbreviation && en.s.abbreviation.official);
+    let codigoJp = "";
+    if (p.lingua === "jp") codigoJp = Object.prototype.hasOwnProperty.call(SETS_JP, p.slug) ? SETS_JP[p.slug] : "";
+    else if (p.lingua === "" && p.codigo && (!en || (abreviatura && abreviatura.toLowerCase() !== p.codigo.toLowerCase()))) codigoJp = p.codigo;
+    let jp = codigoJp ? await naColecao("ja", codigoJp) : undefined;
+    /* Os nomes japoneses não se comparam: no Binder Pokédex confirma-se o número da Pokédex. */
+    if (jp && typeof NOMES !== "undefined" && Array.isArray(jp.c.dexId) && jp.c.dexId.length &&
+      !jp.c.dexId.some((d) => NOMES[d - 1] && chavesNome(p.nome)[0].includes(chavesNome(NOMES[d - 1])[0]))) jp = null;
+    const achado = jp === undefined ? en : jp;
+    if (!achado) return null;
+    const { c, s } = achado;
+    const ingles = achado.lingua === "en";
+    const cm = c.pricing && c.pricing.cardmarket;
+    const valido = (v) => typeof v === "number" && Number.isFinite(v) && v > 0 && v < 1e7;
+    let preco = null, tipoPreco = "";
+    if (cm && cm.unit === "EUR") {
+      if (valido(cm.low)) { preco = cm.low; tipoPreco = "baixo"; }
+      else if (valido(cm.trend)) { preco = cm.trend; tipoPreco = "tendencia"; }
+    }
+    let img = typeof c.image === "string" ? enderecoSeguro(c.image + "/high.webp") : "";
+    if (img && !img.startsWith("https://assets.tcgdex.net/")) img = "";
+    return {
+      nome: ingles ? textoCurto(c.name) : "", colecao: ingles ? textoCurto(s.name) : "",
+      codigo: ingles ? textoCurto(s.abbreviation && s.abbreviation.official) : textoCurto(s.id),
+      numero: textoCurto(c.localId), total: s.cardCount && Number.isInteger(s.cardCount.official) ? s.cardCount.official : 0,
+      raridade: textoCurto(c.rarity), preco, tipoPreco, img,
+    };
+  } finally {
+    clearTimeout(limite);
+  }
+}
+
+/* Cada pedido tem um número: uma resposta atrasada é ignorada. */
+let pedidoAtual = 0;
+const A_PROCURAR = "A procurar imagem e preço...";
+function cancelarProcura() {
+  pedidoAtual++;
+  if ($("cAviso").textContent === A_PROCURAR) $("cAviso").textContent = "";
+}
+
+const imagemCarrega = (url) => new Promise((resolver) => {
+  const img = new Image();
+  const limite = setTimeout(() => resolver(false), 8000);
+  img.referrerPolicy = "no-referrer";
+  img.onload = () => { clearTimeout(limite); resolver(true); };
+  img.onerror = () => { clearTimeout(limite); resolver(false); };
+  img.src = url;
+});
+
+async function completarCarta(procura) {
+  const pedido = ++pedidoAtual, form = formulario;
+  $("cAviso").textContent = A_PROCURAR;
+  let dados = null;
+  try { dados = await procurarCarta(procura); } catch (e) { dados = null; }
+  const provavel = !(dados && dados.img) && form.palpite ? await imagemCarrega(form.palpite) : false;
+  if (pedido !== pedidoAtual || formulario !== form) return;
+  const por = (campo, valor) => {
+    const e = $(campo);
+    if (e && valor) e.value = e.maxLength > 0 ? valor.slice(0, e.maxLength) : valor;
+  };
+  const avisos = [];
+  if (dados) {
+    const n = semZeros(dados.numero);
+    por("cNome", dados.nome);
+    por("cColecao", dados.colecao);
+    por("cCodigo", dados.codigo);
+    /* O Binder Pokédex escreve o número com o total da coleção, como 64/63. */
+    por("cNumero", typeof NOMES !== "undefined" && dados.total ? n + "/" + dados.total : n);
+    const r = dados.raridade.toLowerCase();
+    if (r === "special illustration rare") por("cRaridade", "SIR");
+    else if (r === "illustration rare") por("cRaridade", /^(sv|m)/i.test(dados.codigo) || procura.lingua !== "jp" ? "IR" : "");
+    else if (r !== "none") por("cRaridade", dados.raridade);
+    if (dados.preco !== null) {
+      por("cPreco", precoTexto(dados.preco));
+      avisos.push(dados.tipoPreco === "baixo"
+        ? "Preço da TCGdex: o mais baixo no Cardmarket, em qualquer estado e idioma."
+        : "Preço da TCGdex: tendência do Cardmarket.");
+    }
+    if (dados.img) {
+      por("cImg", dados.img);
+      form.palpite = "";
+      avisos.push("Imagem da TCGdex.");
+    }
+  }
+  const temPreco = Boolean(dados && dados.preco !== null), temImg = Boolean(dados && dados.img) || provavel;
+  if (!temPreco && !temImg) avisos.push("Não foi possível obter automaticamente a imagem e o preço: preencha à mão.");
+  else if (!temPreco) avisos.push("Não foi possível obter automaticamente o preço: preencha à mão.");
+  else if (!temImg) avisos.push("Não foi possível obter automaticamente a imagem: preencha à mão.");
+  if (provavel) avisos.push("A imagem é a provável do CollectHolo: confirme que é a carta certa.");
+  if (!temPreco || !temImg) $("cDetalhes").open = true;
+  $("cAviso").textContent = avisos.join(" ");
+  previa();
+}
+
 const CAMPOS = ["cNome", "cColecao", "cCodigo", "cNumero", "cRaridade", "cPreco", "cImg", "cUrl"];
 const valoresFormulario = () => JSON.stringify(CAMPOS.map((campo) => $(campo).value.trim()));
 const precoTexto = (p) => (p === null ? "" : p.toFixed(2).replace(".", ","));
@@ -1943,6 +2090,7 @@ function preencher(valores) {
 }
 
 function aplicarLigacao(info) {
+  cancelarProcura();
   $("cIr").classList.add("hidden");
   if (info.erro) { $("cAviso").textContent = info.erro; return; }
   const c = info.carta;
@@ -1968,11 +2116,11 @@ function aplicarLigacao(info) {
       cNome: info.nome || (aberta ? aberta.nome : ""), cColecao: info.colecao, cCodigo: info.codigo, cNumero: info.numero,
       cRaridade: "", cPreco: "", cImg: formulario.palpite, cUrl: info.url,
     });
-    $("cAviso").textContent = "Preço e raridade não vêm na ligação: preencha se quiser.";
   }
   for (const e of ["eNome", "ePreco", "eImg", "eUrl"]) $(e).textContent = "";
   $("cDetalhes").open = !$("cNome").value;
   previa();
+  if (!c) completarCarta(info.procura);
 }
 
 /* Abre a bolsa do Pokémon a que a carta reconhecida pertence. */
@@ -2074,6 +2222,7 @@ function previa() {
 
 function abrirFormulario(id) {
   if (!podeEditar()) return;
+  cancelarProcura();
   const m = id && estado.custom.find((x) => x.id === id);
   formulario = { id: id || null, reconhecida: null, instantaneo: "", palpite: "" };
   controlosDialogo("formulario");
@@ -2513,6 +2662,8 @@ $("dAdicionar").onclick = () => abrirFormulario(null);
 $("dForm").addEventListener("submit", guardarFormulario);
 $("cCancelar").onclick = fecharFormulario;
 $("cImg").addEventListener("input", previa);
+/* Um campo alterado à mão anula a procura em curso. */
+for (const campo of CAMPOS) $(campo).addEventListener("input", cancelarProcura);
 const lerFormulario = () => aplicarLigacao(lerLigacao($("cLigacao").value));
 $("cPreencher").onclick = lerFormulario;
 $("dPreencher").onclick = colarNaProcura;
@@ -2961,7 +3112,7 @@ sincronizar();
 </html>
 """
 
-html = MODELO.replace("__CARTAS__", compacto(linhas)).replace("__NOMES__", compacto(nomes)).replace("__IMAGENS__", compacto(imagens))
+html = MODELO.replace("__CARTAS__", compacto(linhas)).replace("__NOMES__", compacto(nomes)).replace("__IMAGENS__", compacto(imagens)).replace("__SETSJP__", compacto(sets_jp))
 saida = PASTA / "binder_pokedex.html"
 saida.write_text(html, encoding="utf-8")
 print("cartas:", len(linhas), "| ids repetidos:", repetidos or "nenhum", "| bytes:", saida.stat().st_size)
