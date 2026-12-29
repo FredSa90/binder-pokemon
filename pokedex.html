@@ -377,6 +377,21 @@ body.lateral.modo-binder.dupla #lombada { width:22px; }
 body.lateral.modo-binder.dupla #lombada span { width:32px; }
 body.lateral.modo-binder .seta { width:16px; margin:0; font-size:18px; border-radius:8px; }
 body.lateral #geracoesLivro button, body.lateral #geracoesLivro button[aria-current="true"] { width:24px; }
+/* Sincronizacao */
+#sinc { display:flex; flex-wrap:wrap; gap:6px 10px; align-items:center; margin-top:8px; }
+#sinc h2 { font-size:13px; margin:0; }
+#sinc p { margin:0; }
+.sincLinha { display:flex; align-items:center; gap:6px; font-size:12px; }
+#sincPonto { width:9px; height:9px; border-radius:50%; background:var(--suave); flex:none; }
+#sincPonto.bom { background:var(--verde); } #sincPonto.ativo { background:var(--foco); }
+#sincPonto.aviso { background:var(--ouro); } #sincPonto.mau { background:#ff8a80; }
+#sincDetalhes { flex:1 1 100%; font-size:12px; }
+#sincDetalhes summary { cursor:pointer; color:var(--foco); }
+#sincDetalhes label { display:flex; flex-direction:column; gap:3px; margin:6px 0; max-width:380px; }
+.sincBotoes { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:4px; }
+.sincAjuda { color:var(--suave); max-width:380px; }
+body.lateral #sinc { order:12; flex:0 0 100%; margin:0; padding-top:6px; border-top:1px solid var(--linha); }
+body.lateral #sincChave { width:100%; }
 </style>
 </head>
 <body>
@@ -447,6 +462,18 @@ body.lateral #geracoesLivro button, body.lateral #geracoesLivro button[aria-curr
       <button type="button" id="importar">Importar cópia</button>
       <input type="file" id="ficheiro" class="hidden" accept=".json,application/json">
       <span id="aviso" role="status"></span>
+    </div>
+    <div id="sinc" role="group" aria-labelledby="sincTitulo">
+      <h2 id="sincTitulo">Sincronização</h2>
+      <p class="sincLinha"><span id="sincPonto" aria-hidden="true"></span><span id="sincTexto" role="status">A sincronizar</span></p>
+      <button type="button" id="sincAgora">Sincronizar agora</button>
+      <details id="sincDetalhes">
+        <summary>Chave de acesso</summary>
+        <label>Chave de acesso do GitHub<input type="password" id="sincChave" maxlength="255" autocomplete="off" spellcheck="false"></label>
+        <div class="sincBotoes"><button type="button" id="sincGuardar">Guardar chave</button><button type="button" id="sincRemover">Remover chave</button></div>
+        <p id="sincGuardada"></p>
+        <p class="sincAjuda">A chave fica guardada só neste browser. Crie uma chave limitada ao repositório binder-pokemon, com permissão de conteúdos para leitura e escrita.</p>
+      </details>
     </div>
   </div>
 </header>
@@ -560,6 +587,17 @@ const NOMES = ["Bulbasaur","Ivysaur","Venusaur","Charmander","Charmeleon","Chari
 /* Código de coleção (em minúsculas) para a pasta das imagens no CollectHolo. */
 const IMAGENS = {"m1l":"cards-jp/m1l_ja","svg":"cards-jp/svg_ja","sv2a":"cards-jp/sv2a_ja","m2":"cards-jp/m2_ja","sv4a":"cards-jp/sv4a_ja","sv3":"cards-jp/sv3_ja","s12a":"cards-jp/swsh12a_ja","s8b":"cards-jp/swsh8b_ja","m7":"cards-jp/m7_ja","m3":"cards-jp/m3_ja","sv10":"cards-jp/sv10_ja","sv5k":"cards-jp/sv5k_ja","m6a":"cards-jp/cel30_ja","m2a":"cards-jp/m2a_ja","sv8":"cards-jp/sv8_ja","s10a":"cards-jp/swsh10a_ja","sm11b":"cards-jp/sm11b_ja","sv2d":"cards-jp/sv2d_ja","sv9":"cards-jp/sv9_ja","sv6a":"cards-jp/sv6a_ja","sv9a":"cards-jp/sv9a_ja","m6":"cards-jp/m6_ja","sv5a":"cards-jp/sv5a_ja","m1s":"cards-jp/m1s_ja","sv1v":"cards-jp/sv1v_ja","m5":"cards-jp/m5_ja","mbg":"cards-jp/mbg_ja","sv7a":"cards-jp/sv7a_ja","sv5m":"cards-jp/sv5m_ja","sv6":"cards-jp/sv6_ja","s9a":"cards-jp/swsh9a_ja","s11a":"cards-jp/swsh11a_ja","m4":"cards-jp/m4_ja","sv1a":"cards-jp/sv1a_ja","mee":"cards-jp/mee_ja","sv8a":"cards-jp/sv8a_ja","sv7":"cards-jp/sv7_ja","sv2p":"cards-jp/sv2p_ja","sv4m":"cards-jp/sv4m_ja","mf":"cards-jp/m6apd_ja","sv4k":"cards-jp/sv4k_ja","sv1s":"cards-jp/sv1s_ja","sv3a":"cards-jp/sv3a_ja","svod":"cards-jp/svod_ja","sv11b":"cards-jp/sv11b_ja","sv11w":"cards-jp/sv11w_ja","mez":"cards-jp/mez_ja","mbd":"cards-jp/mbd_ja","svom":"cards-jp/svom_ja","mem":"cards-jp/mem_ja"};
 const CHAVE = "binder-pokedex-v1";
+/* Ficheiro deste binder no ramo "dados" do repositório. */
+const SYNC = { owner: "FredSa90", repo: "binder-pokemon", branch: "dados", path: "sync/pokedex.json" };
+const marcasPosse = new Set();
+/* Hora da última alteração de cada elemento do estado. */
+function limparMods(mod) {
+  const limpo = {};
+  if (mod && typeof mod === "object") {
+    for (const [k, t] of Object.entries(mod)) if (/^[opxch]:/.test(k) && Number.isFinite(t) && t > 0) limpo[k] = t;
+  }
+  return limpo;
+}
 /* Mudar esta data volta a juntar a posse dos dados ao estado guardado. */
 const DATA_POSSE = "2026-12-29c";
 /* Quem já tinha a posse anterior só recebe estas bolsas novas. */
@@ -649,8 +687,11 @@ function juntarPosse(dados) {
     if (soNovas && !BOLSAS_NOVAS.includes(b.chave)) continue;
     const minha = b.cartas.find((c) => c.q > 0);
     if (!minha) continue;
+    /* Uma alteração feita à mão sobrepõe-se à posse importada. */
+    if (dados.mod && dados.mod["o:" + b.chave] > 1) continue;
     dados.owned[b.chave] = true;
     dados.pick[b.chave] = minha.id;
+    marcasPosse.add("o:" + b.chave).add("p:" + b.chave);
   }
   dados.posse = DATA_POSSE;
   return dados;
@@ -677,6 +718,7 @@ function limparEstado(dados) {
     limpo.custom.push(m);
   }
   const maior = Math.max(0, ...limpo.custom.map((m) => Number(m.id.slice(1))));
+  limpo.mod = limparMods(dados.mod);
   limpo.seq = Math.max(maior + 1, Number.isInteger(dados.seq) ? dados.seq : 1);
   if (objeto(dados.extras)) {
     for (const [k, v] of Object.entries(dados.extras)) {
@@ -696,6 +738,7 @@ function ler() {
 }
 
 function gravar() {
+  marcarAlteracoes();
   try {
     localStorage.setItem(CHAVE, JSON.stringify(estado));
     return true;
@@ -1116,9 +1159,9 @@ function aplicarEsquema() {
   corpo.classList.toggle("painel-oculto", recolhido);
   corpo.classList.toggle("sem-cabecalho", semCabecalho);
   if (lateral && rodape.parentElement !== cabecalho) {
-    cabecalho.append($("copias"), rodape);
+    cabecalho.append($("copias"), $("sinc"), rodape);
   } else if (!lateral && rodape.parentElement === cabecalho) {
-    $("filtros").append($("copias"));
+    $("filtros").append($("copias"), $("sinc"));
     document.querySelector("main").after(rodape);
   }
   /* No topo, o botão fica na primeira linha; no painel, por cima de tudo. */
@@ -1639,7 +1682,7 @@ function guardarFormulario(ev) {
   const antiga = formulario.id && estado.custom.find((x) => x.id === formulario.id);
   const slot = antiga ? antiga.slot : livre ? livre.chave : aberta.chave;
   const m = limparPersonalizada({
-    id: antiga ? antiga.id : "u" + estado.seq, slot, nome: valor("cNome"), colecao: valor("cColecao"), codigo: valor("cCodigo"),
+    id: antiga ? antiga.id : novoId(), slot, nome: valor("cNome"), colecao: valor("cColecao"), codigo: valor("cCodigo"),
     numero: valor("cNumero"), raridade: valor("cRaridade"), preco: preco ? Number(preco.replace(",", ".")) : null,
     img: valor("cImg"), url: valor("cUrl"),
   });
@@ -2016,12 +2059,320 @@ $("ficheiro").onchange = async () => {
   aplicar();
 };
 
+/* Sincronização entre dispositivos através da API de conteúdos do GitHub.
+   O estado é comparado carta a carta: em cada uma ganha a alteração mais recente. */
+const CHAVE_ACESSO = "binder-sync-chave";
+const SINC_URL = "https://api.github.com/repos/" + SYNC.owner + "/" + SYNC.repo + "/contents/" + SYNC.path;
+
+/* Estado como lista de elementos: "tipo:id" para valor. */
+function elementos(e) {
+  const itens = new Map();
+  for (const k of Object.keys(e.owned)) itens.set("o:" + k, true);
+  for (const [k, v] of Object.entries(e.pick || {})) itens.set("p:" + k, v);
+  for (const [k, v] of Object.entries(e.extras || {})) itens.set("x:" + k, { card: v.card, owned: v.owned });
+  for (const m of e.custom) itens.set("c:" + m.id, m);
+  for (const h of e.historico) itens.set("h:" + semanaIso(h.date), { date: h.date, value: h.value });
+  return itens;
+}
+/* Forma de comparar dois valores. Num ponto do gráfico só conta o valor. */
+const assinar = (chave, v) => JSON.stringify(chave.startsWith("h:") && v ? v.value : v);
+const assinaturas = (e) => new Map([...elementos(e)].map(([k, v]) => [k, assinar(k, v)]));
+
+/* Cartas criadas antes da sincronização tinham ids "u1", "u2", iguais em aparelhos diferentes.
+   Passam a ter um id calculado a partir do conteúdo. */
+function idDoConteudo(m) {
+  let a = 2166136261, b = 5381;
+  for (const letra of JSON.stringify({ ...m, id: "" })) {
+    a = Math.imul(a ^ letra.codePointAt(0), 16777619) >>> 0;
+    b = (Math.imul(b, 33) + letra.codePointAt(0)) >>> 0;
+  }
+  return "u" + (1e12 + (a % 1000000) * 1000000 + (b % 1000000));
+}
+const novoId = () => "u" + (Date.now() * 1000 + Math.floor(Math.random() * 1000));
+function converterIds() {
+  for (const m of estado.custom) {
+    const antigo = m.id;
+    if (Number(antigo.slice(1)) >= 1e12 || mods["c:" + antigo]) continue;
+    const novo = idDoConteudo(m);
+    m.id = novo;
+    if (estado.owned[antigo]) { delete estado.owned[antigo]; estado.owned[novo] = true; }
+    for (const k of Object.keys(estado.pick || {})) if (estado.pick[k] === antigo) estado.pick[k] = novo;
+    for (const x of Object.values(estado.extras || {})) if (x.card === antigo) x.card = novo;
+  }
+}
+
+let mods = limparMods(estado.mod);
+converterIds();
+/* A posse importada vale o mínimo: nunca se sobrepõe a uma marca feita à mão. */
+for (const k of marcasPosse) if (!mods[k]) mods[k] = 1;
+let vistos = assinaturas(estado);
+estado.mod = mods;
+
+/* Regista a hora de cada elemento alterado. As remoções ficam registadas sem valor. */
+function marcarAlteracoes() {
+  const atuais = assinaturas(estado);
+  const agora = Date.now();
+  let mudou = false;
+  for (const k of new Set([...vistos.keys(), ...atuais.keys()])) {
+    if (vistos.get(k) === atuais.get(k)) continue;
+    mods[k] = Math.max(agora, (mods[k] || 0) + 1);
+    mudou = true;
+  }
+  vistos = atuais;
+  estado.mod = mods;
+  if (mudou) agendar();
+}
+
+let temporizador = null, ocupado = false, repetir = false, ultimaLeitura = 0, pausaAte = 0;
+const semRede = () => location.protocol !== "http:" && location.protocol !== "https:";
+
+function lerChave() {
+  try { return localStorage.getItem(CHAVE_ACESSO) || ""; } catch (e) { return ""; }
+}
+function mostrarChave() {
+  const chave = lerChave();
+  $("sincGuardada").textContent = chave ? "Chave guardada, termina em " + chave.slice(-4) : "Sem chave neste dispositivo.";
+  $("sincRemover").disabled = !chave;
+}
+function situacao(texto, cor) {
+  $("sincTexto").textContent = texto;
+  $("sincPonto").className = cor || "";
+}
+
+function agendar(espera) {
+  if (semRede() || !lerChave()) return;
+  clearTimeout(temporizador);
+  temporizador = setTimeout(sincronizar, espera || 2500);
+}
+
+function paraBase64(texto) {
+  let binario = "";
+  for (const b of new TextEncoder().encode(texto)) binario += String.fromCharCode(b);
+  return btoa(binario);
+}
+const deBase64 = (texto) => new TextDecoder().decode(Uint8Array.from(atob(texto.replace(/\s/g, "")), (c) => c.charCodeAt(0)));
+
+class ErroSinc extends Error {
+  constructor(tipo, ate) { super(tipo); this.tipo = tipo; this.ate = ate || 0; }
+}
+
+/* Único sítio de onde a chave sai do navegador, e só para api.github.com. */
+async function pedir(chave, corpo) {
+  const cabecalhos = { Accept: "application/vnd.github+json" };
+  if (chave) cabecalhos.Authorization = "Bearer " + chave;
+  if (corpo) cabecalhos["Content-Type"] = "application/json";
+  let resposta;
+  try {
+    resposta = await fetch(corpo ? SINC_URL : SINC_URL + "?ref=" + SYNC.branch, {
+      method: corpo ? "PUT" : "GET", headers: cabecalhos, cache: "no-store",
+      body: corpo ? JSON.stringify(corpo) : undefined,
+      signal: AbortSignal.timeout ? AbortSignal.timeout(20000) : undefined,
+    });
+  } catch (e) { throw new ErroSinc("rede"); }
+  if (resposta.status === 401) throw new ErroSinc("chave");
+  if (resposta.status === 403 || resposta.status === 429) {
+    let mensagem = "";
+    try { mensagem = String((await resposta.json()).message); } catch (e) { mensagem = ""; }
+    const esgotado = resposta.headers.get("x-ratelimit-remaining") === "0";
+    const espera = Number(resposta.headers.get("retry-after"));
+    if (resposta.status === 429 || esgotado || espera || /rate limit/i.test(mensagem)) {
+      const reposto = esgotado ? Number(resposta.headers.get("x-ratelimit-reset")) * 1000 : 0;
+      throw new ErroSinc("limite", Math.max(Date.now() + (espera || 60) * 1000, reposto || 0));
+    }
+    throw new ErroSinc("chave");
+  }
+  return resposta;
+}
+
+/* Estado remoto: { itens, sha }. Sem ficheiro, devolve uma lista vazia. */
+async function lerRemoto(chave) {
+  const resposta = await pedir(chave);
+  if (resposta.status === 404) return { itens: {}, sha: null };
+  if (!resposta.ok) throw new ErroSinc("github");
+  try {
+    const dados = await resposta.json();
+    const itens = JSON.parse(deBase64(dados.content)).itens;
+    if (!itens || typeof itens !== "object" || typeof dados.sha !== "string") throw new Error();
+    return { itens, sha: dados.sha };
+  } catch (e) { throw new ErroSinc("ficheiro"); }
+}
+
+/* Junta o estado remoto ao local e devolve o que falta enviar. */
+function juntar(remoto) {
+  const locais = elementos(estado);
+  const final = new Map(), horas = {};
+  let mudaLocal = false, enviar = false;
+  for (const k of new Set([...locais.keys(), ...Object.keys(mods), ...Object.keys(remoto)])) {
+    if (!/^[opxch]:/.test(k)) continue;
+    const temLocal = locais.has(k) || Boolean(mods[k]);
+    const aqui = temLocal ? { t: mods[k] || 0, v: locais.has(k) ? locais.get(k) : null } : null;
+    const r = remoto[k];
+    const la = r && typeof r === "object" && Number.isFinite(r.t) ? { t: r.t, v: r.v === undefined ? null : r.v } : null;
+    let ganha;
+    if (!aqui || !la) ganha = aqui || la;
+    else if (aqui.t !== la.t) ganha = aqui.t > la.t ? aqui : la;
+    else if (la.v === null) ganha = aqui;
+    else if (k.startsWith("x:") && aqui.v && aqui.v.owned && !la.v.owned) ganha = aqui;
+    else ganha = la;
+    if (!ganha) continue;
+    if (la && assinar(k, ganha.v) === assinar(k, la.v)) ganha = la;
+    else if (ganha.v !== null || ganha.t > 1) enviar = true;
+    horas[k] = ganha.t;
+    if (ganha.v !== null) final.set(k, ganha.v);
+    if (assinar(k, ganha.v) !== assinar(k, locais.has(k) ? locais.get(k) : null)) mudaLocal = true;
+  }
+  return { final, horas, mudaLocal, enviar };
+}
+
+/* Reconstrói o estado com o resultado da junção e volta a desenhar. */
+function adotar({ final, horas, mudaLocal }) {
+  mods = horas;
+  estado.mod = mods;
+  if (!mudaLocal) { gravar(); return; }
+  const novo = { ...estado, owned: {}, custom: [], historico: [], mod: horas };
+  if (estado.pick) Object.assign(novo, { pick: {}, extras: {} });
+  for (const k of [...final.keys()].sort()) {
+    const tipo = k[0], id = k.slice(2), v = final.get(k);
+    if (tipo === "o") novo.owned[id] = v === true;
+    else if (tipo === "p" && novo.pick) novo.pick[id] = v;
+    else if (tipo === "x" && novo.extras) novo.extras[id] = v;
+    else if (tipo === "c") novo.custom.push(v);
+    else if (tipo === "h") novo.historico.push(v);
+  }
+  const limpo = limparEstado(novo);
+  if (!limpo) return;
+  estado = limpo;
+  estado.mod = mods;
+  vistos = assinaturas(estado);
+  aplicarPersonalizadas();
+  gravar();
+  aplicar();
+  atualizarJanela();
+}
+
+async function trocar(chave) {
+  /* Três novas tentativas se outro aparelho escrever entretanto. */
+  for (let tentativa = 0; tentativa <= 3; tentativa++) {
+    const remoto = await lerRemoto(chave);
+    ultimaLeitura = Date.now();
+    const junto = juntar(remoto.itens);
+    adotar(junto);
+    if (!junto.enviar || !chave) return;
+    const itens = {};
+    const agora = elementos(estado);
+    for (const k of new Set([...agora.keys(), ...Object.keys(mods)])) itens[k] = { t: mods[k] || 0, v: agora.has(k) ? agora.get(k) : null };
+    const corpo = { message: "Sincronizar binder", content: paraBase64(JSON.stringify({ versao: 1, itens })), branch: SYNC.branch };
+    if (remoto.sha) corpo.sha = remoto.sha;
+    const resposta = await pedir(chave, corpo);
+    if (resposta.ok) return;
+    if (resposta.status === 404) throw new ErroSinc("escrita");
+    if (resposta.status !== 409 && resposta.status !== 422) throw new ErroSinc("github");
+  }
+  throw new ErroSinc("github");
+}
+
+const horaAtual = () => new Date().toLocaleTimeString("pt-PT", { hour: "2-digit", minute: "2-digit" });
+const SEM_CHAVE = "Só leitura: falta a chave neste dispositivo";
+
+async function sincronizar() {
+  if (semRede()) { situacao("Sincronização desligada: página aberta a partir de um ficheiro"); return; }
+  if (ocupado) { repetir = true; return; }
+  if (Date.now() < pausaAte) { situacao("Limite do GitHub atingido, tento mais tarde", "aviso"); return; }
+  clearTimeout(temporizador);
+  ocupado = true;
+  situacao("A sincronizar", "ativo");
+  const chave = lerChave();
+  try {
+    await trocar(chave);
+    if (chave) situacao("Sincronizado às " + horaAtual(), "bom");
+    else situacao(SEM_CHAVE, "aviso");
+  } catch (e) {
+    const tipo = e instanceof ErroSinc ? e.tipo : "";
+    if (tipo === "chave") {
+      /* Com a chave recusada, as marcas remotas continuam a aparecer. */
+      try { await trocar(""); } catch (outro) { /* fica só o aviso */ }
+      situacao("Chave recusada", "mau");
+    } else if (tipo === "limite") {
+      pausaAte = e.ate;
+      situacao("Limite do GitHub atingido, tento mais tarde", "aviso");
+      clearTimeout(temporizador);
+      temporizador = setTimeout(sincronizar, Math.min(3600000, Math.max(1000, e.ate - Date.now() + 1000)));
+    } else if (tipo === "rede") situacao("Sem ligação", "mau");
+    else if (tipo === "escrita") situacao("Não foi possível escrever: confirme o ramo dados e a chave", "mau");
+    else if (tipo === "ficheiro") situacao("Ficheiro remoto inválido, nada foi alterado", "mau");
+    else situacao("Erro na sincronização, tento mais tarde", "mau");
+  } finally {
+    ocupado = false;
+    if (repetir) { repetir = false; agendar(500); }
+  }
+}
+
+function guardarChave() {
+  const chave = $("sincChave").value.trim();
+  if (!/^[A-Za-z0-9_]{10,255}$/.test(chave)) { situacao("A chave não tem um formato válido", "mau"); return; }
+  try { localStorage.setItem(CHAVE_ACESSO, chave); } catch (e) { situacao("Não foi possível guardar a chave neste navegador", "mau"); return; }
+  $("sincChave").value = "";
+  pausaAte = 0;
+  mostrarChave();
+  if (ocupado) repetir = true; else sincronizar();
+}
+$("sincGuardar").onclick = guardarChave;
+$("sincChave").addEventListener("keydown", (ev) => {
+  if (ev.key !== "Enter") return;
+  ev.preventDefault();
+  guardarChave();
+});
+$("sincRemover").onclick = () => {
+  try { localStorage.removeItem(CHAVE_ACESSO); } catch (e) { /* nada a remover */ }
+  clearTimeout(temporizador);
+  $("sincChave").value = "";
+  mostrarChave();
+  if (!semRede()) situacao(SEM_CHAVE, "aviso");
+};
+$("sincAgora").onclick = () => sincronizar();
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible" && Date.now() - ultimaLeitura >= 60000) sincronizar();
+});
+window.addEventListener("online", () => sincronizar());
+window.addEventListener("offline", () => { if (!semRede()) situacao("Sem ligação", "mau"); });
+mostrarChave();
+
+function atualizarJanela() { if ($("dialogo").open && !formulario) redesenhar(); }
+
 aplicarPersonalizadas();
 gravar();
 dimensionar();
 aplicar();
 dimensionar();
 desenharGrafico();
+sincronizar();
+</script>
+<script>
+/* Aviso de nova versão */
+(function(){
+  var BUILD_ID="1798520781";
+  if(location.protocol==="file:")return;
+  var visto=false;
+  function ver(){
+    if(visto)return;
+    fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){
+      var m=t.match(/BUILD_ID="(\d+)"/);
+      if(m&&m[1]!==BUILD_ID){
+        visto=true;
+        var d=document.createElement("div");
+        d.setAttribute("role","status");
+        d.style.cssText="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:9999;background:#f2c14e;color:#111;padding:10px 14px;border-radius:12px;font:600 14px system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.5);display:flex;gap:12px;align-items:center";
+        var s=document.createElement("span");s.textContent="Nova versão disponível";
+        var b=document.createElement("button");b.type="button";b.textContent="Atualizar";
+        b.style.cssText="font:inherit;padding:6px 12px;border-radius:8px;border:0;background:#111;color:#fff;cursor:pointer";
+        b.onclick=function(){location.replace(location.pathname+"?v="+m[1]+location.hash)};
+        d.appendChild(s);d.appendChild(b);document.body.appendChild(d);
+      }
+    }).catch(function(){});
+  }
+  setTimeout(ver,1500);
+  document.addEventListener("visibilitychange",function(){if(!document.hidden)ver()});
+})();
 </script>
 </body>
 </html>
