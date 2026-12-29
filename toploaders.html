@@ -508,6 +508,25 @@ body.modo-binder:not(.leitura) .cabPagina.reservado { display:flex; align-items:
 #dCheia { display:flex; flex-wrap:wrap; gap:8px; align-items:center; border:1px solid var(--ouro); border-radius:10px; padding:8px 12px; margin-bottom:10px; }
 #dOpcoes .arte { cursor:pointer; }
 #dOpcoes .arte img { width:100%; height:100%; object-fit:contain; }
+/* Mover cartas: arrastar com o rato, ou "Mover" na ficha e tocar na bolsa de destino */
+body.modo-binder:not(.leitura) #livro .bolsa .arte { cursor:grab; }
+body.modo-binder #livro img { -webkit-user-drag:none; user-select:none; }
+body.arrastar, body.arrastar * { cursor:grabbing !important; user-select:none; }
+#livro .origem { opacity:.45; outline:2px dashed var(--ouro); outline-offset:-2px; }
+#livro .destino { outline:3px solid var(--foco); outline-offset:-3px; }
+body.modo-binder #livro .branca.destino { background:rgba(108,182,255,.18); }
+#fantasma { position:fixed; z-index:60; pointer-events:none; aspect-ratio:63/88; border-radius:8px; overflow:hidden; opacity:.92;
+  background:#262b36; box-shadow:0 12px 30px rgba(0,0,0,.6); transform:translate(-50%,-50%) rotate(3deg); }
+#fantasma img, #fantasma .semImagem { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; }
+#barraMover { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:4px 12px; width:max-content; max-width:100%;
+  margin:0 auto 6px; padding:4px 12px; background:var(--painel); border:1px solid var(--ouro); border-radius:10px; font-size:13px; }
+#barraMover button { padding:2px 12px; }
+body.movendo #livro .bolsa, body.movendo #livro .branca { cursor:pointer; }
+body.modo-binder.movendo #livro .branca { border:1px dashed var(--ouro); }
+@media (max-width:699px) {
+  #barraMover { position:fixed; z-index:45; left:8px; right:8px; bottom:calc(8px + env(safe-area-inset-bottom)); width:auto; margin:0; }
+  body.movendo { padding-bottom:calc(70px + env(safe-area-inset-bottom)); }
+}
 </style>
 </head>
 <body>
@@ -611,6 +630,7 @@ body.modo-binder:not(.leitura) .cabPagina.reservado { display:flex; align-items:
 <span id="aviso" role="status"></span>
 <button type="button" id="bMostrar" class="hidden">Mostrar cabeçalho</button>
 <main>
+  <div id="barraMover" class="hidden" role="status"><span id="barraMoverTexto"></span> <button type="button" id="cancelarMover">Cancelar</button></div>
   <div id="livro">
     <button type="button" class="seta" id="setaAnterior" aria-label="Página anterior" title="Página anterior">‹</button>
     <section class="painel hidden" id="contracapa" aria-label="Contracapa">
@@ -791,7 +811,7 @@ function limparDisp(d) {
   const pos = {}, dados = d.pos && typeof d.pos === "object" ? d.pos : {};
   for (const k of Object.keys(dados).sort()) {
     const v = dados[k];
-    if (/^u\d+$/.test(k) && Array.isArray(v) && ordem.includes(v[0]) && Number.isInteger(v[1]) && v[1] >= 1 && v[1] <= POR_PAGINA) pos[k] = [v[0], v[1]];
+    if (/^(u\d+|tl-\d+-\d+)$/.test(k) && Array.isArray(v) && ordem.includes(v[0]) && Number.isInteger(v[1]) && v[1] >= 1 && v[1] <= POR_PAGINA) pos[k] = [v[0], v[1]];
   }
   /* Pokémon atribuído a uma página. Só existe quando há algum, para não alterar o que já estava guardado. */
   const esp = {}, atribuidas = d.esp && typeof d.esp === "object" ? d.esp : {};
@@ -920,6 +940,7 @@ function imagem(carta) {
   img.decoding = "async";
   img.referrerPolicy = "no-referrer";
   img.alt = carta.n;
+  img.draggable = false;
   img.onerror = () => img.replaceWith(semFoto(carta));
   img.src = carta.img;
   return img;
@@ -1036,16 +1057,17 @@ let paginasIds = [];
 function montarSequencia() {
   const d = estado.disp;
   const ordem = d ? d.ordem.slice() : Array.from({ length: PAGINAS }, (_, i) => "p" + (i + 1));
-  for (const b of base) if (!ordem.includes("p" + b.carta.pg)) ordem.push("p" + b.carta.pg);
+  /* Lugar guardado de uma carta, se a página ainda existir. */
+  const guardada = (b) => { const p = d && d.pos[b.chave]; return p && ordem.includes(p[0]) ? p : null; };
+  for (const b of base) if (!guardada(b) && !ordem.includes("p" + b.carta.pg)) ordem.push("p" + b.carta.pg);
   sequencia = Array(ordem.length * POR_PAGINA).fill(null);
   const lugar = (pagina, bolsa) => ordem.indexOf(pagina) * POR_PAGINA + bolsa - 1;
-  for (const b of base) sequencia[lugar("p" + b.carta.pg, b.carta.bo)] = b;
   const soltas = [];
-  for (const b of extras) {
-    const p = d && d.pos[b.chave];
-    const i = p && ordem.includes(p[0]) ? lugar(p[0], p[1]) : -1;
-    if (i >= 0 && !sequencia[i]) sequencia[i] = b; else soltas.push(b);
-  }
+  const por = (b, i) => { if (!sequencia[i]) sequencia[i] = b; else soltas.push(b); };
+  /* Primeiro as originais que não foram mexidas, depois as movidas e por fim as adicionadas. */
+  for (const b of base) if (!guardada(b)) por(b, lugar("p" + b.carta.pg, b.carta.bo));
+  for (const b of base) if (guardada(b)) por(b, lugar(...guardada(b)));
+  for (const b of extras) { if (guardada(b)) por(b, lugar(...guardada(b))); else soltas.push(b); }
   let livre = 0, automatica = 1;
   for (const b of soltas) {
     while (livre < sequencia.length && sequencia[livre]) livre++;
@@ -1063,18 +1085,24 @@ function montarSequencia() {
 /* A disposição que está no ecrã, pronta a alterar. */
 function copiaDisposicao() {
   const pos = {};
-  for (const b of extras) {
+  for (const b of todas()) {
     const i = sequencia.indexOf(b);
-    if (i >= 0) pos[b.chave] = [paginasIds[Math.floor(i / POR_PAGINA)], i % POR_PAGINA + 1];
+    if (i < 0) continue;
+    const p = [paginasIds[Math.floor(i / POR_PAGINA)], i % POR_PAGINA + 1];
+    /* Das originais só se guarda o que difere do ficheiro. */
+    if (b.carta.meu || !noLugarDoFicheiro(b, p)) pos[b.chave] = p;
   }
   return { ordem: paginasIds.slice(), pos, esp: { ...((estado.disp && estado.disp.esp) || {}) } };
 }
+const noLugarDoFicheiro = (b, p) => p[0] === "p" + b.carta.pg && p[1] === b.carta.bo;
 const novaPaginaId = () => "n" + (Date.now() * 1000 + Math.floor(Math.random() * 1000));
 const cartasDaPagina = (i) => sequencia.slice(i * POR_PAGINA, (i + 1) * POR_PAGINA).filter(Boolean);
 function mudarDisposicao(alterar) {
   if (!podeEditar()) return;
   const d = copiaDisposicao();
   alterar(d);
+  /* Uma original que volta ao lugar do ficheiro deixa de ter lugar guardado. */
+  for (const b of base) if (d.pos[b.chave] && noLugarDoFicheiro(b, d.pos[b.chave])) delete d.pos[b.chave];
   estado.disp = limparDisp(d);
   montarSequencia();
   gravar();
@@ -1171,6 +1199,7 @@ function aplicar() {
   filtradas = doBinder().filter((b) => visivel(b, f));
   for (const b of todas()) atualizarBolsa(b);
   $("semResultados").classList.toggle("hidden", filtradas.length > 0);
+  if (aMover && (filtrosAtivos || !podeEditar() || !porChave.has(aMover) || !emBinder())) cancelarMover();
   resumo();
   paginar();
 }
@@ -1219,6 +1248,8 @@ function paginar() {
   const { esq, dir } = binder ? paginasDaVista(v) : { esq: null, dir: null };
   const folhaEsq = !binder ? filtradas.map((b) => b.ui.raiz) : esq ? montarFolha(esq, 0) : [];
   const folhaDir = dir ? montarFolha(dir, POR_PAGINA) : [];
+  esquerda.dataset.pagina = esq ? paginasIds[esq - 1] : "";
+  direita.dataset.pagina = dir ? paginasIds[dir - 1] : "";
   cabecalho("folha", esq);
   cabecalho("folhaDir", dir);
 
@@ -1362,7 +1393,8 @@ function dimensionar() {
   } else {
     const rodape = 0;
     const folga = parseFloat(getComputedStyle(document.querySelector("main")).paddingTop) - 8;
-    const altura = window.innerHeight - alturaCabecalho() - rodape - 18 - 38 - folga;
+    const barra = $("barraMover").offsetHeight ? $("barraMover").offsetHeight + 6 : 0;
+    const altura = window.innerHeight - alturaCabecalho() - rodape - 18 - 38 - folga - barra;
     const linha = Math.max(150, Math.floor((altura - extraAltura) / ROWS));
     coluna = Math.min(maxColuna, Math.floor((linha - 8) * 63 / 88) + 8);
     alt = Math.floor((coluna - 8) * 88 / 63) + 8;
@@ -1611,7 +1643,7 @@ function gerir(c) {
     return e;
   };
   const normal = () => {
-    caixa.replaceChildren(botao("Editar", () => abrirFormulario(c.id)), botao("Mover", () => { abrirFormulario(c.id); $("cPagina").focus(); }), botao("Remover", () => {
+    caixa.replaceChildren(botao("Editar", () => abrirFormulario(c.id)), botao("Remover", () => {
       caixa.replaceChildren(el("span", "", "Remover esta carta?"), botao("Confirmar", () => remover(c.id)), botao("Cancelar", normal));
       caixa.querySelector("button").focus();
     }));
@@ -1653,6 +1685,12 @@ function desenharDialogo() {
     dados.append(ligacaoExterna("", nomeLigacao(c.url), c.url));
   }
   dados.append(ligacaoExterna("", "Ver no Cardmarket", cardmarketUrl(c)));
+  if (podeEditar() && emBinder()) {
+    const mover = el("button", "moverCarta", "Mover");
+    mover.type = "button";
+    mover.onclick = () => comecarMover(b.chave);
+    dados.append(mover);
+  }
   if (c.meu && podeEditar()) dados.append(gerir(c));
   const ficha = el("div", "ficha");
   ficha.append(arte, dados);
@@ -2229,6 +2267,139 @@ function atribuirEspecie(especie) {
   abrirEscolha(pagina, especie);
 }
 
+/* Mover uma carta para outra bolsa: vazia recebe a carta, ocupada troca com ela. */
+const podeMover = () => podeEditar() && emBinder() && !filtrosAtivos;
+let avisoMover = null;
+function moverCarta(chave, pagina, bolsa) {
+  const b = porChave.get(chave), de = lugarDe(chave), i = paginasIds.indexOf(pagina);
+  if (!podeMover() || !b || !de || i < 0) return;
+  const outra = sequencia[i * POR_PAGINA + bolsa - 1];
+  if (outra === b) return;
+  mudarDisposicao((d) => {
+    d.pos[chave] = [pagina, bolsa];
+    if (outra) d.pos[outra.chave] = [de.pagina, de.bolsa];
+  });
+  const texto = outra ? b.carta.n + " e " + outra.carta.n + " trocaram de lugar."
+    : b.carta.n + " passou para a página " + (i + 1) + ", bolsa " + bolsa + ".";
+  $("aviso").textContent = texto;
+  clearTimeout(avisoMover);
+  avisoMover = setTimeout(() => { if ($("aviso").textContent === texto) $("aviso").textContent = ""; }, 4000);
+}
+/* A bolsa (com carta ou vazia) debaixo de um elemento, numa das folhas abertas. */
+function bolsaDe(alvo) {
+  const e = alvo && alvo.closest && alvo.closest(".bolsa, .branca");
+  const grelha = e && e.parentElement;
+  if (!grelha || !grelha.dataset.pagina) return null;
+  const visiveis = [...grelha.children].filter((x) => !x.classList.contains("hidden"));
+  return { e, pagina: grelha.dataset.pagina, bolsa: visiveis.indexOf(e) + 1 };
+}
+
+/* Modo "Mover": para toque e para páginas distantes. */
+let aMover = null;
+function marcarOrigem(chave) {
+  for (const b of todas()) b.ui.raiz.classList.toggle("origem", b.chave === chave);
+}
+function comecarMover(chave) {
+  if (!podeEditar() || !emBinder() || !porChave.has(chave)) return;
+  $("dialogo").close();
+  aberta = null;
+  fecharMenu();
+  if (filtrosAtivos) $("limpar").onclick();
+  aMover = chave;
+  $("barraMoverTexto").textContent = "A mover: " + porChave.get(chave).carta.n + ". Toque na bolsa de destino.";
+  $("barraMover").classList.remove("hidden");
+  document.body.classList.add("movendo");
+  marcarOrigem(chave);
+  dimensionar();
+  irPagina(paginaDe(porChave.get(chave)));
+  paginar();
+  $("cancelarMover").focus({ preventScroll: true });
+}
+function cancelarMover() {
+  if (!aMover) return;
+  aMover = null;
+  $("barraMover").classList.add("hidden");
+  document.body.classList.remove("movendo");
+  marcarOrigem(null);
+  dimensionar();
+}
+$("cancelarMover").onclick = cancelarMover;
+/* Enquanto se move, um toque numa bolsa é o destino e não abre nem marca nada. */
+$("livro").addEventListener("click", (ev) => {
+  if (!aMover) return;
+  const alvo = bolsaDe(ev.target);
+  if (!alvo) return;
+  ev.preventDefault();
+  ev.stopPropagation();
+  const chave = aMover;
+  cancelarMover();
+  moverCarta(chave, alvo.pagina, alvo.bolsa);
+}, true);
+document.addEventListener("keydown", (ev) => {
+  if (ev.key !== "Escape") return;
+  if (arrasto && arrasto.ativo) { ev.preventDefault(); largar(); return; }
+  if (!aMover || $("dialogo").open || menuAberto() || ev.defaultPrevented) return;
+  ev.preventDefault();
+  cancelarMover();
+});
+
+/* Arrastar e largar com o rato. Um clique simples (sem afastar o ponteiro) continua a abrir a ficha. */
+let arrasto = null, engolirClique = false;
+function largar() {
+  if (!arrasto) return;
+  if (arrasto.fantasma) arrasto.fantasma.remove();
+  for (const e of document.querySelectorAll("#livro .destino")) e.classList.remove("destino");
+  if (!aMover) marcarOrigem(null);
+  document.body.classList.remove("arrastar");
+  if (arrasto.ativo) {
+    engolirClique = true;
+    setTimeout(() => { engolirClique = false; }, 0);
+  }
+  arrasto = null;
+}
+$("livro").addEventListener("pointerdown", (ev) => {
+  if (ev.pointerType !== "mouse" || ev.button !== 0 || aMover || !podeMover()) return;
+  const raiz = ev.target.closest(".bolsa");
+  if (!raiz || ev.target.closest(".estado, a")) return;
+  arrasto = { chave: raiz.dataset.chave, x: ev.clientX, y: ev.clientY, ativo: false, fantasma: null };
+});
+document.addEventListener("pointermove", (ev) => {
+  if (!arrasto) return;
+  if (!(ev.buttons & 1) || !podeMover() || !porChave.has(arrasto.chave)) { largar(); return; }
+  if (!arrasto.ativo) {
+    if (Math.hypot(ev.clientX - arrasto.x, ev.clientY - arrasto.y) < 7) return;
+    const arte = porChave.get(arrasto.chave).ui.raiz.querySelector(".arte");
+    const fantasma = el("div");
+    fantasma.id = "fantasma";
+    fantasma.style.width = arte.offsetWidth + "px";
+    fantasma.append(...[...arte.children].map((x) => x.cloneNode(true)));
+    document.body.append(fantasma);
+    Object.assign(arrasto, { ativo: true, fantasma });
+    document.body.classList.add("arrastar");
+    marcarOrigem(arrasto.chave);
+  }
+  arrasto.fantasma.style.left = ev.clientX + "px";
+  arrasto.fantasma.style.top = ev.clientY + "px";
+  const alvo = bolsaDe(document.elementFromPoint(ev.clientX, ev.clientY));
+  for (const e of document.querySelectorAll("#livro .destino")) if (!alvo || e !== alvo.e) e.classList.remove("destino");
+  if (alvo && alvo.e.dataset.chave !== arrasto.chave) alvo.e.classList.add("destino");
+});
+document.addEventListener("pointerup", (ev) => {
+  if (!arrasto) return;
+  const { chave, ativo } = arrasto;
+  const alvo = ativo ? bolsaDe(document.elementFromPoint(ev.clientX, ev.clientY)) : null;
+  largar();
+  if (alvo) moverCarta(chave, alvo.pagina, alvo.bolsa);
+});
+document.addEventListener("pointercancel", largar);
+document.addEventListener("click", (ev) => {
+  if (!engolirClique) return;
+  engolirClique = false;
+  ev.preventDefault();
+  ev.stopPropagation();
+}, true);
+$("livro").addEventListener("dragstart", (ev) => ev.preventDefault());
+
 /* Ligações aos controlos */
 const brancas = Array.from({ length: 2 * POR_PAGINA }, () => el("div", "branca hidden"));
 let ordemAlterada = false;
@@ -2326,7 +2497,7 @@ $("livro").addEventListener("wheel", (ev) => {
 }, { passive: false });
 
 $("modoBinder").onclick = () => { fecharMenu(); mudarModo("binder"); };
-$("modoGrelha").onclick = () => { fecharMenu(); mudarModo("grelha"); };
+$("modoGrelha").onclick = () => { fecharMenu(); cancelarMover(); mudarModo("grelha"); };
 $("paginaIr").addEventListener("change", () => {
   irPagina(Number($("paginaIr").value || NaN));
   $("paginaIr").value = "";
@@ -2682,6 +2853,8 @@ function pintarModo() {
   dimensionar();
 }
 function fecharJanela() {
+  cancelarMover();
+  largar();
   if (itemAberto && ["mRemover", "mOrdenar"].includes(itemAberto.id)) fecharVoo();
   if ($("dialogo").open) $("dialogo").close();
   aberta = null;
@@ -2849,7 +3022,7 @@ sincronizar();
 <script>
 /* Aviso de nova versão */
 (function(){
-  var BUILD_ID="1798556251";
+  var BUILD_ID="1798556820";
   if(location.protocol==="file:")return;
   var visto=false;
   function ver(){
