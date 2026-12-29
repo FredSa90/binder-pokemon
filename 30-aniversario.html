@@ -452,12 +452,11 @@ body.modo-binder .capa { overflow:hidden; padding:0; cursor:pointer; isolation:i
 .capa .moldura { z-index:2100; }
 body.modo-binder .capa, body.modo-binder .capa:hover { border-color:#d9b24c; background:linear-gradient(155deg, #fffdf6, #f3dc9a 34%, #fff8e4 55%, #d6ac45 100%); }
 /* Capa com todas as cartas ao molhe */
-#pilha { position:absolute; inset:0; z-index:0; --carta:104px; }
-.monte { position:absolute; width:calc(var(--carta) * var(--f)); aspect-ratio:63/88; border-radius:5px; overflow:hidden; background:#cbbf9c;
+#pilha { position:absolute; inset:0; z-index:0; container-type:inline-size; }
+.monte { position:absolute; width:calc(26cqw * var(--f)); aspect-ratio:63/88; border-radius:5px; overflow:hidden; background:#cbbf9c;
   border:1px solid rgba(255,255,255,.35); box-shadow:0 3px 9px rgba(40,28,4,.45); transform:translate(-50%,-50%) rotate(var(--r)); }
 .monte img { display:block; width:100%; height:100%; object-fit:cover; }
 .monte.falta img { filter:grayscale(1) brightness(.62); }
-@media (max-width:699px) { #pilha { --carta:64px; } }
 .capa .moldura { inset:12px; border:2px solid #e8c465; box-shadow:0 0 0 4px rgba(255,255,255,.55), inset 0 0 0 5px rgba(232,196,101,.55); }
 .val.tipo b:first-child { color:var(--ouro); }
 .so-leitor { position:absolute; width:1px; height:1px; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
@@ -1337,6 +1336,8 @@ function sorteio(semente) {
   };
 }
 const monte = new Map();
+/* Que cartas entram na capa: as secretas, todas as Pikachu e todas as ex. */
+const naCapa = (c) => ["IR", "SIR", "Futuristic Rare", "Mew RGB"].includes(c.r) || c.n.includes("Pikachu") || c.n.endsWith(" ex");
 function cartaDoMonte(c, i) {
   const rand = sorteio(i * 977 + 31);
   const d = el("div", "monte falta");
@@ -1361,12 +1362,12 @@ function cartaDoMonte(c, i) {
 function atualizarPilha(base) {
   const dentro = new Set();
   for (const b of base) {
-    if (!b.carta.img) continue;
+    if (!b.carta.img || !naCapa(b.carta)) continue;
     dentro.add(b.chave);
     let m = monte.get(b.chave);
     if (!m) {
-      const i = CARTAS.indexOf(b.carta);
-      m = cartaDoMonte(b.carta, i < 0 ? CARTAS.length + monte.size : i);
+      /* A ordem é contada só entre as cartas da capa, para ficarem bem espalhadas. */
+      m = cartaDoMonte(b.carta, CARTAS.filter(naCapa).indexOf(b.carta));
       monte.set(b.chave, m);
       $("pilha").append(m.d);
     }
@@ -2193,7 +2194,7 @@ sincronizar();
 <script>
 /* Aviso de nova versão */
 (function(){
-  var BUILD_ID="1798546533";
+  var BUILD_ID="1798546871";
   if(location.protocol==="file:")return;
   var visto=false;
   function ver(){
