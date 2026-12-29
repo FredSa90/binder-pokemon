@@ -1,0 +1,56 @@
+# Binders Pokémon do Frederico
+
+Site estático no GitHub Pages: https://fredsa90.github.io/binder-pokemon/
+Repositório: FredSa90/binder-pokemon. Ramo `main` é o que está publicado. Ramo `dados` guarda as marcações sincronizadas (não editar à mão).
+
+## O que existe
+
+| Página publicada | Gerador | Dados |
+|---|---|---|
+| `pokedex.html` (Binder Pokédex, cartas japonesas IR, SIR, CHR, CSR, 1 a 1025) | `fonte/pokedex/make_binder.py` | `fonte/pokedex/cards.json`, `fonte/pokedex/species.csv` |
+| `30-aniversario.html` (30th Celebration e promos com selo 30 anos) | `fonte/pokedex30/make_binder_30.py` | `fonte/pokedex30/cards30.json` |
+| `index.html` | escrito à mão | redireciona para o último binder aberto (`localStorage["binder-ultimo"]`) |
+
+Cada gerador escreve um HTML único, sem bibliotecas, com os dados embutidos. Nunca editar `pokedex.html` nem `30-aniversario.html` à mão: alterar o gerador e publicar.
+
+## Publicar
+
+```
+python3 fonte/publicar.py      # corre os geradores e copia para a raiz com o aviso "Nova versão disponível"
+git add -A && git commit -m "..." && git push origin main
+```
+
+O GitHub Pages demora cerca de um minuto. As páginas abertas mostram "Nova versão disponível" com o botão "Atualizar".
+
+## Regras do utilizador
+
+- Todo o texto da interface e das respostas em português de Portugal. Sem travessões nem hífenes como pontuação. Sem itálicos.
+- Não desenhar Pokémon, logótipos nem marcas oficiais. As únicas imagens são as fotos das cartas, por ligação direta ao CollectHolo (campo `imagem`), nunca copiadas para o repositório.
+- Usar sempre o endereço exato da foto que o CollectHolo mostra em cada carta, incluindo o sufixo de versão. O endereço simplificado sem sufixo mostra por vezes outra carta.
+- O utilizador prefere que o Sonnet execute e que o modelo principal reveja.
+- Preços: Cardmarket, Near Mint, "a partir de", lidos através do CollectHolo. Indicar a data no rodapé.
+
+## Funcionalidades comuns aos binders (manter em qualquer binder novo)
+
+- Vista Binder em formato de livro (capa só com cartas ao molhe, contracapa, páginas em pares) e vista Grelha.
+- Painel lateral só com estatísticas, gráfico semanal e estado da sincronização; tudo o resto no botão "Menu". Sem scroll no painel a 1440x900, 1920x1080 e 1366x768. Em ecrãs estreitos e web app: cabeçalho em cima com "Ocultar cabeçalho".
+- Seletor de binder no topo (`nav.troca`). Um binder novo tem de ser acrescentado a esse seletor em TODOS os geradores e à lista de destinos válidos em `index.html`.
+- Estado em `localStorage` com chave própria por binder (`binder-pokedex-v1`, `binder-30-v1`). Um binder novo usa uma chave nova.
+- Sincronização automática pela API de conteúdos do GitHub: ficheiro `sync/<nome>.json` no ramo `dados`, um por binder. Junção por item, vence a alteração mais recente. A chave de acesso é colada pelo utilizador na página e fica em `localStorage["binder-sync-chave"]`; nunca pedir a chave na conversa, nunca a escrever em ficheiros nem em registos.
+- Modo de leitura: sem chave válida a página mostra o estado do dono e não permite editar. Só edita quem tem a chave.
+- "Adicionar carta" colando a ligação do Cardmarket ou do CollectHolo; "Exportar cópia" e "Importar cópia".
+
+## Criar um binder novo
+
+1. Pedir ao utilizador a ligação da coleção no CollectHolo (por exemplo `https://www.collectholo.com/sets/<coleção>`) e o âmbito: que cartas entram, quantas bolsas por página (o Pokédex usa 4x4, o 30.º Aniversário usa 3x3), filtros ou contagens específicas.
+2. Abrir a página no Chrome do utilizador (as imagens e o CollectHolo não são acessíveis a partir do ambiente de trabalho). Extrair por script na página: nome, número, preço, endereço exato da foto e ligação da carta. A raridade não vem na lista da coleção: lê-se na página de cada carta. Trazer os dados em blocos pequenos e confirmar com uma soma de verificação calculada na página e repetida no ambiente de trabalho.
+3. Guardar os dados em `fonte/<binder>/cards_<binder>.json` e copiar `fonte/pokedex30/make_binder_30.py` como base (um bolso por carta). Para um binder por Pokémon com várias opções por bolsa, a base é `fonte/pokedex/make_binder.py`.
+4. Ajustar título, chave de `localStorage`, ficheiro de sincronização, páginas, filtros e estatísticas. Acrescentar o binder a `BINDERS` em `fonte/publicar.py`, ao seletor `nav.troca` de todos os geradores e a `index.html`.
+5. Verificar com Playwright (fotos e API do GitHub simuladas): sem erros de página, sem scroll no painel, modo de leitura sem controlos de edição, sincronização com uma escrita e uma leitura.
+6. Publicar e confirmar online no Chrome do utilizador que as fotos carregam.
+
+## Pendentes conhecidos
+
+- Atualização semanal dos preços (o gráfico só reflete o mercado quando os preços são relidos e publicados).
+- Mawile (Ascended Heroes 246/217) e Shroodle (Mega Evolution 149/132) inglesas por acrescentar ao Binder Pokédex.
+- Data e preço de compra por carta.
