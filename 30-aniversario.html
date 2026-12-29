@@ -450,23 +450,17 @@ body.lateral #geracoesLivro button, body.lateral #geracoesLivro button[aria-curr
 /* Capas ilustradas */
 body.modo-binder .capa { overflow:hidden; padding:0; cursor:pointer; isolation:isolate; }
 .capa .moldura { z-index:2100; }
-.capa .placa { position:relative; z-index:2200; display:flex; flex-direction:column; align-items:center; gap:10px; text-align:center; max-width:84%; }
-.capa .abrir { margin-top:10px; font-weight:700; cursor:pointer; }
 body.modo-binder .capa, body.modo-binder .capa:hover { border-color:#d9b24c; background:linear-gradient(155deg, #fffdf6, #f3dc9a 34%, #fff8e4 55%, #d6ac45 100%); }
-#capaFundo { position:absolute; inset:-14px; width:calc(100% + 28px); height:calc(100% + 28px); object-fit:cover; filter:blur(3px); z-index:0; }
-.capa .veu { position:absolute; inset:0; z-index:1; background:linear-gradient(180deg, rgba(255,246,214,.20), rgba(60,42,4,.30) 45%, rgba(30,20,2,.55)); }
-.capa.semFoto .veu { background:linear-gradient(180deg, rgba(255,255,255,0), rgba(190,148,40,.16)); }
-.capa .enfeites { position:absolute; inset:0; width:100%; height:100%; z-index:2; pointer-events:none; }
+/* Capa com todas as cartas ao molhe */
+#pilha { position:absolute; inset:0; z-index:0; --carta:104px; }
+.monte { position:absolute; width:calc(var(--carta) * var(--f)); aspect-ratio:63/88; border-radius:5px; overflow:hidden; background:#cbbf9c;
+  border:1px solid rgba(255,255,255,.35); box-shadow:0 3px 9px rgba(40,28,4,.45); transform:translate(-50%,-50%) rotate(var(--r)); }
+.monte img { display:block; width:100%; height:100%; object-fit:cover; }
+.monte.falta img { filter:grayscale(1) brightness(.62); }
+@media (max-width:699px) { #pilha { --carta:64px; } }
 .capa .moldura { inset:12px; border:2px solid #e8c465; box-shadow:0 0 0 4px rgba(255,255,255,.55), inset 0 0 0 5px rgba(232,196,101,.55); }
-body.modo-binder .capa { justify-content:flex-end; }
-.capa .placa { margin-bottom:28px; padding:8px 22px 16px; border-radius:18px; background:rgba(28,20,4,.74); border:1px solid #e8c465; box-shadow:0 14px 40px rgba(0,0,0,.45); gap:8px; }
-.capa .trinta { font-family:"Century Gothic", "Futura", "Avenir Next", "Poppins", "URW Gothic", sans-serif; font-size:clamp(72px, 10vh, 130px); font-weight:700;
-  line-height:1; color:#fff; -webkit-text-stroke:3px #e8c465; text-shadow:0 4px 18px rgba(232,196,101,.55); letter-spacing:-.02em; }
-.capa .placa strong { color:#fff; font-size:clamp(20px, 2.4vw, 32px); }
-.capa .placa .subtitulo, .capa .placa .progresso { color:#ffd76a; }
-.capa .placa .progresso { margin:2px 0 0; }
-.capa .placa .abrir { color:#fff; background:linear-gradient(180deg, #a87c14, #8a640c); border:1px solid #ffe39a; }
-@media (max-width:699px) { .capa .trinta { font-size:72px; } .capa .placa { margin-bottom:18px; padding:8px 14px 14px; } }
+.val.tipo b:first-child { color:var(--ouro); }
+.so-leitor { position:absolute; width:1px; height:1px; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
 </style>
 </head>
 <body>
@@ -489,11 +483,14 @@ body.modo-binder .capa { justify-content:flex-end; }
       <div class="linha"><span class="rot">Custo em falta</span><span class="val"><b id="rCusto"></b></span></div>
       <div class="linha hidden" id="chipExtras"><span class="rot">Extras</span><span class="val"><b id="rExtras">0</b></span></div>
     </div>
-    <h2 class="subtitulo2">Faltam por tipo</h2>
+    <h2 class="subtitulo2">Tenho por tipo</h2>
     <div class="grupo">
-      <div class="linha"><span class="rot">IR</span><span class="val"><b id="tIR">0</b> / <span id="tIRtotal">18</span></span></div>
-      <div class="linha"><span class="rot">SIR</span><span class="val"><b id="tSIR">0</b> / <span id="tSIRtotal">10</span></span></div>
-      <div class="linha" id="linhaPromos"><span class="rot">Promos</span><span class="val"><b id="tPromo">0</b> / <span id="tPromototal">45</span></span></div>
+      <div class="linha"><span class="rot">Principal</span><span class="val tipo"><b id="tPrincipal">0</b> / <span id="tPrincipaltotal">128</span></span></div>
+      <div class="linha"><span class="rot">IR</span><span class="val tipo"><b id="tIR">0</b> / <span id="tIRtotal">18</span></span></div>
+      <div class="linha"><span class="rot">SIR</span><span class="val tipo"><b id="tSIR">0</b> / <span id="tSIRtotal">10</span></span></div>
+      <div class="linha"><span class="rot">Futuristic Rare</span><span class="val tipo"><b id="tFR">0</b> / <span id="tFRtotal">2</span></span></div>
+      <div class="linha"><span class="rot">Mew RGB</span><span class="val tipo"><b id="tMew">0</b> / <span id="tMewtotal">3</span></span></div>
+      <div class="linha" id="linhaPromos"><span class="rot">Promos</span><span class="val tipo"><b id="tPromo">0</b> / <span id="tPromototal">45</span></span></div>
     </div>
   </div>
   <div id="barra" role="progressbar" aria-label="Progresso do binder" aria-valuemin="0" aria-valuemax="206"><div></div></div>
@@ -606,6 +603,12 @@ body.modo-binder .capa { justify-content:flex-end; }
         <dt>Faltam</dt><dd id="kFaltam"></dd>
         <dt>Valor das que tenho</dt><dd id="kValor"></dd>
         <dt>Custo das que faltam</dt><dd id="kCusto"></dd>
+        <dt>Principal</dt><dd id="kPrincipal"></dd>
+        <dt>IR</dt><dd id="kIR"></dd>
+        <dt>SIR</dt><dd id="kSIR"></dd>
+        <dt>Futuristic Rare</dt><dd id="kFR"></dd>
+        <dt>Mew RGB</dt><dd id="kMew"></dd>
+        <dt class="soPromos">Promos</dt><dd id="kPromo" class="soPromos"></dd>
       </dl>
     </section>
     <section class="folha" id="folha">
@@ -618,18 +621,10 @@ body.modo-binder .capa { justify-content:flex-end; }
       <div class="grelha" id="grelhaDireita"></div>
       <button type="button" class="numero"></button>
     </section>
-    <div class="capa hidden" id="capa">
-      <img id="capaFundo" alt="" decoding="async" referrerpolicy="no-referrer">
-      <span class="veu" aria-hidden="true"></span>
-      <svg class="enfeites" id="capaEnfeites" aria-hidden="true"></svg>
+    <div class="capa hidden" id="capa" role="region" aria-label="Capa do Binder 30.º Aniversário">
+      <h2 class="so-leitor">Binder 30.º Aniversário</h2>
+      <div id="pilha" aria-hidden="true"></div>
       <span class="moldura" aria-hidden="true"></span>
-      <div class="placa">
-        <span class="trinta" aria-hidden="true">30</span>
-        <strong>Binder 30.º Aniversário</strong>
-        <span class="subtitulo" id="capaSubtitulo">30th Celebration e promos com selo 30 anos</span>
-        <span class="progresso" id="capaProgresso"></span>
-        <button type="button" class="abrir">Abrir</button>
-      </div>
     </div>
     <section class="painel hidden" id="verso" aria-label="Verso da contracapa"></section>
     <nav id="geracoesLivro" aria-label="Separadores por secção"></nav>
@@ -1331,30 +1326,62 @@ $("graficoBotao").onclick = () => {
   dimensionar();
 };
 
-/* Capa em dourado e branco, com a fotografia da promo MEP 110 por fundo. */
-function prepararCapa() {
-  const fundo = $("capaFundo"), carta = CARTAS.find((c) => c.cc === "MEP" && c.num === "110");
-  const semFoto = () => { fundo.classList.add("hidden"); $("capa").classList.add("semFoto"); };
-  fundo.onerror = semFoto;
-  if (carta && carta.img) fundo.src = carta.img; else semFoto();
-  /* Estrelas e confettis, sempre nos mesmos sítios. */
-  const quadro = $("capaEnfeites");
-  let semente = 30;
-  const acaso = () => (semente = (semente * 48271) % 2147483647) / 2147483647;
-  for (let i = 0; i < 90; i++) {
-    /* Mais junto às margens, para não tapar o texto. */
-    let x = acaso() * 100, y = acaso() * 100;
-    if (x > 16 && x < 84 && y > 16 && y < 84) x = x < 50 ? x * 0.18 : 100 - (100 - x) * 0.18;
-    const cor = ["#ffffff", "#ffe08a", "#d9ad3c"][i % 3], lado = 5 + acaso() * 9;
-    const marca = svg("svg", { x: x.toFixed(1) + "%", y: y.toFixed(1) + "%", width: lado.toFixed(1), height: lado.toFixed(1), viewBox: "0 0 10 10" });
-    marca.append(i % 2
-      ? svg("path", { d: "M5 0 6.2 3.8 10 5 6.2 6.2 5 10 3.8 6.2 0 5 3.8 3.8Z", fill: cor })
-      : svg("rect", { x: 3.5, y: 0.5, width: 3, height: 9, rx: 1, fill: cor, transform: "rotate(" + Math.round(acaso() * 180) + " 5 5)" }));
-    quadro.append(marca);
-  }
+/* Capa: todas as cartas do âmbito espalhadas ao molhe. A posição de cada carta vem de uma
+   semente fixa, por isso não muda ao recarregar. As que tenho ficam a cores e por cima. */
+function sorteio(semente) {
+  return () => {
+    semente = semente + 0x6D2B79F5 | 0;
+    let t = Math.imul(semente ^ semente >>> 15, 1 | semente);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
 }
-
+const monte = new Map();
+function cartaDoMonte(c, i) {
+  const rand = sorteio(i * 977 + 31);
+  const d = el("div", "monte falta");
+  d.dataset.chave = c.id;
+  /* Sequência quase regular com um desvio pequeno: cobre a capa toda sem parecer uma grelha. */
+  const x = (i * 0.7548776662 + (rand() - 0.5) * 0.06 + 1) % 1;
+  const y = (i * 0.5698402909 + (rand() - 0.5) * 0.06 + 1) % 1;
+  d.style.left = (x * 100).toFixed(2) + "%";
+  d.style.top = (y * 100).toFixed(2) + "%";
+  d.style.setProperty("--r", (rand() * 60 - 30).toFixed(1) + "deg");
+  d.style.setProperty("--f", (0.9 + rand() * 0.22).toFixed(3));
+  const altura = Math.floor(rand() * 900);
+  d.style.zIndex = 1 + altura;
+  const img = el("img");
+  img.alt = ""; img.loading = "lazy"; img.decoding = "async"; img.referrerPolicy = "no-referrer";
+  img.onerror = () => img.classList.add("hidden");
+  img.src = c.img;
+  d.append(img);
+  return { d, altura, tenho: false };
+}
+/* Só mexe no que mudou: entram ou saem cartas com o âmbito, e muda a que foi marcada. */
+function atualizarPilha(base) {
+  const dentro = new Set();
+  for (const b of base) {
+    if (!b.carta.img) continue;
+    dentro.add(b.chave);
+    let m = monte.get(b.chave);
+    if (!m) {
+      const i = CARTAS.indexOf(b.carta);
+      m = cartaDoMonte(b.carta, i < 0 ? CARTAS.length + monte.size : i);
+      monte.set(b.chave, m);
+      $("pilha").append(m.d);
+    }
+    const tenho = Boolean(estado.owned[b.chave]);
+    if (m.tenho !== tenho) {
+      m.tenho = tenho;
+      m.d.classList.toggle("falta", !tenho);
+      m.d.classList.toggle("tenho", tenho);
+      m.d.style.zIndex = (tenho ? 1000 : 1) + m.altura;
+    }
+  }
+  for (const [chave, m] of monte) if (!dentro.has(chave)) { m.d.remove(); monte.delete(chave); }
+}
 function resumo() {
+  atualizarPilha(base.filter(noAmbito));
   let tenho = 0, valor = 0, custo = 0, comPromos = 0, semElas = 0;
   const total = base.filter(noAmbito).length;
   for (const b of todas()) {
@@ -1365,13 +1392,15 @@ function resumo() {
     if (minha) { if (!b.carta.meu) tenho++; valor += p; } else custo += p;
   }
   $("ajudaTotal").textContent = total;
-  for (const [id, raridade] of [["tIR", "IR"], ["tSIR", "SIR"], ["tPromo", "Promo"]]) {
+  for (const [id, raridade] of [["Principal", "Principal"], ["IR", "IR"], ["SIR", "SIR"], ["FR", "Futuristic Rare"], ["Mew", "Mew RGB"], ["Promo", "Promo"]]) {
     const cartas = base.filter((b) => b.carta.r === raridade);
-    $(id).textContent = cartas.filter((b) => !estado.owned[b.chave]).length;
-    $(id + "total").textContent = cartas.length;
+    const tidas = cartas.filter((b) => estado.owned[b.chave]).length;
+    $("t" + id).textContent = tidas;
+    $("t" + id + "total").textContent = cartas.length;
+    $("k" + id).textContent = tidas + " / " + cartas.length;
   }
+  for (const e of document.querySelectorAll(".soPromos")) e.classList.toggle("hidden", semPromos());
   $("linhaPromos").classList.toggle("hidden", semPromos());
-  $("capaSubtitulo").textContent = semPromos() ? "30th Celebration" : "30th Celebration e promos com selo 30 anos";
   $("rExtras").textContent = extras.length;
   $("chipExtras").classList.toggle("hidden", !extras.length);
   $("rTenho").textContent = tenho;
@@ -1382,7 +1411,6 @@ function resumo() {
   $("barra").setAttribute("aria-valuemax", total);
   $("barra").setAttribute("aria-valuenow", tenho);
   $("barra").firstElementChild.style.width = (tenho / total * 100) + "%";
-  $("capaProgresso").textContent = tenho + " de " + total;
   $("kTenho").textContent = tenho + " de " + total;
   $("kFaltam").textContent = total - tenho;
   $("kValor").textContent = euros(valor);
@@ -1724,7 +1752,10 @@ function indicarFiltros(n) {
 for (const id of ["setaAnterior", "bAnterior", "cantoAnterior"]) $(id).onclick = () => virar(-1);
 for (const id of ["setaSeguinte", "bSeguinte"]) $(id).onclick = () => virar(1);
 $("bPrimeira").onclick = () => irPagina(0);
-$("capa").onclick = () => virar(1);
+$("capa").onclick = (ev) => {
+  const carta = ev.target.closest(".monte");
+  if (carta) irPagina(paginaDe(porChave.get(carta.dataset.chave))); else virar(1);
+};
 $("bUltima").onclick = () => irPagina(totalPaginas());
 $("folha").querySelector(".numero").onclick = () => virar(dupla ? -1 : 1);
 $("folhaDir").querySelector(".numero").onclick = () => virar(1);
@@ -2151,7 +2182,6 @@ function atualizarJanela() {
   if (aberta) desenharDialogo(); else $("dialogo").close();
 }
 
-prepararCapa();
 aplicarPersonalizadas();
 gravar();
 dimensionar();
@@ -2163,7 +2193,7 @@ sincronizar();
 <script>
 /* Aviso de nova versão */
 (function(){
-  var BUILD_ID="1798545969";
+  var BUILD_ID="1798546533";
   if(location.protocol==="file:")return;
   var visto=false;
   function ver(){

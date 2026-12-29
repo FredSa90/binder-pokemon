@@ -370,6 +370,46 @@ body.modo-binder .folha { flex:none; }
 #voo #sinc h2 { display:none; }
 #voo footer { padding:0; text-align:left; font-size:13px; }
 #voo .ajudaTexto { font-size:13px; }
+/* Por coleção */
+#voo.largo { width:min(1010px, calc(100vw - 16px)); height:calc(100vh - 16px); display:flex; flex-direction:column; overflow:hidden; }
+body.lateral #voo.largo { width:min(1010px, calc(100vw - var(--painel-largura) - 16px)); }
+#voo.largo.hidden, #voo.largo [data-parte].hidden { display:none !important; }
+#voo [data-parte="porcolecao"] { flex:1; min-height:0; display:flex; gap:12px; }
+#colTabela { flex:0 0 470px; overflow:auto; min-height:0; }
+#colVista { flex:1; overflow:auto; min-height:0; border-left:1px solid var(--linha); padding-left:12px; }
+.tabCol { width:100%; border-collapse:collapse; font-size:12px; }
+.tabCol th { position:sticky; top:0; background:var(--painel); padding:0; text-align:right; border-bottom:1px solid var(--linha); }
+.tabCol th:first-child { text-align:left; }
+.tabCol th button { border:0; background:none; border-radius:4px; padding:3px 4px; font-size:10px; text-transform:uppercase; letter-spacing:.04em; color:var(--suave); }
+.tabCol th[aria-sort] button { color:var(--ouro); }
+.tabCol td { padding:3px 4px; border-bottom:1px solid rgba(255,255,255,.08); text-align:right; white-space:nowrap;
+  font-family:"Bahnschrift", "DIN Alternate", "Roboto Condensed", "Arial Narrow", ui-monospace, monospace; }
+.tabCol td:first-child { text-align:left; white-space:normal; font-family:inherit; }
+.tabCol td small { color:var(--suave); margin-left:5px; font-size:10px; }
+.tabCol tbody tr.linhaCol { cursor:pointer; }
+.tabCol tbody tr.linhaCol:hover, .tabCol tbody tr.vista { background:var(--bolsa); }
+.tabCol tbody tr.fixa { box-shadow:inset 3px 0 0 var(--ouro); }
+.tabCol tfoot td { font-weight:700; color:var(--ouro); border-top:1px solid var(--ouro); border-bottom:0; position:sticky; bottom:0; background:var(--painel); }
+.tabCol tr.abaixo td { white-space:normal; text-align:left; padding:6px 0 10px; }
+.vistaTopo { display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px; margin-bottom:8px; font-size:12px; position:sticky; top:0; z-index:2; background:var(--painel); padding-bottom:6px; }
+.vistaTopo h3 { margin:0; font-size:13px; flex:1 1 100%; }
+.vistaTopo button { font-size:12px; padding:2px 10px; }
+.vistaCartas { display:grid; grid-template-columns:repeat(auto-fill, minmax(92px, 1fr)); gap:8px; }
+.vistaCarta { display:flex; flex-direction:column; align-items:stretch; gap:2px; padding:4px; border-radius:8px; text-align:left; min-width:0; font-size:11px; line-height:1.25; }
+.vistaCarta .foto { display:block; aspect-ratio:63/88; border-radius:4px; overflow:hidden; background:var(--bolsa); }
+.vistaCarta img { display:block; width:100%; height:100%; object-fit:cover; }
+.vistaCarta .nome { overflow:hidden; white-space:nowrap; text-overflow:ellipsis; font-weight:600; }
+.vistaCarta .dados { color:var(--suave); }
+.vistaCarta .marca { align-self:flex-start; border-radius:10px; padding:0 6px; font-size:10px; font-weight:700; }
+.vistaCarta .marca.sim { color:var(--verde); border:1px solid var(--verde); }
+.vistaCarta .marca.nao { color:#111; background:var(--ouro); border:1px solid var(--ouro); }
+#linhaColecoes { width:100%; border:0; background:none; border-radius:0; font:inherit; font-size:12px; color:var(--texto); cursor:pointer; text-align:left; padding:0; }
+body.lateral #linhaColecoes { border-bottom:1px solid rgba(255,255,255,.08); }
+body.cabecalho-topo #linhaColecoes { width:auto; background:var(--bolsa); border:1px solid var(--linha); border-radius:20px; padding:0 8px; }
+.destaque { animation:destacar .6s ease-in-out 4; }
+@keyframes destacar { 50% { box-shadow:0 0 0 4px var(--ouro), 0 0 18px 6px var(--ouro); } }
+@media (max-width:759px) { #voo [data-parte="porcolecao"] { display:block; overflow:auto; } #colTabela { overflow:visible; } #colVista { display:none; }
+  .tabCol td, .tabCol th button { padding-left:2px; padding-right:2px; } .tabCol td small { display:block; margin:0; } }
 #aviso { position:fixed; z-index:50; left:50%; bottom:10px; transform:translateX(-50%); background:var(--painel);
   border:1px solid var(--ouro); border-radius:8px; padding:4px 12px; font-size:12px; max-width:92vw; }
 #aviso:empty { display:none; }
@@ -429,17 +469,13 @@ body.lateral #geracoesLivro button, body.lateral #geracoesLivro button[aria-curr
 /* Capas ilustradas */
 body.modo-binder .capa { overflow:hidden; padding:0; cursor:pointer; isolation:isolate; }
 .capa .moldura { z-index:2100; }
-.capa .placa { position:relative; z-index:2200; display:flex; flex-direction:column; align-items:center; gap:10px; text-align:center; max-width:84%; }
-.capa .abrir { margin-top:10px; font-weight:700; cursor:pointer; }
-.capa .placa { padding:20px 24px; border-radius:16px; background:rgba(12,14,20,.84); border:1px solid rgba(242,193,78,.6); box-shadow:0 14px 40px rgba(0,0,0,.7); }
-.capa .placa .progresso { margin-top:4px; }
-.capa .placa .abrir { background:transparent; }
 #pilha { position:absolute; inset:0; --carta:56px; }
 .monte { position:absolute; width:calc(var(--carta) * var(--f)); aspect-ratio:63/88; border-radius:4px; overflow:hidden;
   background:#2b3040; border:1px solid rgba(255,255,255,.14); box-shadow:0 3px 8px rgba(0,0,0,.6); transform:translate(-50%,-50%) rotate(var(--r)); }
 .monte img { display:block; width:100%; height:100%; object-fit:cover; }
 .monte.falta img, .monte.falta:not(.tenho) { filter:grayscale(1) brightness(.6); }
-@media (max-width:699px) { #pilha { --carta:36px; } .capa .placa { padding:14px 16px; } }
+@media (max-width:699px) { #pilha { --carta:36px; } }
+.so-leitor { position:absolute; width:1px; height:1px; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
 </style>
 </head>
 <body>
@@ -461,6 +497,7 @@ body.modo-binder .capa { overflow:hidden; padding:0; cursor:pointer; isolation:i
       <div class="linha"><span class="rot">Sem carta</span><span class="val"><b id="rSemCarta">0</b></span></div>
       <div class="linha"><span class="rot">Valor</span><span class="val chave"><b id="rValor"></b></span></div>
       <div class="linha"><span class="rot">Custo em falta</span><span class="val"><b id="rCusto"></b></span></div>
+      <button type="button" class="linha" id="linhaColecoes"><span class="rot">Coleções com cartas em falta:</span><span class="val chave"><b id="rColecoes">0</b></span></button>
       <div class="linha hidden" id="chipLivres"><span class="rot">Bolsas livres</span><span class="val"><b id="rLivres">0</b></span></div>
     </div>
   </div>
@@ -481,6 +518,7 @@ body.modo-binder .capa { overflow:hidden; padding:0; cursor:pointer; isolation:i
 <nav id="menu" class="hidden" aria-label="Menu">
   <button type="button" data-voo="vista" aria-expanded="false">Vista</button>
   <button type="button" id="abrirFiltros" data-voo="filtros" aria-expanded="false">Filtros</button>
+  <button type="button" id="abrirColecoes" data-voo="porcolecao" aria-expanded="false">Por coleção</button>
   <button type="button" data-voo="copias" aria-expanded="false">Cópias</button>
   <button type="button" data-voo="sinc" aria-expanded="false">Sincronização</button>
   <button type="button" data-voo="precos" aria-expanded="false">Sobre os preços</button>
@@ -536,6 +574,10 @@ body.modo-binder .capa { overflow:hidden; padding:0; cursor:pointer; isolation:i
       </details>
     </div>
   </div>
+  <div data-parte="porcolecao" class="hidden">
+    <div id="colTabela"></div>
+    <div id="colVista"></div>
+  </div>
   <div data-parte="precos" class="hidden">
     <footer>Preços Cardmarket (Near Mint, a partir de), via CollectHolo, em 29/12/2026. Cartas japonesas (AS6a e AS6b em chinês tradicional), raridades IR, SIR, CHR e CSR. Posse importada do Collectr em 29/12/2026.</footer>
     <p class="ajudaTexto">Os totais contam uma carta por Pokémon: a escolhida em cada bolsa, por omissão a mais barata.</p>
@@ -574,15 +616,9 @@ body.modo-binder .capa { overflow:hidden; padding:0; cursor:pointer; isolation:i
       <div class="grelha" id="grelhaDireita"></div>
       <button type="button" class="numero"></button>
     </section>
-    <div class="capa hidden" id="capa">
+    <div class="capa hidden" id="capa" role="region" aria-label="Capa do Binder Pokédex">
+      <h2 class="so-leitor">Binder Pokédex</h2>
       <div id="pilha" aria-hidden="true"></div>
-      <span class="moldura" aria-hidden="true"></span>
-      <div class="placa">
-        <strong>Binder Pokédex</strong>
-        <span class="subtitulo">Cartas japonesas IR, SIR, CHR e CSR</span>
-        <span class="progresso" id="capaProgresso"></span>
-        <button type="button" class="abrir">Abrir</button>
-      </div>
     </div>
     <section class="painel hidden" id="verso" aria-label="Verso da contracapa"></section>
     <nav id="geracoesLivro" aria-label="Separadores por geração"></nav>
@@ -1481,8 +1517,180 @@ function atualizarPilha() {
   }
 }
 
+/* Vista "Por coleção": uma linha por coleção das cartas escolhidas, incluindo as bolsas livres. */
+const colOrdem = { chave: "faltam", sentido: -1 };
+const colVista = { vista: null, fixa: null, soFaltam: false };
+const porDedo = () => window.matchMedia("(hover: none)").matches || window.innerWidth < 760;
+function dadosColecoes() {
+  const mapa = new Map();
+  const juntar = (c, chave, nome, tenho) => {
+    const k = c.k || "";
+    let col = mapa.get(k);
+    if (!col) mapa.set(k, col = { k, nome: c.c || c.cc || "Sem coleção", codigo: c.cc || "", cartas: [], tenho: 0, faltam: 0, custo: 0 });
+    col.cartas.push({ c, chave, nome, tenho });
+    if (tenho) col.tenho++; else { col.faltam++; col.custo += c.p || 0; }
+  };
+  for (const b of pokedex) if (b.cartas.length) juntar(escolhida(b), b.chave, b.nome, Boolean(estado.owned[b.chave]));
+  for (const [chave, x] of Object.entries(estado.extras)) {
+    const c = porId.get(x.card);
+    if (c) juntar(c, chave, c.n, Boolean(x.owned));
+  }
+  return [...mapa.values()];
+}
+const colAberta = () => vooAberto() && itemAberto === $("abrirColecoes");
+
+function cartasDaColecao(col) {
+  const caixa = document.createDocumentFragment();
+  const topo = el("div", "vistaTopo");
+  topo.append(el("h3", "", col.nome + (col.codigo ? " (" + col.codigo + ")" : "")));
+  const rotulo = el("label"), so = el("input");
+  so.type = "checkbox";
+  so.id = "colSoFaltam";
+  so.checked = colVista.soFaltam;
+  so.onchange = () => { colVista.soFaltam = so.checked; desenharColecoes(); const novo = $("colSoFaltam"); if (novo) novo.focus(); };
+  rotulo.append(so, " Só as que faltam");
+  const filtrar = el("button", "", "Filtrar binder por esta coleção");
+  filtrar.type = "button";
+  filtrar.id = "colFiltrar";
+  filtrar.onclick = () => {
+    fecharMenu();
+    $("fColecao").value = col.k;
+    estado.pagina = 1;
+    aplicar();
+    gravar();
+  };
+  topo.append(rotulo, filtrar);
+  if (colVista.fixa === col.k && !porDedo()) {
+    const fechar = el("button", "", "Fechar lista");
+    fechar.type = "button";
+    fechar.id = "colSoltar";
+    fechar.onclick = () => { colVista.fixa = colVista.vista = null; desenharColecoes(); };
+    topo.append(fechar);
+  }
+  const grelha = el("div", "vistaCartas");
+  const ordem = col.cartas.filter((x) => !colVista.soFaltam || !x.tenho)
+    .sort((a, z) => a.tenho - z.tenho || String(a.c.num).localeCompare(String(z.c.num), "pt", { numeric: true }));
+  for (const x of ordem) {
+    const botao = el("button", "vistaCarta");
+    botao.type = "button";
+    botao.dataset.alvo = x.chave;
+    const foto = el("span", "foto");
+    if (x.c.img) {
+      const img = el("img");
+      img.loading = "lazy";
+      img.decoding = "async";
+      img.referrerPolicy = "no-referrer";
+      img.alt = "";
+      img.onerror = () => img.classList.add("hidden");
+      img.src = x.c.img;
+      foto.append(img);
+    }
+    botao.append(foto, el("span", "nome", x.nome), el("span", "dados", (x.c.num || "Sem número") + " · " + (x.c.p === null || x.c.p === undefined ? "Sem preço" : euros(x.c.p))),
+      el("span", "marca " + (x.tenho ? "sim" : "nao"), x.tenho ? "✓ Tenho" : "Falta"));
+    botao.onclick = () => abrirNaBolsa(x.chave);
+    grelha.append(botao);
+  }
+  caixa.append(topo, grelha);
+  if (!ordem.length) caixa.append(el("p", "", "Não falta nenhuma carta desta coleção."));
+  return caixa;
+}
+
+function abrirNaBolsa(chave) {
+  fecharMenu();
+  const livreI = chave.includes(":") ? LIVRES.indexOf(Number(chave.split(":")[1])) : -1;
+  const b = porChave.get(chave);
+  if (livreI >= 0 ? filtrosAtivos : !lista().includes(b)) $("limpar").onclick();
+  const alvo = livreI >= 0 ? livres[livreI] : b.ui.raiz;
+  if (emBinder()) irPagina(livreI >= 0 ? 1 : paginaDe(b)); else alvo.scrollIntoView({ block: "center" });
+  alvo.classList.remove("destaque");
+  void alvo.offsetWidth;
+  alvo.classList.add("destaque");
+  setTimeout(() => alvo.classList.remove("destaque"), 2600);
+}
+
+/* Mostra as cartas ao lado da tabela ou, ao toque, por baixo da linha. */
+function mostrarColecao(dados) {
+  const col = dados.find((x) => x.k === colVista.vista);
+  for (const tr of $("colTabela").querySelectorAll("tr.linhaCol")) {
+    tr.classList.toggle("vista", Boolean(col) && tr.dataset.col === col.k);
+    tr.classList.toggle("fixa", tr.dataset.col === colVista.fixa);
+    tr.setAttribute("aria-expanded", String(Boolean(col) && tr.dataset.col === col.k));
+  }
+  for (const tr of $("colTabela").querySelectorAll("tr.abaixo")) tr.remove();
+  $("colVista").replaceChildren();
+  if (!col) {
+    $("colVista").append(el("p", "ajudaTexto", "Passe o rato por uma coleção para ver as cartas. Um clique fixa a lista."));
+    return;
+  }
+  if (porDedo()) {
+    const linha = [...$("colTabela").querySelectorAll("tr.linhaCol")].find((tr) => tr.dataset.col === col.k);
+    const tr = el("tr", "abaixo"), td = el("td");
+    td.colSpan = 5;
+    td.append(cartasDaColecao(col));
+    tr.append(td);
+    linha.after(tr);
+  } else $("colVista").append(cartasDaColecao(col));
+}
+
+function desenharColecoes() {
+  const dados = dadosColecoes();
+  const rolagem = $("colTabela").scrollTop;
+  const colunas = [["nome", "Coleção"], ["cartas", "Cartas"], ["tenho", "Tenho"], ["faltam", "Faltam"], ["custo", "Custo em falta"]];
+  const valor = (x, k) => (k === "cartas" ? x.cartas.length : x[k]);
+  const ordem = dados.slice().sort((a, z) => (colOrdem.chave === "nome" ? a.nome.localeCompare(z.nome, "pt") : valor(a, colOrdem.chave) - valor(z, colOrdem.chave)) * colOrdem.sentido
+    || z.cartas.length - a.cartas.length || a.nome.localeCompare(z.nome, "pt"));
+  const tabela = el("table", "tabCol"), cabeca = el("thead"), corpo = el("tbody"), pe = el("tfoot"), trc = el("tr");
+  for (const [k, texto] of colunas) {
+    const th = el("th"), botao = el("button", "", texto);
+    botao.type = "button";
+    botao.dataset.ordem = k;
+    if (colOrdem.chave === k) th.setAttribute("aria-sort", colOrdem.sentido > 0 ? "ascending" : "descending");
+    botao.onclick = () => {
+      colOrdem.sentido = colOrdem.chave === k ? -colOrdem.sentido : k === "nome" ? 1 : -1;
+      colOrdem.chave = k;
+      desenharColecoes();
+      $("colTabela").querySelector('[data-ordem="' + k + '"]').focus();
+    };
+    th.append(botao);
+    trc.append(th);
+  }
+  cabeca.append(trc);
+  for (const col of ordem) {
+    const tr = el("tr", "linhaCol"), nome = el("td", "", col.nome);
+    tr.dataset.col = col.k;
+    tr.tabIndex = 0;
+    if (col.codigo) nome.append(el("small", "", col.codigo));
+    tr.append(nome, el("td", "", col.cartas.length), el("td", "", col.tenho), el("td", "", col.faltam), el("td", "", euros(col.custo)));
+    const ver = () => {
+      if (porDedo() || colVista.fixa !== null || colVista.vista === col.k) return;
+      colVista.vista = col.k;
+      mostrarColecao(dados);
+    };
+    const fixar = () => {
+      if (porDedo()) colVista.vista = colVista.fixa = colVista.vista === col.k ? null : col.k;
+      else colVista.vista = colVista.fixa = col.k;
+      mostrarColecao(dados);
+    };
+    tr.onmouseenter = ver;
+    tr.onfocus = ver;
+    tr.onclick = fixar;
+    tr.onkeydown = (ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); fixar(); } };
+    corpo.append(tr);
+  }
+  const soma = (f) => dados.reduce((n, x) => n + f(x), 0), tt = el("tr");
+  tt.append(el("td", "", "Total (" + dados.length + " coleções)"), el("td", "", soma((x) => x.cartas.length)), el("td", "", soma((x) => x.tenho)),
+    el("td", "", soma((x) => x.faltam)), el("td", "", euros(soma((x) => x.custo))));
+  pe.append(tt);
+  tabela.append(cabeca, corpo, pe);
+  $("colTabela").replaceChildren(tabela);
+  $("colTabela").scrollTop = rolagem;
+  mostrarColecao(dados);
+}
+
 function resumo() {
   atualizarPilha();
+  $("rColecoes").textContent = dadosColecoes().filter((x) => x.faltam).length;
+  if (colAberta()) desenharColecoes();
   let tenho = 0, comCarta = 0, valor = 0, custo = 0;
   for (const b of pokedex) {
     if (!b.cartas.length) continue;
@@ -1504,7 +1712,6 @@ function resumo() {
   $("barra").setAttribute("aria-valuemax", comCarta);
   $("barra").setAttribute("aria-valuenow", tenho);
   $("barra").firstElementChild.style.width = (tenho / comCarta * 100) + "%";
-  $("capaProgresso").textContent = tenho + " de " + comCarta;
   $("kTenho").textContent = tenho + " de " + comCarta + " com carta";
   $("kFaltam").textContent = comCarta - tenho;
   $("kSemCarta").textContent = pokedex.length - comCarta;
@@ -2006,8 +2213,16 @@ function abrirVoo(item) {
   for (const parte of $("voo").querySelectorAll("[data-parte]")) parte.classList.toggle("hidden", parte.dataset.parte !== item.dataset.voo);
   $("vooTitulo").textContent = item.textContent.replace(" (ativos)", "");
   $("voo").classList.remove("hidden");
+  const largo = item === $("abrirColecoes");
+  $("voo").classList.toggle("largo", largo);
+  if (largo) { colVista.vista = colVista.fixa = null; desenharColecoes(); }
   posicionar();
 }
+$("linhaColecoes").onclick = () => {
+  if (!menuAberto()) $("bMenu").onclick();
+  abrirVoo($("abrirColecoes"));
+  $("vooFechar").focus({ preventScroll: true });
+};
 $("bMenu").onclick = () => {
   if (menuAberto()) { fecharMenu(); return; }
   $("menu").classList.remove("hidden");
@@ -2515,7 +2730,7 @@ sincronizar();
 <script>
 /* Aviso de nova versão */
 (function(){
-  var BUILD_ID="1798545969";
+  var BUILD_ID="1798546533";
   if(location.protocol==="file:")return;
   var visto=false;
   function ver(){
