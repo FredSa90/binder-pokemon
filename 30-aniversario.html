@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0f1115">
@@ -460,6 +461,14 @@ body.modo-binder .capa, body.modo-binder .capa:hover { border-color:#d9b24c; bac
 .capa .moldura { inset:12px; border:2px solid #e8c465; box-shadow:0 0 0 4px rgba(255,255,255,.55), inset 0 0 0 5px rgba(232,196,101,.55); }
 .val.tipo b:first-child { color:var(--ouro); }
 .so-leitor { position:absolute; width:1px; height:1px; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+/* Modo de leitura */
+span.estado { display:block; box-sizing:border-box; text-align:center; border:1px solid var(--linha); border-radius:6px; padding:3px 8px; cursor:default; }
+span.estado[data-tenho="true"] { background:var(--verde); border-color:var(--verde); color:#06210f; }
+.selo { border:1px solid var(--ouro); color:var(--ouro); border-radius:10px; padding:0 7px; font-size:10px; font-weight:700; white-space:nowrap; flex:none; }
+.sincMini { flex-wrap:wrap; }
+#sincConfirmar p { margin:6px 0; }
+body:not(.leitura) #dEtiqueta { display:none !important; }
+body.leitura :is(#dEstado, #dTrocar, #dRetirar, #dAdicionar, #dForm, #dColar, #novaCarta, #importar, #repor, #reporConfirmar, .gerir) { display:none !important; }
 </style>
 </head>
 <body>
@@ -505,7 +514,7 @@ body.modo-binder .capa, body.modo-binder .capa:hover { border-color:#d9b24c; bac
     </div>
     <div id="graficoDica" class="hidden"></div>
   </section>
-  <p class="sincMini"><span class="ponto" id="sincPontoMini" aria-hidden="true"></span><span id="sincTextoMini">A sincronizar</span></p>
+  <p class="sincMini"><span class="ponto" id="sincPontoMini" aria-hidden="true"></span><span id="sincTextoMini">A sincronizar</span><span class="selo hidden" id="seloLeitura">Modo de leitura</span></p>
 </header>
 <nav id="menu" class="hidden" aria-label="Menu">
   <button type="button" data-voo="vista" aria-expanded="false">Vista</button>
@@ -514,7 +523,7 @@ body.modo-binder .capa, body.modo-binder .capa:hover { border-color:#d9b24c; bac
   <button type="button" data-voo="starters" aria-expanded="false">Starters</button>
   <button type="button" id="novaCarta">Adicionar carta</button>
   <button type="button" data-voo="copias" aria-expanded="false">Cópias</button>
-  <button type="button" data-voo="sinc" aria-expanded="false">Sincronização</button>
+  <button type="button" id="menuSinc" data-voo="sinc" aria-expanded="false">Sincronização</button>
   <button type="button" data-voo="precos" aria-expanded="false">Sobre os preços</button>
 </nav>
 <div id="voo" class="hidden" role="dialog" aria-labelledby="vooTitulo">
@@ -569,11 +578,14 @@ body.modo-binder .capa, body.modo-binder .capa:hover { border-color:#d9b24c; bac
     <div id="sinc" role="group" aria-labelledby="sincTitulo">
       <h2 id="sincTitulo">Sincronização</h2>
       <p class="sincLinha"><span id="sincPonto" aria-hidden="true"></span><span id="sincTexto" role="status">A sincronizar</span></p>
+      <p id="sincExplica" class="sincAjuda hidden">Para editar, cole a chave de acesso do dono.</p>
       <button type="button" id="sincAgora">Sincronizar agora</button>
       <details id="sincDetalhes" open>
         <summary>Chave de acesso (colar aqui)</summary>
         <label>Chave de acesso do GitHub<input type="password" id="sincChave" maxlength="255" autocomplete="off" spellcheck="false"></label>
         <div class="sincBotoes"><button type="button" id="sincGuardar">Guardar chave</button><button type="button" id="sincRemover">Remover chave</button></div>
+        <div id="sincConfirmar" class="hidden"><p>Remover a chave? Este aparelho volta ao modo de leitura.</p>
+        <div class="sincBotoes"><button type="button" id="sincSim">Confirmar</button><button type="button" id="sincNao">Cancelar</button></div></div>
         <p id="sincGuardada"></p>
         <p class="sincAjuda">A chave fica guardada só neste browser. Crie uma chave limitada ao repositório binder-pokemon, com permissão de conteúdos para leitura e escrita.</p>
       </details>
@@ -645,6 +657,7 @@ body.modo-binder .capa, body.modo-binder .capa:hover { border-color:#d9b24c; bac
     <div class="topo">
       <h2 id="dTitulo"></h2>
       <button type="button" class="estado" id="dEstado"></button>
+      <span class="estado" id="dEtiqueta"></span>
       <button type="button" id="dFechar">Fechar</button>
     </div>
     <div id="dFicha"></div>
@@ -774,7 +787,32 @@ function ler() {
   try { return limparEstado(JSON.parse(localStorage.getItem(CHAVE))); } catch (e) { return null; }
 }
 
+/* Modo de leitura: só edita quem tem neste aparelho uma chave não recusada.
+   Aberta a partir de um ficheiro, a página continua editável. */
+let chaveRecusada = false, chavePorValidar = false;
+function temChave() {
+  try { return Boolean(localStorage.getItem("binder-sync-chave")); } catch (e) { return false; }
+}
+const calcularModo = () => (location.protocol !== "http:" && location.protocol !== "https:") || (temChave() && !chaveRecusada && !chavePorValidar);
+let modoEdicao = calcularModo();
+const podeEditar = () => modoEdicao;
+const SINCRONIZADOS = ["owned", "pick", "extras", "custom", "mod", "seq", "historico", "posse"];
+const preferencias = () => Object.fromEntries(Object.entries(estado).filter(([k]) => !SINCRONIZADOS.includes(k)));
+/* Cópia local tal como estava: um visitante não lhe altera as marcas. */
+let guardado = null;
+function lerGuardado() { return ler() || guardado; }
+function gravarPreferencias() {
+  const local = lerGuardado();
+  if (!local) return false;
+  for (const k of new Set([...Object.keys(local), ...Object.keys(estado)])) {
+    if (SINCRONIZADOS.includes(k)) continue;
+    if (k in estado) local[k] = estado[k]; else delete local[k];
+  }
+  try { localStorage.setItem(CHAVE, JSON.stringify(local)); return true; } catch (e) { return false; }
+}
+
 function gravar() {
+  if (!podeEditar()) return gravarPreferencias();
   marcarAlteracoes();
   try {
     localStorage.setItem(CHAVE, JSON.stringify(estado));
@@ -837,6 +875,7 @@ function imagem(carta) {
 
 function pintarBotao(botao, tenho, nome) {
   botao.textContent = tenho ? "Tenho" : "Falta";
+  if (botao.tagName !== "BUTTON") { botao.dataset.tenho = String(tenho); return; }
   botao.setAttribute("aria-pressed", String(tenho));
   botao.title = tenho ? "Marcar como em falta" : "Marcar como comprada";
   botao.setAttribute("aria-label", nome + ": " + botao.textContent + ". " + botao.title);
@@ -968,7 +1007,24 @@ function preencherGrupos() {
   select.value = opcoes.some(([v]) => v === antes) ? antes : "";
 }
 
+function pintarEstadoDialogo(tenho, nome) {
+  pintarBotao($("dEstado"), tenho, nome);
+  pintarBotao($("dEtiqueta"), tenho, nome);
+}
+/* Para visitantes os botões "Tenho" e "Falta" passam a simples etiquetas. */
+function ajustarEtiquetas() {
+  const tipo = podeEditar() ? "BUTTON" : "SPAN";
+  for (const b of todas()) {
+    if (b.ui.botao.tagName === tipo) continue;
+    const novo = el(tipo.toLowerCase(), "estado");
+    if (tipo === "BUTTON") { novo.type = "button"; novo.dataset.acao = "estado"; }
+    b.ui.botao.replaceWith(novo);
+    b.ui.botao = novo;
+  }
+}
+
 function aplicar() {
+  ajustarEtiquetas();
   const f = filtros();
   filtrosAtivos = Boolean(f.texto || f.grupo || f.raridade || f.estado || f.starters);
   indicarFiltros([f.texto, f.grupo, f.raridade, f.estado, f.starters, semPromos()].filter(Boolean).length);
@@ -1219,6 +1275,7 @@ function semanaIso(texto) {
 
 /* Cria ou atualiza o ponto da semana de hoje. */
 function registarValor(valor, sem) {
+  if (!podeEditar()) return;
   const hoje = dataLocal(new Date()), semana = semanaIso(hoje);
   const ponto = estado.historico.find((h) => semanaIso(h.date) === semana);
   if (ponto && ponto.value === valor && ponto.sem === sem) return;
@@ -1421,6 +1478,7 @@ function resumo() {
 }
 
 function alternar(b) {
+  if (!podeEditar()) return;
   if (estado.owned[b.chave]) delete estado.owned[b.chave]; else estado.owned[b.chave] = true;
   gravar();
   aplicar();
@@ -1430,6 +1488,7 @@ function alternar(b) {
 /* Janela de uma carta */
 function controlosDialogo(modo) {
   formulario = modo === "formulario" ? formulario : null;
+  $("dEtiqueta").classList.toggle("hidden", modo !== "carta");
   $("dEstado").classList.toggle("hidden", modo !== "carta");
   $("dFicha").classList.toggle("hidden", modo !== "carta");
   $("dForm").classList.toggle("hidden", modo !== "formulario");
@@ -1455,6 +1514,7 @@ function gerir(c) {
 }
 
 function remover(id) {
+  if (!podeEditar()) return;
   estado.custom = estado.custom.filter((x) => x.id !== id);
   delete estado.owned[id];
   $("dialogo").close();
@@ -1467,7 +1527,7 @@ function desenharDialogo() {
   controlosDialogo("carta");
   const b = aberta, c = b.carta;
   $("dTitulo").textContent = c.n;
-  pintarBotao($("dEstado"), Boolean(estado.owned[b.chave]), c.n);
+  pintarEstadoDialogo(Boolean(estado.owned[b.chave]), c.n);
   const arte = el("div", "arte");
   arte.append(imagem(c));
   const dados = el("div", "dados");
@@ -1484,7 +1544,7 @@ function desenharDialogo() {
     dados.append(ligacaoExterna("", "Ver no CollectHolo", c.url));
   }
   dados.append(ligacaoExterna("", "Ver no Cardmarket", cardmarketUrl(c)));
-  if (c.meu) dados.append(gerir(c));
+  if (c.meu && podeEditar()) dados.append(gerir(c));
   const ficha = el("div", "ficha");
   ficha.append(arte, dados);
   $("dFicha").replaceChildren(ficha);
@@ -1615,6 +1675,7 @@ function previa() {
 }
 
 function abrirFormulario(id) {
+  if (!podeEditar()) return;
   const m = id && estado.custom.find((x) => x.id === id);
   formulario = { id: id || null, palpite: "" };
   controlosDialogo("formulario");
@@ -1634,6 +1695,7 @@ function abrirFormulario(id) {
 
 function guardarFormulario(ev) {
   ev.preventDefault();
+  if (!podeEditar()) return;
   const valor = (campo) => $(campo).value.trim();
   const preco = valor("cPreco").replace(/[€\s]/g, "");
   const erros = {
@@ -1880,6 +1942,7 @@ $("exportar").onclick = () => {
 };
 $("importar").onclick = () => $("ficheiro").click();
 $("ficheiro").onchange = async () => {
+  if (!podeEditar()) return;
   const ficheiro = $("ficheiro").files[0];
   if (!ficheiro) return;
   let dados = null;
@@ -2090,13 +2153,92 @@ function adotar({ final, horas, mudaLocal }) {
   atualizarJanela();
 }
 
+/* Estado que um visitante vê: o remoto ou, sem ele, o que vem na página. */
+function estadoDeLeitura(itens) {
+  const novo = { ...preferencias(), owned: {}, custom: [], historico: [], mod: {}, seq: 1 };
+  
+  if (itens) {
+    for (const k of Object.keys(itens).sort()) {
+      const v = itens[k] ? itens[k].v : null, tipo = k[0], id = k.slice(2);
+      if (v === null || v === undefined) continue;
+      if (tipo === "o") novo.owned[id] = v === true;
+      else if (tipo === "p" && novo.pick) novo.pick[id] = v;
+      else if (tipo === "x" && novo.extras) novo.extras[id] = v;
+      else if (tipo === "c") novo.custom.push(v);
+      else if (tipo === "h") novo.historico.push(v);
+    }
+  }
+  return limparEstado(novo);
+}
+let remotoVisto = "";
+function mostrarEstado(novo) {
+  if (!novo) return;
+  estado = novo;
+  aplicarPersonalizadas();
+  aplicar();
+  atualizarJanela();
+}
+function mostrarRemoto(remoto) {
+  /* Sem ficheiro remoto fica o estado que vem na página. */
+  if (!remoto.sha || remoto.sha === remotoVisto) return;
+  remotoVisto = remoto.sha;
+  mostrarEstado(estadoDeLeitura(remoto.itens));
+}
+function pintarModo() {
+  const leitura = !podeEditar();
+  document.body.classList.toggle("leitura", leitura);
+  $("seloLeitura").classList.toggle("hidden", !leitura);
+  $("sincExplica").classList.toggle("hidden", !leitura);
+  $("menuSinc").textContent = leitura ? "Editar (dono)" : "Sincronização";
+  for (const id of ["dEstado", "dTrocar", "dRetirar", "dAdicionar", "novaCarta", "importar", "repor", "reporSim"]) if ($(id)) $(id).disabled = leitura;
+  for (const e of document.querySelectorAll(".bolsa.livre")) e.dataset.carta = "";
+}
+function fecharJanela() {
+  if ($("dialogo").open) $("dialogo").close();
+  aberta = null;
+  formulario = null;
+}
+function paraLeitura() {
+  if (!podeEditar()) return;
+  fecharJanela();
+  clearTimeout(temporizador);
+  modoEdicao = false;
+  remotoVisto = "";
+  pintarModo();
+  mostrarEstado(estadoDeLeitura(null));
+}
+/* Volta à cópia local, que a seguir é junta com a remota como sempre. */
+function paraEdicao() {
+  fecharJanela();
+  const local = lerGuardado() || estadoDeLeitura(null), prefs = preferencias();
+  modoEdicao = true;
+  estado = { ...local, ...prefs };
+  if (!("ambito" in prefs)) delete estado.ambito;
+  mods = limparMods(estado.mod);
+  converterIds();
+  vistos = assinaturas(estado);
+  estado.mod = mods;
+  pintarModo();
+  aplicarPersonalizadas();
+}
+
 async function trocar(chave) {
   /* Três novas tentativas se outro aparelho escrever entretanto. */
   for (let tentativa = 0; tentativa <= 3; tentativa++) {
     const remoto = await lerRemoto(chave);
     ultimaLeitura = Date.now();
+    /* A chave mudou enquanto se lia: recomeça. */
+    if (chave && lerChave() !== chave) { repetir = true; return; }
+    let entrou = false;
+    if (chave && !podeEditar()) {
+      chavePorValidar = false;
+      paraEdicao();
+      entrou = true;
+    }
+    if (!podeEditar()) { mostrarRemoto(remoto); return; }
     const junto = juntar(remoto.itens);
     adotar(junto);
+    if (entrou) { aplicar(); atualizarJanela(); }
     if (!junto.enviar || !chave) return;
     const itens = {};
     const agora = elementos(estado);
@@ -2121,15 +2263,20 @@ async function sincronizar() {
   clearTimeout(temporizador);
   ocupado = true;
   situacao("A sincronizar", "ativo");
-  const chave = lerChave();
+  if (!lerChave()) paraLeitura();
+  const chave = chaveRecusada ? "" : lerChave();
   try {
     await trocar(chave);
-    if (chave) situacao("Sincronizado às " + horaAtual(), "bom");
-    else situacao(SEM_CHAVE, "aviso");
+    if (chaveRecusada) situacao("Chave recusada", "mau");
+    else if (chave) situacao("Sincronizado às " + horaAtual(), "bom");
+    else situacao("Atualizado às " + horaAtual(), "bom");
   } catch (e) {
     const tipo = e instanceof ErroSinc ? e.tipo : "";
-    if (tipo === "chave") {
-      /* Com a chave recusada, as marcas remotas continuam a aparecer. */
+    if (tipo === "chave" && chave) {
+      /* Chave recusada: volta à leitura, com o estado remoto. */
+      chaveRecusada = true;
+      chavePorValidar = false;
+      paraLeitura();
       try { await trocar(""); } catch (outro) { /* fica só o aviso */ }
       situacao("Chave recusada", "mau");
     } else if (tipo === "limite") {
@@ -2137,13 +2284,14 @@ async function sincronizar() {
       situacao("Limite do GitHub atingido, tento mais tarde", "aviso");
       clearTimeout(temporizador);
       temporizador = setTimeout(sincronizar, Math.min(3600000, Math.max(1000, e.ate - Date.now() + 1000)));
-    } else if (tipo === "rede") situacao("Sem ligação", "mau");
+    } else if (!podeEditar()) situacao(chaveRecusada ? "Chave recusada" : "Sem ligação", "mau");
+    else if (tipo === "rede") situacao("Sem ligação", "mau");
     else if (tipo === "escrita") situacao("Não foi possível escrever: confirme o ramo dados e a chave", "mau");
     else if (tipo === "ficheiro") situacao("Ficheiro remoto inválido, nada foi alterado", "mau");
     else situacao("Erro na sincronização, tento mais tarde", "mau");
   } finally {
     ocupado = false;
-    if (repetir) { repetir = false; agendar(500); }
+    if (repetir) { repetir = false; if (lerChave()) agendar(500); else setTimeout(sincronizar, 500); }
   }
 }
 
@@ -2153,6 +2301,8 @@ function guardarChave() {
   try { localStorage.setItem(CHAVE_ACESSO, chave); } catch (e) { situacao("Não foi possível guardar a chave neste navegador", "mau"); return; }
   $("sincChave").value = "";
   pausaAte = 0;
+  chaveRecusada = false;
+  if (!podeEditar()) chavePorValidar = true;
   mostrarChave();
   if (ocupado) repetir = true; else sincronizar();
 }
@@ -2163,11 +2313,20 @@ $("sincChave").addEventListener("keydown", (ev) => {
   guardarChave();
 });
 $("sincRemover").onclick = () => {
+  $("sincConfirmar").classList.remove("hidden");
+  $("sincSim").focus();
+};
+$("sincNao").onclick = () => $("sincConfirmar").classList.add("hidden");
+$("sincSim").onclick = () => {
+  $("sincConfirmar").classList.add("hidden");
   try { localStorage.removeItem(CHAVE_ACESSO); } catch (e) { /* nada a remover */ }
   clearTimeout(temporizador);
   $("sincChave").value = "";
+  chaveRecusada = chavePorValidar = false;
   mostrarChave();
-  if (!semRede()) situacao(SEM_CHAVE, "aviso");
+  if (semRede()) return;
+  paraLeitura();
+  sincronizar();
 };
 $("sincAgora").onclick = () => sincronizar();
 document.addEventListener("visibilitychange", () => {
@@ -2183,6 +2342,9 @@ function atualizarJanela() {
   if (aberta) desenharDialogo(); else $("dialogo").close();
 }
 
+guardado = JSON.parse(JSON.stringify(estado));
+if (!podeEditar()) estado = estadoDeLeitura(null);
+pintarModo();
 aplicarPersonalizadas();
 gravar();
 dimensionar();
@@ -2194,7 +2356,7 @@ sincronizar();
 <script>
 /* Aviso de nova versão */
 (function(){
-  var BUILD_ID="1798546871";
+  var BUILD_ID="1798547808";
   if(location.protocol==="file:")return;
   var visto=false;
   function ver(){
