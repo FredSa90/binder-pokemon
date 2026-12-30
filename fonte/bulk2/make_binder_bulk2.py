@@ -1235,6 +1235,7 @@ function resumo() {
   $("barra").setAttribute("aria-valuemax", escolhidas);
   $("barra").setAttribute("aria-valuenow", minhas);
   $("barra").firstElementChild.style.width = (escolhidas ? minhas / escolhidas * 100 : 0) + "%";
+  TODOS.meu({ tenho: k.tenho, valor: k.valor });
   registarValor(k.valor);
   desenharGrafico();
 }
@@ -2287,13 +2288,13 @@ class ErroSinc extends Error {
 }
 
 /* Único sítio de onde a chave sai do navegador, e só para api.github.com. */
-async function pedir(chave, corpo) {
+async function pedir(chave, corpo, url = SINC_URL) {
   const cabecalhos = { Accept: "application/vnd.github+json" };
   if (chave) cabecalhos.Authorization = "Bearer " + chave;
   if (corpo) cabecalhos["Content-Type"] = "application/json";
   let resposta;
   try {
-    resposta = await fetch(corpo ? SINC_URL : SINC_URL + "?ref=" + SYNC.branch, {
+    resposta = await fetch(corpo ? url : url + "?ref=" + SYNC.branch, {
       method: corpo ? "PUT" : "GET", headers: cabecalhos, cache: "no-store",
       body: corpo ? JSON.stringify(corpo) : undefined,
       signal: AbortSignal.timeout ? AbortSignal.timeout(20000) : undefined,
@@ -2456,14 +2457,19 @@ async function trocar(chave) {
       paraEdicao();
       entrou = true;
     }
-    if (!podeEditar()) { mostrarRemoto(remoto); return; }
+    if (!podeEditar()) { mostrarRemoto(remoto); TODOS.confirmado(remoto.itens); return; }
     const junto = juntar(remoto.itens);
     adotar(junto);
     if (entrou) { aplicar(); atualizarJanela(); }
-    if (!junto.enviar || !chave) return;
+    TODOS.confirmado(remoto.itens);
+    if (!chave) return;
+    const doBinder = TODOS.paraEnviar(remoto.itens);
+    if (!junto.enviar && !doBinder.mudou) return;
     const itens = {};
     const agora = elementos(estado);
     for (const k of new Set([...agora.keys(), ...Object.keys(mods)])) itens[k] = { t: mods[k] || 0, v: agora.has(k) ? agora.get(k) : null };
+    /* Resumo para o bloco "Todos os binders"; a junção ignora este item. */
+    if (doBinder.item) itens["r:resumo"] = doBinder.item;
     const corpo = { message: "Sincronizar binder", content: paraBase64(JSON.stringify({ versao: 1, itens })), branch: SYNC.branch };
     if (remoto.sha) corpo.sha = remoto.sha;
     const resposta = await pedir(chave, corpo);
@@ -2580,6 +2586,10 @@ for marca, valor in (("__CARTAS__", linhas), ("__TENHO__", posse), ("__FISICA__"
                      ("__IMAGENS__", imagens), ("__DATA_PRECOS__", DATA_PRECOS)):
     html = html.replace(marca, compacto(valor))
 html = html.replace("__DATA_PT__", "/".join(reversed(DATA_PRECOS.split("-"))))
+sys.path.insert(0, str(PASTA.parent / "comum"))
+import resumos
+
+html = resumos.injetar(html, "bulk2")
 saida = PASTA / "binder_bulk2.html"
 saida.write_text(html, encoding="utf-8")
 print("cartas:", len(linhas), "| tenho:", sum(posse.values()), "| páginas:", len(folhas), "| dados:", DADOS, "| bytes:", saida.stat().st_size)

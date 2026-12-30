@@ -2,6 +2,7 @@
 import collections
 import json
 import re
+import sys
 from pathlib import Path
 
 PASTA = Path(__file__).resolve().parent
@@ -1481,12 +1482,12 @@ function atualizarPilha(base) {
 }
 function resumo() {
   atualizarPilha(base.filter(noAmbito));
-  let tenho = 0, valor = 0, custo = 0, comPromos = 0, semElas = 0;
+  let tenho = 0, valor = 0, custo = 0, comPromos = 0, semElas = 0, tenhoBinder = 0;
   const total = base.filter(noAmbito).length;
   for (const b of todas()) {
     const p = b.carta.p || 0, minha = Boolean(estado.owned[b.chave]);
     /* O gráfico guarda os dois valores, seja qual for a escolha. */
-    if (minha) { comPromos += p; if (!ePromo(b.carta)) semElas += p; }
+    if (minha) { comPromos += p; if (!ePromo(b.carta)) semElas += p; if (!b.carta.meu) tenhoBinder++; }
     if (!noAmbito(b)) continue;
     if (minha) { if (!b.carta.meu) tenho++; valor += p; } else custo += p;
   }
@@ -1513,6 +1514,8 @@ function resumo() {
   $("kTenho").textContent = tenho + " de " + total;
   $("kFaltam").textContent = total - tenho;
   $("kValor").textContent = euros(valor);
+  /* O resumo conta o binder inteiro, com promos, seja qual for a vista deste aparelho. */
+  TODOS.meu({ tenho: tenhoBinder, total: base.length, valor: Math.round(comPromos * 100) / 100 });
   $("kCusto").textContent = euros(custo);
   registarValor(Math.round(comPromos * 100) / 100, Math.round(semElas * 100) / 100);
   desenharGrafico();
@@ -2240,13 +2243,13 @@ class ErroSinc extends Error {
 }
 
 /* Único sítio de onde a chave sai do navegador, e só para api.github.com. */
-async function pedir(chave, corpo) {
+async function pedir(chave, corpo, url = SINC_URL) {
   const cabecalhos = { Accept: "application/vnd.github+json" };
   if (chave) cabecalhos.Authorization = "Bearer " + chave;
   if (corpo) cabecalhos["Content-Type"] = "application/json";
   let resposta;
   try {
-    resposta = await fetch(corpo ? SINC_URL : SINC_URL + "?ref=" + SYNC.branch, {
+    resposta = await fetch(corpo ? url : url + "?ref=" + SYNC.branch, {
       method: corpo ? "PUT" : "GET", headers: cabecalhos, cache: "no-store",
       body: corpo ? JSON.stringify(corpo) : undefined,
       signal: AbortSignal.timeout ? AbortSignal.timeout(20000) : undefined,
@@ -2415,14 +2418,19 @@ async function trocar(chave) {
       paraEdicao();
       entrou = true;
     }
-    if (!podeEditar()) { mostrarRemoto(remoto); return; }
+    if (!podeEditar()) { mostrarRemoto(remoto); TODOS.confirmado(remoto.itens); return; }
     const junto = juntar(remoto.itens);
     adotar(junto);
     if (entrou) { aplicar(); atualizarJanela(); }
-    if (!junto.enviar || !chave) return;
+    TODOS.confirmado(remoto.itens);
+    if (!chave) return;
+    const doBinder = TODOS.paraEnviar(remoto.itens);
+    if (!junto.enviar && !doBinder.mudou) return;
     const itens = {};
     const agora = elementos(estado);
     for (const k of new Set([...agora.keys(), ...Object.keys(mods)])) itens[k] = { t: mods[k] || 0, v: agora.has(k) ? agora.get(k) : null };
+    /* Resumo para o bloco "Todos os binders"; a junção ignora este item. */
+    if (doBinder.item) itens["r:resumo"] = doBinder.item;
     const corpo = { message: "Sincronizar binder", content: paraBase64(JSON.stringify({ versao: 1, itens })), branch: SYNC.branch };
     if (remoto.sha) corpo.sha = remoto.sha;
     const resposta = await pedir(chave, corpo);
@@ -2538,6 +2546,10 @@ sincronizar();
 """
 
 html = MODELO.replace("__CARTAS__", compacto(linhas)).replace("__IMAGENS__", compacto(imagens)).replace("__SETSJP__", compacto(sets_jp))
+sys.path.insert(0, str(PASTA.parent / "comum"))
+import resumos
+
+html = resumos.injetar(html, "30")
 saida = PASTA / "binder_30_aniversario.html"
 saida.write_text(html, encoding="utf-8")
 print("cartas:", len(linhas), "| bytes:", saida.stat().st_size)

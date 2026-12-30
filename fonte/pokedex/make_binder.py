@@ -3,6 +3,7 @@ import collections
 import csv
 import json
 import re
+import sys
 from pathlib import Path
 
 PASTA = Path(__file__).resolve().parent
@@ -1841,6 +1842,7 @@ function resumo() {
   $("kSemCarta").textContent = pokedex.length - comCarta;
   $("kValor").textContent = euros(valor);
   $("kCusto").textContent = euros(custo);
+  TODOS.meu({ tenho, total: pokedex.length, valor: Math.round(valor * 100) / 100 });
   registarValor(Math.round(valor * 100) / 100);
   desenharGrafico();
 }
@@ -2817,13 +2819,13 @@ class ErroSinc extends Error {
 }
 
 /* Único sítio de onde a chave sai do navegador, e só para api.github.com. */
-async function pedir(chave, corpo) {
+async function pedir(chave, corpo, url = SINC_URL) {
   const cabecalhos = { Accept: "application/vnd.github+json" };
   if (chave) cabecalhos.Authorization = "Bearer " + chave;
   if (corpo) cabecalhos["Content-Type"] = "application/json";
   let resposta;
   try {
-    resposta = await fetch(corpo ? SINC_URL : SINC_URL + "?ref=" + SYNC.branch, {
+    resposta = await fetch(corpo ? url : url + "?ref=" + SYNC.branch, {
       method: corpo ? "PUT" : "GET", headers: cabecalhos, cache: "no-store",
       body: corpo ? JSON.stringify(corpo) : undefined,
       signal: AbortSignal.timeout ? AbortSignal.timeout(20000) : undefined,
@@ -2994,14 +2996,19 @@ async function trocar(chave) {
       paraEdicao();
       entrou = true;
     }
-    if (!podeEditar()) { mostrarRemoto(remoto); return; }
+    if (!podeEditar()) { mostrarRemoto(remoto); TODOS.confirmado(remoto.itens); return; }
     const junto = juntar(remoto.itens);
     adotar(junto);
     if (entrou) { aplicar(); atualizarJanela(); }
-    if (!junto.enviar || !chave) return;
+    TODOS.confirmado(remoto.itens);
+    if (!chave) return;
+    const doBinder = TODOS.paraEnviar(remoto.itens);
+    if (!junto.enviar && !doBinder.mudou) return;
     const itens = {};
     const agora = elementos(estado);
     for (const k of new Set([...agora.keys(), ...Object.keys(mods)])) itens[k] = { t: mods[k] || 0, v: agora.has(k) ? agora.get(k) : null };
+    /* Resumo para o bloco "Todos os binders"; a junção ignora este item. */
+    if (doBinder.item) itens["r:resumo"] = doBinder.item;
     const corpo = { message: "Sincronizar binder", content: paraBase64(JSON.stringify({ versao: 1, itens })), branch: SYNC.branch };
     if (remoto.sha) corpo.sha = remoto.sha;
     const resposta = await pedir(chave, corpo);
@@ -3113,6 +3120,10 @@ sincronizar();
 """
 
 html = MODELO.replace("__CARTAS__", compacto(linhas)).replace("__NOMES__", compacto(nomes)).replace("__IMAGENS__", compacto(imagens)).replace("__SETSJP__", compacto(sets_jp))
+sys.path.insert(0, str(PASTA.parent / "comum"))
+import resumos
+
+html = resumos.injetar(html, "pokedex")
 saida = PASTA / "binder_pokedex.html"
 saida.write_text(html, encoding="utf-8")
 print("cartas:", len(linhas), "| ids repetidos:", repetidos or "nenhum", "| bytes:", saida.stat().st_size)
