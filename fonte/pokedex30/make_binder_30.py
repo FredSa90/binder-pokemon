@@ -381,6 +381,7 @@ body.modo-binder.sob .bolsa .titulo { white-space:normal; line-height:12px; heig
   .ficha .arte { max-width:min(100%, 260px); }
   .rapidos button { font-size:11px; }
 }
+.cabecalhoSeccao { grid-column:1 / -1; margin:8px 0 0; font-size:16px; color:var(--ouro); }
 /* Sincronizacao */
 #sinc { display:flex; flex-wrap:wrap; gap:6px 10px; align-items:center; margin-top:8px; }
 #sinc h2 { font-size:13px; margin:0; }
@@ -527,7 +528,7 @@ body.leitura :is(#dEstado, #dTrocar, #dRetirar, #dAdicionar, #dForm, #dColar, #n
   </div>
   <div id="resumo" aria-live="polite">
     <div class="grupo">
-      <div class="linha"><span class="rot">Tenho</span><span class="val chave"><b id="rTenho">0</b> de <span id="rTotal">206</span></span></div>
+      <div class="linha"><span class="rot">Tenho</span><span class="val chave"><b id="rTenho">0</b> de <span id="rTotal">221</span></span></div>
       <div class="linha"><span class="rot">Faltam</span><span class="val"><b id="rFaltam">0</b></span></div>
       <div class="linha"><span class="rot">Valor</span><span class="val chave"><b id="rValor"></b></span></div>
       <div class="linha"><span class="rot">Custo em falta</span><span class="val"><b id="rCusto"></b></span></div>
@@ -541,9 +542,10 @@ body.leitura :is(#dEstado, #dTrocar, #dRetirar, #dAdicionar, #dForm, #dColar, #n
       <div class="linha"><span class="rot">Futuristic Rare</span><span class="val tipo"><b id="tFR">0</b> / <span id="tFRtotal">2</span></span></div>
       <div class="linha"><span class="rot">Mew RGB</span><span class="val tipo"><b id="tMew">0</b> / <span id="tMewtotal">3</span></span></div>
       <div class="linha" id="linhaPromos"><span class="rot">Promos</span><span class="val tipo"><b id="tPromo">0</b> / <span id="tPromototal">45</span></span></div>
+      <div class="linha" id="linhaMcD"><span class="rot">McDonald's 2026</span><span class="val tipo"><b id="tMcD">0</b> / <span id="tMcDtotal">15</span></span></div>
     </div>
   </div>
-  <div id="barra" role="progressbar" aria-label="Progresso do binder" aria-valuemin="0" aria-valuemax="206"><div></div></div>
+  <div id="barra" role="progressbar" aria-label="Progresso do binder" aria-valuemin="0" aria-valuemax="221"><div></div></div>
   <section id="grafico" aria-label="Evolução do valor">
     <div class="gTopo">
       <h2 id="graficoTitulo">Valor das cartas que tenho, por semana (Cardmarket)</h2>
@@ -634,8 +636,8 @@ body.leitura :is(#dEstado, #dTrocar, #dRetirar, #dAdicionar, #dForm, #dColar, #n
     </div>
   </div>
   <div data-parte="precos" class="hidden">
-    <footer>Preços Cardmarket, via CollectHolo, em 29/12/2026. Cartas em inglês: 30th Celebration (30C) e Mega Evolution Black Star Promos (MEP).</footer>
-    <p class="ajudaTexto">Tenho, Faltam e o progresso contam as <span id="ajudaTotal">206</span> cartas. Os valores incluem também as cartas extra.</p>
+    <footer>Preços Cardmarket, via CollectHolo, em 29/12/2026. Cartas em inglês: 30th Celebration (30C), Mega Evolution Black Star Promos (MEP) e McDonald's Collection 2026 (M26), esta com preços de 01/01/2027.</footer>
+    <p class="ajudaTexto">Tenho, Faltam e o progresso contam as <span id="ajudaTotal">221</span> cartas. Os valores incluem também as cartas extra.</p>
   </div>
 </div>
 <span id="aviso" role="status"></span>
@@ -662,6 +664,7 @@ body.leitura :is(#dEstado, #dTrocar, #dRetirar, #dAdicionar, #dForm, #dColar, #n
         <dt>Futuristic Rare</dt><dd id="kFR"></dd>
         <dt>Mew RGB</dt><dd id="kMew"></dd>
         <dt class="soPromos">Promos</dt><dd id="kPromo" class="soPromos"></dd>
+        <dt class="soPromos">McDonald's 2026</dt><dd id="kMcD" class="soPromos"></dd>
       </dl>
     </section>
     <section class="folha" id="folha">
@@ -751,6 +754,11 @@ const TOTAL = CARTAS.length;
 /* Tamanho de cada página do binder. */
 const COLS = 3, ROWS = 3, POR_PAGINA = COLS * ROWS;
 const SECRETAS = "Raras secretas", PROMOS = "Promos com selo 30 anos", EXTRAS = "Extras";
+const MCD = "McDonald's 2026";
+/* Secções que começam sempre em página nova na vista Binder, precedidas de páginas em branco.
+   Na Grelha têm só um cabeçalho. Com filtros, as cartas aparecem seguidas. */
+const SECCOES_A_PARTE = [{ grupo: MCD, paginasEmBranco: 1 }];
+const aParte = (c) => SECCOES_A_PARTE.some((s) => s.grupo === c.g);
 
 const $ = (s) => document.getElementById(s);
 const simples = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
@@ -874,7 +882,8 @@ let formulario = null;
 /* Bolsas: uma por carta. */
 const base = CARTAS.map((c) => ({ chave: c.id, carta: c }));
 let extras = [];
-const todas = () => base.concat(extras);
+/* As cartas adicionadas ficam onde sempre ficaram, antes das secções à parte. */
+const todas = () => base.filter((b) => !aParte(b.carta)).concat(extras, base.filter((b) => aParte(b.carta)));
 const porChave = new Map(base.map((b) => [b.chave, b]));
 
 /* Filtros */
@@ -983,7 +992,7 @@ const emBinder = () => estado.vista === "binder";
 const lista = () => (filtrosAtivos ? filtradas : sequencia);
 /* "sem" deixa de fora as promos; as cartas adicionadas veem-se sempre. */
 const semPromos = () => estado.ambito === "sem";
-const ePromo = (c) => c.s === PROMOS;
+const ePromo = (c) => c.s === PROMOS || c.s === MCD;
 const noAmbito = (b) => !(semPromos() && ePromo(b.carta));
 const doAmbito = () => todas().filter(noAmbito);
 const totalPaginas = () => Math.max(1, Math.ceil(lista().length / POR_PAGINA));
@@ -1013,7 +1022,7 @@ function rotulo(v) {
   return (dir ? "Páginas " + esq + " e " + dir : "Página " + esq) + " de " + total;
 }
 
-/* As cartas adicionadas ficam numa secção final, "Extras". */
+/* As cartas adicionadas ficam na secção "Extras". */
 function aplicarPersonalizadas() {
   for (const b of extras) { porChave.delete(b.chave); b.ui.raiz.remove(); }
   extras = estado.custom.map((m) => ({ chave: m.id, carta: paraCarta(m) }));
@@ -1022,12 +1031,27 @@ function aplicarPersonalizadas() {
   montarSequencia();
 }
 
+/* Bolsas do binder, página a página: null é uma bolsa vazia. */
+function comPaginasNovas(bolsas) {
+  const casas = bolsas.filter((b) => !aParte(b.carta));
+  for (const s of SECCOES_A_PARTE) {
+    const dela = bolsas.filter((b) => b.carta.g === s.grupo);
+    if (!dela.length) continue;
+    const ate = Math.ceil(casas.length / POR_PAGINA) * POR_PAGINA + s.paginasEmBranco * POR_PAGINA;
+    while (casas.length < ate) casas.push(null);
+    casas.push(...dela);
+  }
+  return casas;
+}
+/* Cabeçalhos das secções à parte, só na Grelha. */
+const cabecalhos = SECCOES_A_PARTE.map((s) => ({ grupo: s.grupo, raiz: el("h2", "cabecalhoSeccao hidden", s.grupo) }));
+
 function montarSequencia() {
-  sequencia = doAmbito();
+  sequencia = comPaginasNovas(doAmbito());
   ordemAlterada = true;
   for (const botao of document.querySelectorAll("[data-ambito]")) botao.setAttribute("aria-pressed", String((botao.dataset.ambito === "sem") === semPromos()));
   /* O botão das promos só existe com promos. */
-  for (const id of ["geracoesLivro", "geracoes"]) $(id).children[2].classList.toggle("hidden", semPromos());
+  for (const id of ["geracoesLivro", "geracoes"]) for (const i of [2, 3]) $(id).children[i].classList.toggle("hidden", semPromos());
   preencherGrupos();
 }
 
@@ -1043,7 +1067,7 @@ function preencherGrupos() {
   const select = $("fGrupo"), antes = select.value;
   const opcoes = [["", "Todas as secções"], ["s:30th Celebration", "30th Celebration (todas)"],
     ["g:Coleção principal", "Coleção principal"], ["g:" + SECRETAS, SECRETAS]];
-  if (!semPromos()) opcoes.push(["g:" + PROMOS, PROMOS]);
+  if (!semPromos()) opcoes.push(["g:" + PROMOS, PROMOS], ["g:" + MCD, MCD]);
   if (extras.length) opcoes.push(["g:" + EXTRAS, EXTRAS]);
   select.replaceChildren(...opcoes.map(([v, t]) => new Option(t, v)));
   select.value = opcoes.some(([v]) => v === antes) ? antes : "";
@@ -1085,9 +1109,9 @@ function aplicar() {
 
 /* Os elementos de uma página do binder. */
 function montarFolha(pagina, primeiraBranca) {
-  const folha = lista().slice((pagina - 1) * POR_PAGINA, pagina * POR_PAGINA).map((x) => x.ui.raiz);
+  const casas = lista().slice((pagina - 1) * POR_PAGINA, pagina * POR_PAGINA);
   let b = primeiraBranca;
-  while (folha.length < POR_PAGINA) folha.push(brancas[b++]);
+  const folha = Array.from({ length: POR_PAGINA }, (_, i) => (casas[i] ? casas[i].ui.raiz : brancas[b++]));
   return folha;
 }
 
@@ -1114,6 +1138,8 @@ function paginar() {
 
   esquerda.append(...direita.children);
   const mostrar = new Set([...folhaEsq, ...folhaDir]);
+  const visiveisCab = binder ? [] : cabecalhos.filter((s) => filtradas.some((b) => b.carta.g === s.grupo));
+  for (const s of visiveisCab) mostrar.add(s.raiz);
   for (const e of esquerda.children) e.classList.toggle("hidden", !mostrar.has(e));
   /* A ordem no documento acompanha a ordem nas folhas, também para o teclado. */
   if (binder) {
@@ -1124,6 +1150,10 @@ function paginar() {
   } else if (ordemAlterada) {
     esquerda.append(...todas().map((b) => b.ui.raiz));
     ordemAlterada = false;
+  }
+  for (const s of visiveisCab) {
+    porChave.get(filtradas.find((b) => b.carta.g === s.grupo).chave).ui.raiz.before(s.raiz);
+    s.raiz.classList.remove("hidden");
   }
   $("livro").classList.toggle("hidden", !filtradas.length);
   $("barraPaginas").classList.toggle("hidden", !filtradas.length);
@@ -1176,6 +1206,7 @@ const SECCOES = [
   { nome: "Principal", contem: (c) => c.g === "Coleção principal" },
   { nome: "Secretas", contem: (c) => c.g === SECRETAS },
   { nome: "Promos", contem: (c) => c.g === PROMOS },
+  { nome: "McDonald's", contem: (c) => c.g === MCD },
 ];
 /* Primeira bolsa visível de uma secção. */
 const alvoSeccao = (i) => filtradas.find((b) => SECCOES[i].contem(b.carta));
@@ -1492,8 +1523,9 @@ function resumo() {
     if (minha) { if (!b.carta.meu) tenho++; valor += p; } else custo += p;
   }
   $("ajudaTotal").textContent = total;
-  for (const [id, raridade] of [["Principal", "Principal"], ["IR", "IR"], ["SIR", "SIR"], ["FR", "Futuristic Rare"], ["Mew", "Mew RGB"], ["Promo", "Promo"]]) {
-    const cartas = base.filter((b) => b.carta.r === raridade);
+  for (const [id, raridade] of [["Principal", "Principal"], ["IR", "IR"], ["SIR", "SIR"], ["FR", "Futuristic Rare"], ["Mew", "Mew RGB"], ["Promo", "Promo"], ["McD", "Promo"]]) {
+    /* As duas linhas de promos separam-se pela secção. */
+    const cartas = base.filter((b) => b.carta.r === raridade && (raridade !== "Promo" || b.carta.s === (id === "McD" ? MCD : PROMOS)));
     const tidas = cartas.filter((b) => estado.owned[b.chave]).length;
     $("t" + id).textContent = tidas;
     $("t" + id + "total").textContent = cartas.length;
@@ -1501,6 +1533,7 @@ function resumo() {
   }
   for (const e of document.querySelectorAll(".soPromos")) e.classList.toggle("hidden", semPromos());
   $("linhaPromos").classList.toggle("hidden", semPromos());
+  $("linhaMcD").classList.toggle("hidden", semPromos());
   $("rExtras").textContent = extras.length;
   $("chipExtras").classList.toggle("hidden", !extras.length);
   $("rTenho").textContent = tenho;
@@ -1916,7 +1949,7 @@ function fecharFormulario() {
 const brancas = Array.from({ length: 2 * POR_PAGINA }, () => el("div", "branca hidden"));
 let ordemAlterada = false;
 for (const b of base) $("grelhaPokedex").append(criarBolsa(b));
-$("grelhaPokedex").append(...brancas);
+$("grelhaPokedex").append(...brancas, ...cabecalhos.map((s) => s.raiz));
 
 SECCOES.forEach((s, i) => {
   const botao = el("button", "", s.nome);
@@ -1927,7 +1960,9 @@ SECCOES.forEach((s, i) => {
     if (!alvo) return;
     fecharMenu();
     if (emBinder()) { irSeccao(i); return; }
-    window.scrollTo(0, alvo.ui.raiz.getBoundingClientRect().top + window.scrollY - alturaCabecalho() - 8);
+    const antes = alvo.ui.raiz.previousElementSibling;
+    const topo = antes && antes.classList.contains("cabecalhoSeccao") ? antes : alvo.ui.raiz;
+    window.scrollTo(0, topo.getBoundingClientRect().top + window.scrollY - alturaCabecalho() - 8);
   };
   $("geracoes").append(botao);
 });

@@ -3071,7 +3071,7 @@ function atualizarJanela() { if ($("dialogo").open && !formulario) redesenhar();
 
 /* Resumo dos quatro binders */
 const TODOS = (() => {
-  const LISTA = [["pokedex","Pokédex","sync/pokedex.json",true],["30","30.º Aniversário","sync/30-aniversario.json",true],["toploaders","Toploaders","sync/toploaders.json",false],["bulk2","Bulk 2.0","sync/bulk2.json",false]], EU = "pokedex", GERADO = 1798658857;
+  const LISTA = [["pokedex","Pokédex","sync/pokedex.json",true],["30","30.º Aniversário","sync/30-aniversario.json",true],["toploaders","Toploaders","sync/toploaders.json",false],["bulk2","Bulk 2.0","sync/bulk2.json",false]], EU = "pokedex", GERADO = 1798811900;
   const CHAVE_RESUMOS = "binder-resumos", ITEM_RESUMO = "r:resumo";
   let atual = null, tRemoto = 0, memoria = {};
   const numero = (n) => typeof n === "number" && Number.isFinite(n) && n >= 0;
@@ -3175,7 +3175,7 @@ sincronizar().then(TODOS.lerOutros);
 <script>
 /* Aviso de nova versão */
 (function(){
-  var BUILD_ID="1798658857";
+  var BUILD_ID="1798811900";
   if(location.protocol==="file:")return;
   var visto=false;
   function ver(){

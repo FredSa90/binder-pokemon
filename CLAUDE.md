@@ -8,7 +8,7 @@ Repositório: FredSa90/binder-pokemon. Ramo `main` é o que está publicado. Ram
 | Página publicada | Gerador | Dados |
 |---|---|---|
 | `pokedex.html` (Binder Pokédex, cartas japonesas IR, SIR, CHR, CSR, 1 a 1025) | `fonte/pokedex/make_binder.py` | `fonte/pokedex/cards.json`, `fonte/pokedex/species.csv` |
-| `30-aniversario.html` (30th Celebration e promos com selo 30 anos) | `fonte/pokedex30/make_binder_30.py` | `fonte/pokedex30/cards30.json` |
+| `30-aniversario.html` (30th Celebration, promos com selo 30 anos e McDonald's 2026, 3x3) | `fonte/pokedex30/make_binder_30.py` | `fonte/pokedex30/cards30.json` |
 | `toploaders.html` (Binder Toploaders, espelho do binder físico, 3x3) | `fonte/toploaders/make_binder_toploaders.py` | `fonte/toploaders/cards_toploaders.json`, `disposicao.json` |
 | `bulk-2.html` (Bulk 2.0, uma página de 4x3 por Pokémon) | `fonte/bulk2/make_binder_bulk2.py` | `fonte/bulk2/cards_bulk2.json`, `tenho_bulk2.json`, `paginas_bulk2.json` |
 | `index.html` | escrito à mão | redireciona para o último binder aberto (`localStorage["binder-ultimo"]`) |
@@ -59,6 +59,11 @@ O GitHub Pages demora cerca de um minuto. As páginas abertas mostram "Nova vers
 - Sincronização em `sync/toploaders.json`.
 - "Escolher cartas" (só com chave, na vista Binder): aparece no topo das páginas em que todas as cartas são do mesmo Pokémon com catálogo (pelo nome da carta, também nas japonesas). Lista todas as opções da espécie, da mais antiga para a mais recente; tocar põe a carta na primeira bolsa vazia da página (carta adicionada, "Tenho", com `cat` e `raridade`) ou tira a que foi posta assim. Página cheia: continua na seguinte do mesmo Pokémon ou numa nova logo a seguir. Uma página vazia tem "Atribuir Pokémon" (guardado em `disp.esp`).
 - Catálogo: `fonte/toploaders/catalogo_toploaders.json` (mesmo esquema de `cards_bulk2.json`, pode não existir) mais as entradas de Pikachu e Gengar de `fonte/bulk2/cards_bulk2.json`, só inglesas. `CATALOGO_TOPLOADERS=<ficheiro>` indica outro para ensaios; não publicar uma página de ensaio.
+
+## 30.º Aniversário: secção McDonald's 2026
+
+- 15 cartas (`M26|1` a `M26|15`, coleção "McDonald's Collection 2026"). Contam nos totais e, como são promos, saem na vista "sem promos".
+- `SECCOES_A_PARTE` no gerador: na vista Binder a secção começa em página nova, depois de uma página em branco. Na Grelha tem só o cabeçalho e com filtros as cartas aparecem seguidas. As cartas adicionadas ficam antes da página em branco.
 
 ## O que o Bulk 2.0 tem de diferente
 
