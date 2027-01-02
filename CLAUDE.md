@@ -58,7 +58,7 @@ O GitHub Pages demora cerca de um minuto. As páginas abertas mostram "Nova vers
 - Em `cards_toploaders.json`, `pagina` é a página do binder e a ligação da carta está em `ligacao`.
 - Sincronização em `sync/toploaders.json`.
 - "Escolher cartas" (só com chave, na vista Binder): aparece no topo das páginas em que todas as cartas são do mesmo Pokémon com catálogo (pelo nome da carta, também nas japonesas). Lista todas as opções da espécie, da mais antiga para a mais recente; tocar põe a carta na primeira bolsa vazia da página (carta adicionada, "Tenho", com `cat` e `raridade`) ou tira a que foi posta assim. Página cheia: continua na seguinte do mesmo Pokémon ou numa nova logo a seguir. Uma página vazia tem "Atribuir Pokémon" (guardado em `disp.esp`).
-- Catálogo: `fonte/toploaders/catalogo_toploaders.json` (mesmo esquema de `cards_bulk2.json`, pode não existir) mais as entradas de Pikachu e Gengar de `fonte/bulk2/cards_bulk2.json`, só inglesas. `CATALOGO_TOPLOADERS=<ficheiro>` indica outro para ensaios; não publicar uma página de ensaio.
+- Catálogo: `fonte/toploaders/catalogo_toploaders.json` (mesmo esquema de `cards_bulk2.json`, pode não existir) mais todas as espécies de Kanto (dex 1 a 151) de `fonte/bulk2/cards_bulk2.json`, só inglesas, sem repetir ids. Uma carta com vários Pokémon cuja espécie principal não é de Kanto entra pela de Kanto. `CATALOGO_TOPLOADERS=<ficheiro>` indica outro para ensaios; não publicar uma página de ensaio.
 
 ## 30.º Aniversário: secção McDonald's 2026
 
@@ -66,6 +66,9 @@ O GitHub Pages demora cerca de um minuto. As páginas abertas mostram "Nova vers
 - `SECCOES_A_PARTE` no gerador: na vista Binder a secção começa em página nova, depois de uma página em branco. Na Grelha tem só o cabeçalho e com filtros as cartas aparecem seguidas. As cartas adicionadas ficam antes da página em branco.
 
 ## O que o Bulk 2.0 tem de diferente
+
+- Catálogo (`cards_bulk2.json`): cartas inglesas de todos os 151 Pokémon de Kanto (dex 1 a 151) e das espécies de outras gerações que o dono já tinha. Nidoran aparece como "Nidoran ♀" e "Nidoran ♂", como no CollectHolo. Preços das cartas acrescentadas a 02/01/2027 (as 104 espécies que faltavam e duas cartas de Gyarados de trainer kit) lidos nesse dia; os restantes a 29/12/2026 (`DATA_PRECOS`, que também marca o início do gráfico).
+- Os dados vêm de `collectholo.com/api/products/search?pokemon=<dex>&type=cards&ja=0&zh=0&page=N&pageSize=100&sort=release_date`, pedida a partir de uma página do próprio site. Fotos que não são de `images.collectholo.com` (imagem genérica do site) ficam em branco.
 
 - Páginas de 4 colunas por 3 linhas, uma por Pokémon, com o nome no topo. `paginas_bulk2.json` dá a ordem inicial (espelha o binder físico); as páginas sem espécie ficam em branco.
 - Cada página mostra só as cartas escolhidas, da mais antiga para a mais recente. À partida são as de `tenho_bulk2.json` (duas entradas com a mesma posição são duas cópias numa só bolsa, "×2"; posições diferentes são bolsas diferentes). Mais de 12 continuam numa folha "Pokémon, 2 de 2". O programa nunca escolhe cartas pelo dono.

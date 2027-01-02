@@ -26,7 +26,8 @@ assert all(x["pg"] >= 1 and 1 <= x["bo"] <= 9 for x in linhas), "posição invá
 disposicao = json.loads((PASTA / "disposicao.json").read_text(encoding="utf-8"))
 PAGINAS = max([len(disposicao["paginas"])] + [x["pg"] for x in linhas])
 if any(x["p"] is not None for x in linhas):
-    PRECOS = "Preços Cardmarket, via CollectHolo, em " + DATA_PRECOS + ". Cartas em inglês e em japonês."
+    PRECOS = ("Preços Cardmarket, via CollectHolo, em " + DATA_PRECOS + ". Cartas em inglês e em japonês. "
+              "Nas opções de \"Escolher cartas\", os preços de 104 Pokémon de Kanto acrescentados ao catálogo foram lidos a 02/01/2027.")
 else:
     PRECOS = "Preços ainda por ler no CollectHolo."
 
@@ -51,8 +52,9 @@ for ficheiro in (PASTA.parent / "pokedex" / "cards.json", PASTA.parent / "pokede
             imagens.setdefault(c["colecao_codigo"].lower(), foto.group(1))
 
 
-# Catálogo de "Escolher cartas": o dos Toploaders (pode ainda não existir) mais o Pikachu e o Gengar do
-# Bulk 2.0, lidos diretamente de lá. Só cartas inglesas. CATALOGO_TOPLOADERS indica outro ficheiro (ensaios).
+# Catálogo de "Escolher cartas": o dos Toploaders (pode ainda não existir) mais todas as espécies de Kanto
+# (dex 1 a 151) do Bulk 2.0, lidas diretamente de lá. Só cartas inglesas. CATALOGO_TOPLOADERS indica outro
+# ficheiro em vez do dos Toploaders (ensaios).
 def ler_catalogo(ficheiro):
     if not ficheiro.is_file():
         print("aviso: sem catálogo em", ficheiro, file=sys.stderr)
@@ -67,17 +69,23 @@ def ler_catalogo(ficheiro):
             and (c.get("lingua") or "en") == "en"]
 
 
-DO_BULK = ("Pikachu", "Gengar")
 opcoes = ler_catalogo(Path(os.environ.get("CATALOGO_TOPLOADERS") or PASTA / "catalogo_toploaders.json"))
-opcoes += [c for c in ler_catalogo(PASTA.parent / "bulk2" / "cards_bulk2.json")
-           if any(e in DO_BULK for e in [c["especie"], *(c.get("outras_especies") or [])])]
+do_bulk = ler_catalogo(PASTA.parent / "bulk2" / "cards_bulk2.json")
+KANTO = {c["especie"] for c in do_bulk if 1 <= (c.get("dex") or 0) <= 151}
+opcoes += [c for c in do_bulk if any(e in KANTO for e in [c["especie"], *(c.get("outras_especies") or [])])]
 catalogo = {}
 for c in opcoes:
     imagem = str(c.get("imagem") or "")
     ligacao = str(c.get("pagina") or "")
     preco = c.get("preco_eur")
+    especie, outras = c["especie"], c.get("outras_especies") or []
+    # Carta com vários Pokémon cuja espécie principal não é de Kanto (Celebi & Venusaur): entra pela de Kanto,
+    # para a lista de "Atribuir Pokémon" não ganhar espécies com o catálogo incompleto.
+    if especie not in KANTO and any(e in KANTO for e in outras):
+        principal = next(e for e in outras if e in KANTO)
+        especie, outras = principal, [especie] + [e for e in outras if e != principal]
     catalogo.setdefault(c["id"], {
-        "id": c["id"], "e": c["especie"], "o": c.get("outras_especies") or [], "n": c["nome"],
+        "id": c["id"], "e": especie, "o": outras, "n": c["nome"],
         "c": c.get("colecao") or "", "cc": c.get("colecao_codigo") or "", "num": str(c.get("numero") or ""),
         "dt": c.get("data_lancamento") or "", "r": c.get("raridade") or "",
         "p": preco if isinstance(preco, (int, float)) and preco >= 0 else None,
@@ -2162,7 +2170,9 @@ function fecharFormulario() {
 
 /* "Escolher cartas": nas páginas de um Pokémon, o dono toca nas que quer pôr nessa página. */
 const ESPECIES = [...new Set(CATALOGO.map((c) => c.e))].sort((a, z) => a.localeCompare(z, "pt"));
-const PADROES = ESPECIES.map((e) => [e, new RegExp("(^|[^a-z])" + simples(e).replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "($|[^a-z])")]);
+/* "Nidoran ♀" também aparece sem espaço; Porygon2 e Porygon-Z são outros Pokémon. */
+const PADROES = ESPECIES.map((e) => [e, new RegExp("(^|[^a-z])" + simples(e).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+  .replace(/ (?=[♀♂])/, "\\s*") + (e === "Porygon" ? "(?!2|-z)" : "") + "($|[^a-z])")]);
 const especiesDoNome = (nome) => PADROES.filter(([, r]) => r.test(simples(nome))).map(([e]) => e);
 const atribuida = (id) => { const e = estado.disp && estado.disp.esp && estado.disp.esp[id]; return ESPECIES.includes(e) ? e : ""; };
 /* Uma página é de um Pokémon quando todas as cartas são dele; vazia, vale o que lhe foi atribuído. */

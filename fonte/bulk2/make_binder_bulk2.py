@@ -662,7 +662,7 @@ body.leitura :is(.atribuir, .escolherCartas, .porTirar, .marcas, .quantidade, .g
     </div>
   </div>
   <div data-parte="precos" class="hidden">
-    <footer>Preços Cardmarket (Near Mint, a partir de), via CollectHolo, em __DATA_PT__.</footer>
+    <footer>Preços Cardmarket (Near Mint, a partir de), via CollectHolo, em __DATA_PT__. Os preços de 104 Pokémon de Kanto acrescentados ao catálogo foram lidos a 02/01/2027.</footer>
     <p class="ajudaTexto">Os valores somam o preço de cada cópia marcada Tenho ou Quero. Cartas sem preço contam zero.</p>
   </div>
 </div>
