@@ -45,6 +45,13 @@ NOMES_JA = {
     "maractus": "マラカッチ", "skwovet": "ホシガリス", "timburr": "ドッコラー",
     "lopunny": "ミミロップ", "raticate": "ラッタ", "giovanni": "サカキ", "dugtrio": "ダグトリオ",
 }
+# Cartas que a TCGdex não tem: identificador do Cardmarket escolhido à mão no catálogo (expansão
+# 6601, a mesma das cartas 30th Celebration que a TCGdex identifica). POR CONFIRMAR pelo dono.
+IDS_MANUAIS = {
+    ("30th Celebration Classic Collection", "50/185"): 907965,
+    ("30th Celebration Classic Collection", "106/105"): 907944,
+    ("30th Celebration Classic Collection", "19/109"): 907947,
+}
 
 
 def pedir(url, tentativas=3):
@@ -225,6 +232,16 @@ def main():
                 r["motivo"] = "bloco do Cardmarket sem nenhum preço"
         r["com_preco"] = bool(precos) and any(valido(precos.get(c)) or valido(precos.get(c + "-holo")) for c in CAMPOS)
         idp = (precos or {}).get("idProduct")
+        # Nas inglesas, o nome do produto traz os ataques entre parênteses: têm de existir na carta.
+        if achada and idp in catalogo and carta["lingua"] == "EN":
+            m = re.search(r"\[(.*)\]", catalogo[idp].get("name", ""))
+            ataques = [simples(a.get("name", "")) for a in achada.get("attacks") or []]
+            if m and ataques:
+                do_produto = [simples(x) for x in m.group(1).split("|")]
+                r["ataques_conferem"] = any(a in do_produto for a in ataques)
+        manual = IDS_MANUAIS.get((carta["colecao"], carta["numero"]))
+        if not r["com_preco"] and manual in catalogo:
+            r["manual"] = {"idProduct": manual, "produto": catalogo[manual], "guia": guia.get(manual)}
         if idp:
             prod, linha = catalogo.get(idp), guia.get(idp)
             r["cardmarket_ficheiros"] = {"idProduct": idp, "produto": prod, "guia": linha}
@@ -259,6 +276,8 @@ def main():
         grupo = [r for r in resultados if lingua in ("Todas", r["lingua"])]
         bloco = {"cartas": len(grupo), "encontradas": sum(r["encontrada"] for r in grupo),
                  "com_preco": sum(r["com_preco"] for r in grupo),
+                 "com_preco_manual": sum(bool((r.get("manual") or {}).get("guia")) for r in grupo),
+                 "ataques_nao_conferem": [f"{r['nome']} {r['colecao']} {r['numero']}" for r in grupo if r.get("ataques_conferem") is False],
                  "com_idProduct": sum("cardmarket_ficheiros" in r for r in grupo), "campos": {}}
         for campo in CANDIDATOS:
             for variante in ("normal", "holo", "auto"):
@@ -295,7 +314,8 @@ def main():
         print(f"{'OK ' if r['com_preco'] else 'SEM'} {r['lingua']} p{r['pagina']}b{r['bolsa']} {r['nome']} | {r['colecao']} {r['numero']}"
               f" | atual {r['preco_eur']} | {campos or r['motivo']}")
     for lingua, b in resumo.items():
-        print(f"\n== {lingua}: {b['cartas']} cartas, {b['encontradas']} encontradas, {b['com_preco']} com preço, {b['com_idProduct']} com idProduct")
+        print(f"\n== {lingua}: {b['cartas']} cartas, {b['encontradas']} encontradas, {b['com_preco']} com preço, {b['com_idProduct']} com idProduct,"
+              f" {b['com_preco_manual']} só por identificador manual; ataques não conferem: {b['ataques_nao_conferem']}")
         for nome, e in b["campos"].items():
             print(f"  {nome}: n={e['n']} mediana {e['dif_mediana_eur']} EUR ({e['dif_mediana_pct']}%), máxima {e['dif_maxima_eur']} EUR,"
                   f" desvio {e['desvio_mediano_com_sinal_eur']}, até 25%: {e['dentro_de_25_pct']}, soma {e['soma_fonte_eur']} contra {e['soma_atual_eur']}")
