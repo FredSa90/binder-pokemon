@@ -1,0 +1,21 @@
+name: Ensaio de preços
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ensaio:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 fonte/precos/ensaio_precos.py ensaio_toploaders.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ensaio-precos
+          path: ensaio_toploaders.json
