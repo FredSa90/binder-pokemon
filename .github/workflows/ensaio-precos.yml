@@ -15,6 +15,11 @@ jobs:
         with:
           persist-credentials: false
       - run: python3 fonte/precos/ensaio_precos.py ensaio_toploaders.json
+      # Cópia do relatório no registo, para se poder ler só pela API do GitHub.
+      - run: |
+          echo "RELATORIO-INICIO"
+          gzip -9c ensaio_toploaders.json | base64 -w 200
+          echo "RELATORIO-FIM"
       - uses: actions/upload-artifact@v4
         with:
           name: ensaio-precos

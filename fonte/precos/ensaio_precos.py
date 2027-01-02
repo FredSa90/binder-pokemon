@@ -118,12 +118,30 @@ def nome_confere(carta, achada, lingua):
     return any(k in simples(carta["nome"]) and v in nome for k, v in NOMES_JA.items())
 
 
+def por_numero_direto(carta, lingua, sid):
+    """Quando a lista da coleção vem vazia ou a coleção não está na lista: pede a carta pelo identificador."""
+    n = str(carta["numero"]).split("/")[0]
+    erro = "sem resposta"
+    for local in dict.fromkeys([n, n.lstrip("0"), n.lstrip("0").zfill(3)]):
+        completa, erro, _ = pedir(f"{TCGDEX}/{lingua}/cards/{urllib.parse.quote(sid + '-' + local)}")
+        if completa and nome_confere(carta, completa, lingua):
+            return completa, None
+        if completa:
+            return None, f"nome não confere em {completa.get('id')}: {completa.get('name')!r}"
+    return None, f"pedido direto {sid}-{n}: {erro}"
+
+
 def procurar(carta, sets, cache):
     lingua = "ja" if carta["lingua"] == "JP" else "en"
     ids = candidatos_set(carta, sets[lingua], lingua)
-    if not ids:
-        return None, f"coleção não encontrada na TCGdex ({lingua}); código da imagem {codigo_imagem(carta)!r}"
     motivos = []
+    if not ids:
+        motivos.append(f"coleção fora da lista da TCGdex ({lingua}); código da imagem {codigo_imagem(carta)!r}")
+        for sid in ids_do_codigo(codigo_imagem(carta), lingua == "ja"):
+            achada, motivo = por_numero_direto(carta, lingua, sid.upper() if lingua == "ja" else sid)
+            if achada:
+                return achada, None
+            motivos.append(motivo)
     for sid in ids:
         chave = (lingua, sid)
         if chave not in cache:
@@ -131,6 +149,12 @@ def procurar(carta, sets, cache):
         dados, erro = cache[chave]
         if not dados:
             motivos.append(f"coleção {sid}: {erro}")
+            continue
+        if not dados.get("cards"):
+            achada, motivo = por_numero_direto(carta, lingua, sid)
+            if achada:
+                return achada, None
+            motivos.append(f"coleção {sid} sem cartas na lista; {motivo}")
             continue
         iguais = [c for c in dados.get("cards", []) if num(c.get("localId", "")) == num(carta["numero"])]
         if not iguais:
